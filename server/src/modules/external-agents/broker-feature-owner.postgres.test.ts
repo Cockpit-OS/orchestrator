@@ -46,7 +46,7 @@ describe.skipIf(!url)("external broker forwards its admission owner to feature p
     });
     await accessService(db).setPrincipalPermission(company.id, "user", operatorId, "agents:create", true, operatorId);
     const [agent] = await db.insert(agents).values({
-      companyId: company.id, name: provider, adapterType: "paperclip_runner", status: "active",
+      companyId: company.id, name: provider, adapterType: "orchestrator_runner", status: "active",
       adapterConfig: { provider, allowUnmeteredProvider: true },
     }).returning();
     const broker = provider === "muse"

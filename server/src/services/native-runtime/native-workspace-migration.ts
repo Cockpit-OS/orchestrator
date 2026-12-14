@@ -19,7 +19,7 @@ export async function inspectNativeWorkspaceMigration(db: Db, workspace: Workspa
     select s.agent_id as "agentId", r.native_issue_id as "issueId", r.native_session_id as "sessionId", r.created_at as "createdAt"
     from agent_task_sessions s join heartbeat_runs r on r.id = s.last_run_id
       and r.company_id = s.company_id and r.agent_id = s.agent_id
-    where s.company_id = ${workspace.companyId} and s.adapter_type = 'paperclip_runner'
+    where s.company_id = ${workspace.companyId} and s.adapter_type = 'orchestrator_runner'
       and r.native_issue_id is not null and r.native_session_id is not null
       and r.runner_profile_json#>>'{nativeExecutionInput,binding,executionWorkspaceId}' = ${workspace.id}
     order by s.id limit 1001`);

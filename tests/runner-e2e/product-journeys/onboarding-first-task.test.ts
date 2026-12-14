@@ -607,7 +607,7 @@ function workspaceDeferral(): Row {
     processStartedAt: null, sessionIdAfter: null, externalRunId: null, exitCode: null, signal: null,
     startedAt: "2026-01-01T00:00:00Z", finishedAt: "2026-01-01T00:00:01Z", lastOutputSeq: 0,
     usageJson: { ledgerScope: { companyId: "company", agentId: "agent", issueId: "child" } }, costUsd: null,
-    runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+    runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
     contextSnapshot: { issueId: "child" }, resultJson: {
       executionRecovery: { kind: "workspace_wait", providerWorkStarted: false },
       cancellation: { source: "control_plane", expected: true, initiator: { type: "system" } },

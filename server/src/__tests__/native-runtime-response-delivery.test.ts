@@ -58,7 +58,7 @@ async function pending(): Promise<PendingNativeRuntimeRequest> {
   const request = { companyId, runId, requestId: randomUUID(), requestKind: "command_approval" as const,
     turnId: "turn-fixture", resolverPolicy: "instance_admin" as const };
   await a.insert(heartbeatRunEvents).values({ companyId, runId, agentId, seq: ++seq, eventType: "runtime_request.created",
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", eventType: "runtime_request.created", sourceKind: "runner", runId,
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", eventType: "runtime_request.created", sourceKind: "runner", runId,
       payload: { request: { ...request, status: "pending" } } } } });
   return request;
 }

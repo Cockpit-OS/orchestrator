@@ -71,7 +71,7 @@ const support = await getEmbeddedPostgresTestSupport();
     workers.push(work);
     const lifecycle = createAgentLifecycle(db);
     const id = randomUUID();
-    const input = { id, name: "Early computer", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" }, defaultEnvironmentId: environmentId };
+    const input = { id, name: "Early computer", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" }, defaultEnvironmentId: environmentId };
     const draft = await lifecycle.requestHire(companyId, input, { setupOnly: true, runnerResolved: true });
     expect(draft).toMatchObject({ lifecycleState: "preparing", status: "paused", pauseReason: "setup" });
     await work.process(id);
@@ -121,7 +121,7 @@ const support = await getEmbeddedPostgresTestSupport();
     const runHost = vi.fn(async () => "complete" as const);
     const work = worker(runHost);
     const lifecycle = createAgentLifecycle(db);
-    const draft = await lifecycle.requestHire(companyId, { name: "Unapproved computer", adapterType: "paperclip_runner",
+    const draft = await lifecycle.requestHire(companyId, { name: "Unapproved computer", adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" }, defaultEnvironmentId: environmentId }, { setupOnly: true, runnerResolved: true });
     await work.process(draft.id);
     await lifecycle.updateConfiguration(draft.id, { adapterConfig: { provider: "codex", model: "changed" } });

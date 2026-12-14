@@ -2139,12 +2139,7 @@ fn uses_current_tool_names(session_id: &str) -> bool {
 }
 
 fn runtime_actor_id(session_id: &str) -> String {
-    let prefix = if uses_current_tool_names(session_id) {
-        "orchestrator"
-    } else {
-        "orchestrator"
-    };
-    format!("{prefix}-{}", sha_hex(session_id, 32))
+    format!("orchestrator-{}", sha_hex(session_id, 32))
 }
 
 fn estimate_model_token_cost_usd(
@@ -2467,7 +2462,7 @@ mod tests {
         assert!(first.len() >= 33);
         assert_ne!(first, second);
         assert!(runtime_actor_id(&first).starts_with("orchestrator-"));
-        let legacy = "orchestrator-test-session";
+        let legacy = "unmarked-session";
         assert_eq!(runtime_actor_id(legacy), format!("orchestrator-{}", sha_hex(legacy, 32)));
     }
 
@@ -2482,7 +2477,7 @@ mod tests {
         };
         for (session, expected) in [
             (new_runtime_session_id(), "orchestrator_finish".to_owned()),
-            ("orchestrator-test-session".to_owned(), remote_tool_name(&terminal.operation_id)),
+            ("unmarked-session".to_owned(), remote_tool_name(&terminal.operation_id)),
         ] {
             let (encoded, allowed, reverse, schemas) = encode_tools(
                 std::slice::from_ref(&terminal),
@@ -3252,6 +3247,7 @@ mod tests {
         .unwrap();
         let mut config = config();
         config.runtime_context = Some(json!({
+            "prompt": { "revision": "orchestrator-execution.v8" },
             "instructions": {
                 "entryPath": "AGENTS.md",
                 "bundle": {
@@ -3296,14 +3292,13 @@ mod tests {
             .iter()
             .any(|(path, bytes)| path == Path::new("references/checklist.md")
                 && bytes == b"- Verify tests\n"));
-        config.runtime_context.as_mut().unwrap()["prompt"] =
-            json!({"revision":"orchestrator-execution.v10"});
+        config.runtime_context.as_mut().unwrap()["prompt"] = json!({});
         let current = prepare_agentcore_runtime_context_assets(&config).unwrap();
         assert!(current[0]
             .generated_skill
             .as_ref()
             .is_some_and(|skill| skill.contains("name: orchestrator-instructions-")));
-        assert_ne!(current[0].digest, assets[0].digest);
+        assert_eq!(current[0].digest, assets[0].digest);
         assert_eq!(current[0].files, assets[0].files);
         assert_eq!(current[1].digest, assets[1].digest);
         fs::remove_dir_all(root).unwrap();

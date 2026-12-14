@@ -203,7 +203,7 @@ impl Harness {
         descriptor["runtimeContext"]["aggregateDigest"] = json!(format!("{run}-aggregate"));
         let mut payload = json!({
             "provider": descriptor,
-            "paperclipNextAuthority": {"identity": {
+            "orchestratorNextAuthority": {"identity": {
                 "runId": run, "normalizedSessionId": self.config.normalized_session_id,
             }},
         });
@@ -234,7 +234,7 @@ impl Harness {
 
 fn command(sequence: u64, kind: &str, payload: Value) -> Command {
     Command {
-        schema: "paperclip.prp.command.v1".to_owned(),
+        schema: "orchestrator.prp.command.v1".to_owned(),
         command_id: format!("command-{sequence}"),
         controller_seq: sequence,
         command_type: kind.to_owned(),
@@ -384,7 +384,7 @@ fn changed_tools_or_skills_take_the_cold_path() {
         response_schema: json!({"type":"object"}),
     }];
     let tools = json!({
-        "schema": "paperclip.runner.authorized-tools.v1", "schemaVersion": 1,
+        "schema": "orchestrator.runner.authorized-tools.v1", "schemaVersion": 1,
         "catalogDigest": authorized_tool_catalog_digest(&operations).unwrap(),
         "operations": operations,
     });

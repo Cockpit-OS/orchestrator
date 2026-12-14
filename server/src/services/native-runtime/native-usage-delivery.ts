@@ -104,7 +104,7 @@ async function captureLateUsageForOwner(db: Db, input: NativeUsageDeliveryInput,
   const receipt = priceAnthropicReceipt(priceCodexReceipt({ ...input.billing, model: input.provider.model ?? "unknown", usage, usageBasis: "per_run",
     complete: true, costUsd: nativeUsageCostUsd(measured, input.provider) ?? null }));
   await persistUsageReceipt(db, { schema: "orchestrator/accounting-receipt/v1", id: uuid(`${owner.id}:${input.runnerInstanceId}:${event.sourceEventId}`),
-    companyId: input.companyId, runId: owner.id, adapterType: "paperclip_runner", sourceId: uuid(`late:${owner.id}:${input.runId}:${input.runnerInstanceId}`),
+    companyId: input.companyId, runId: owner.id, adapterType: "orchestrator_runner", sourceId: uuid(`late:${owner.id}:${input.runId}:${input.runnerInstanceId}`),
     sequence: event.sourceSeq, receivedAt: event.emittedAt, receipt,
     producerEvent: { sourceEventId: event.sourceEventId, turnId: event.turnId, eventType: event.eventType, usage: { runDelta: payload.runDelta, reconciliation } },
     lateDelta: { attribution: exact ? "exact" : "inferred", reportedByRunId: input.runId } });
@@ -144,7 +144,7 @@ function createNativeUsageReceiver(db: Db, input: NativeUsageDeliveryInput, sour
     const envelope = row.receipt as UsageReceiptEnvelope;
     if (!envelope.producerEvent) throw new Error("native_usage_receipt_missing_producer");
     if (verifySaved && (envelope.companyId !== input.companyId || envelope.runId !== input.runId
-      || envelope.sourceId !== sourceId || envelope.sequence !== row.sequence || envelope.adapterType !== "paperclip_runner"
+      || envelope.sourceId !== sourceId || envelope.sequence !== row.sequence || envelope.adapterType !== "orchestrator_runner"
       || envelope.id !== uuid(`${input.runId}:${input.runnerInstanceId}:${envelope.producerEvent.sourceEventId}`)
       || receiptFingerprint(envelope) !== row.hash || accepted.has(envelope.producerEvent.sourceEventId))) {
       throw new Error("native_usage_source_conflict");
@@ -178,7 +178,7 @@ function createNativeUsageReceiver(db: Db, input: NativeUsageDeliveryInput, sour
     if (!pending) {
       const envelope: UsageReceiptEnvelope = { schema: "orchestrator/accounting-receipt/v1",
         id: uuid(`${input.runId}:${input.runnerInstanceId}:${event.sourceEventId}`), companyId: input.companyId,
-        runId: input.runId, adapterType: "paperclip_runner", sourceId, sequence: event.sourceSeq,
+        runId: input.runId, adapterType: "orchestrator_runner", sourceId, sequence: event.sourceSeq,
         receivedAt: event.emittedAt, producerEvent: fact, receipt: { complete: false } };
       const snapshot = observe(envelope);
       const usage = normalizeNativeUsage(snapshot.usage, { inputIncludesCacheReads: input.provider.kind === "codex" });

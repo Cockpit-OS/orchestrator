@@ -1,4 +1,5 @@
 import type { AgentAppearance, AgentLifecycleState, AgentLifecycleOperation } from "@cockpit-orchestrator/shared";
+import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   pgTable,
@@ -10,6 +11,7 @@ import {
   jsonb,
   index,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { companies } from "./companies.js";
 import { environments } from "./environments.js";
@@ -55,6 +57,9 @@ export const agents = pgTable(
   },
   (table) => ({
     companyIdUq: unique("agents_company_id_uq").on(table.companyId, table.id),
+    builtInAgentKeyUq: uniqueIndex("agents_company_built_in_agent_key_unique_idx")
+      .on(table.companyId, sql`(${table.metadata} -> 'orchestratorBuiltInAgent' ->> 'key')`)
+      .where(sql`(${table.metadata} -> 'orchestratorBuiltInAgent' ->> 'key') IS NOT NULL AND ${table.status} <> 'terminated'`),
     lifecycleWorkIdx: index("agents_lifecycle_work_idx").on(table.lifecycleState, table.updatedAt, table.id),
     companyStatusIdx: index("agents_company_status_idx").on(table.companyId, table.status),
     companyReportsToIdx: index("agents_company_reports_to_idx").on(table.companyId, table.reportsTo),

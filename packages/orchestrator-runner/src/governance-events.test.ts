@@ -6,7 +6,7 @@ type Mapped = ReturnType<typeof canonicalProviderEventsFromCodex>[number];
 
 function valid(event: Mapped) {
   return validatePrpEvent({
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `source:${event.itemId}`,
     sourceSeq: 1,
     sourceInstanceId: "runner-1",

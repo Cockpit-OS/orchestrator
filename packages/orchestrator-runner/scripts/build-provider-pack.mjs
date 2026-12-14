@@ -299,7 +299,7 @@ try {
   const acpxSidecarSha = sha256File(join(temporaryRoot, acpxSidecarPath));
   const distDigest = sha256Tree(join(temporaryRoot, "dist"));
   const configuredRevision =
-    (process.env.ORCHESTRATOR_RUNNER_SOURCE_REVISION ?? process.env.PAPERCLIP_RUNNER_SOURCE_REVISION)?.trim();
+    (process.env.ORCHESTRATOR_RUNNER_SOURCE_REVISION)?.trim();
   const revision =
     configuredRevision ??
     execFileSync("git", ["rev-parse", "HEAD"], {

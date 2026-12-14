@@ -29,7 +29,7 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
   const select = () => findNativeSessionResumeRun(db, input);
   const source = () => run(0, { runnerInstanceId: randomUUID(), processPid: 17, processGroupId: 19, processStartedAt: at(0),
     errorCode: "native_session_interrupted",
-    runnerProfileJson: profile, contextSnapshot: { paperclipWake: orchestratorWake, paperclipIssue: { ...orchestratorIssue, unrelated: "Omit" }, prompt: "Omit" } });
+    runnerProfileJson: profile, contextSnapshot: { orchestratorWake: orchestratorWake, orchestratorIssue: { ...orchestratorIssue, unrelated: "Omit" }, prompt: "Omit" } });
   const writeProfile = (id: string, value: unknown) => db.execute(sql`update ${heartbeatRuns}
     set runner_profile_json = ${JSON.stringify(value)}::jsonb where ${heartbeatRuns.id} = ${id}`);
 
@@ -61,7 +61,7 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
     await db.insert(heartbeatRuns).values([saved, run(1), run(2)]);
     const result = await select();
     expect(result).toEqual({ ...saved, runnerProfileJson: { nativeExecutionInput, sessionCheckpoint: checkpoint, nativeToolContractFingerprint: "fingerprint", nativeControllerRecovery: null },
-      contextSnapshot: { paperclipWake: orchestratorWake, paperclipIssue: orchestratorIssue } });
+      contextSnapshot: { orchestratorWake: orchestratorWake, orchestratorIssue: orchestratorIssue } });
     const stored = await db.select({ profile: heartbeatRuns.runnerProfileJson, context: heartbeatRuns.contextSnapshot }).from(heartbeatRuns).where(eq(heartbeatRuns.id, saved.id));
     expect(stored[0].profile).toEqual(profile);
     expect(stored[0].context).toEqual(saved.contextSnapshot);
@@ -105,14 +105,14 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
   it("preserves malformed selected context values and missing brief fields", async () => {
     const saved = source();
     await db.insert(heartbeatRuns).values(saved);
-    for (const value of [null, false, 0, "invalid", [], {}, { paperclipWake: [], paperclipIssue: { id: issueId, title: false } },
-      { paperclipIssue: { id: issueId, title: "Valid title without description" } },
-      { paperclipIssue: { id: issueId, title: "Valid title", description: null } }]) {
+    for (const value of [null, false, 0, "invalid", [], {}, { orchestratorWake: [], orchestratorIssue: { id: issueId, title: false } },
+      { orchestratorIssue: { id: issueId, title: "Valid title without description" } },
+      { orchestratorIssue: { id: issueId, title: "Valid title", description: null } }]) {
       await db.execute(sql`update ${heartbeatRuns} set context_snapshot = ${JSON.stringify(value)}::jsonb where ${heartbeatRuns.id} = ${saved.id}`);
       const result = await select();
       const object = typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
-      expect(result?.contextSnapshot.paperclipWake).toEqual("paperclipWake" in object ? object.paperclipWake : null);
-      expect(result?.contextSnapshot.paperclipIssue).toEqual("paperclipIssue" in object ? object.paperclipIssue : null);
+      expect(result?.contextSnapshot.orchestratorWake).toEqual("orchestratorWake" in object ? object.orchestratorWake : null);
+      expect(result?.contextSnapshot.orchestratorIssue).toEqual("orchestratorIssue" in object ? object.orchestratorIssue : null);
     }
   });
 

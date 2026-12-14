@@ -44,7 +44,7 @@ describe("generate_image for OpenAI API-key Codex agents (N-12)", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Pixel Bakery", issuePrefix: `PX${companyId.slice(0, 4).toUpperCase()}` });
     await db.insert(companyMemberships).values({ companyId, principalId: "alice", principalType: "user", status: "active", membershipRole: "owner" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Head baker", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Head baker", adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" }, status: "active" });
     const connection = await aiConnectionService(db).save(companyId, "alice", {
       provider: "openai", method: "api_key", name: "OpenAI", ownership: "shared",

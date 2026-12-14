@@ -144,7 +144,7 @@ describe("pi remote execution", () => {
         model: "openai/gpt-5.4-mini",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -269,7 +269,7 @@ describe("pi remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -357,7 +357,7 @@ describe("pi remote execution", () => {
         model: "openai/gpt-5.4-mini",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -434,7 +434,7 @@ describe("pi remote execution", () => {
         model: "openai/gpt-5.4-mini",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -504,7 +504,7 @@ describe("pi remote execution", () => {
       },
       config: { command: "pi", model: "openai/gpt-5.4-mini" },
       context: {
-        paperclipWorkspace: { cwd: workspaceDir, source: "project_primary" },
+        orchestratorWorkspace: { cwd: workspaceDir, source: "project_primary" },
       },
       executionTransport: {
         remoteExecution: {
@@ -574,7 +574,7 @@ describe("pi remote execution", () => {
       config: { command: "pi", model: "openai/gpt-5.4-mini", bootstrapPromptTemplate: "BOOTSTRAP {{run.id}}" },
       context: {
         ...createPromptContextFixture(),
-        paperclipWorkspace: { cwd: workspaceDir, source: "project_primary" },
+        orchestratorWorkspace: { cwd: workspaceDir, source: "project_primary" },
       },
       executionTransport: {
         remoteExecution: {
@@ -620,7 +620,7 @@ describe("pi remote execution", () => {
       },
       runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
       config: { command: "pi", model: "openai/gpt-5.4-mini", cwd: rootDir },
-      context: { ...fixture, paperclipWorkspace: { cwd: rootDir, source: "project_primary" } },
+      context: { ...fixture, orchestratorWorkspace: { cwd: rootDir, source: "project_primary" } },
       onLog: async () => {},
     } as never);
 
@@ -858,7 +858,7 @@ describe("pi remote execution", () => {
         stdoutLogMode: "compact",
       },
       context: {
-        paperclipWorkspace: { cwd: workspaceDir, source: "project_primary" },
+        orchestratorWorkspace: { cwd: workspaceDir, source: "project_primary" },
       },
       executionTransport: {
         remoteExecution: {

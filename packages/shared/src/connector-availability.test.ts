@@ -56,7 +56,7 @@ describe("native connectors that need a customer-created OAuth app", () => {
   });
 
   it("does not flag connectors with a managed, dynamic-registration, or credential path", () => {
-    // Asana declares a Orchestrator Cloud managed method, so it is never flagged,
+    // Asana declares an Orchestrator Cloud managed method, so it is never flagged,
     // even while that method's broker profile is unavailable.
     const asana = getConnectableAppDefinition("asana")!;
     expect(nativeConnectorRequiresCustomerOAuthApp(asana, {})).toBe(false);

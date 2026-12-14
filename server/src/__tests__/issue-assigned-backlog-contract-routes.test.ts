@@ -153,7 +153,7 @@ function makeIssue(input: {
   return {
     id: input.id,
     companyId: "company-1",
-    identifier: input.id === "child-1" ? "PAP-3701" : "PAP-3700",
+    identifier: input.id === "child-1" ? "ORC-3701" : "ORC-3700",
     title: input.title,
     description: null,
     status: input.status ?? "todo",

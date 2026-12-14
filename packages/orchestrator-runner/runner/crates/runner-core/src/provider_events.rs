@@ -182,7 +182,7 @@ pub fn project_acpx_state_event(
                 EventPriority::P0,
                 json!({
                     "semantic_tool": {
-                        "schema": "paperclip.prp.semantic_tool.v1",
+                        "schema": "orchestrator.prp.semantic_tool.v1",
                         "schemaVersion": 1,
                         "phase": "input",
                         "operationId": operation_id,
@@ -241,7 +241,7 @@ pub fn project_acpx_state_event(
                 "runtime_request.created",
                 EventPriority::P0,
                 json!({"request": {
-                    "schema":"paperclip.runtime_request.v2", "requestKind":"permission_approval",
+                    "schema":"orchestrator.runtime_request.v2", "requestKind":"permission_approval",
                     "requestId":request_id, "turnId":context.turn_id, "itemId":context.item_id,
                     "type":"permission", "status":"pending", "prompt":title, "choices":choices,
                     "details":details,
@@ -275,7 +275,7 @@ pub fn project_acpx_state_event(
                 EventPriority::P0,
                 json!({
                     "request": {
-                        "schema": "paperclip.runtime_request.v2",
+                        "schema": "orchestrator.runtime_request.v2",
                         "requestKind": "runtime",
                         "requestId": request_id,
                         "turnId": context.turn_id,
@@ -444,7 +444,7 @@ fn project_acpx_tool_result(
         priority: EventPriority::P0,
         payload: json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "result",
                 "operationId": result.operation_id,
@@ -2914,7 +2914,7 @@ mod tests {
         );
         assert_eq!(
             acpx_opaque_item_id("tool/with slash", "", "tool"),
-            "acpx-tool-65b834e51b2f923abbb92966fc162e52736b1f0bc7675c8170cf08df837ec5d4"
+            "acpx-tool-144b882195d3ef19977d860156e906d00f95a86c0542aba4e458df9ccb4d463e"
         );
     }
 

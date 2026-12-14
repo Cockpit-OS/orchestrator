@@ -24,7 +24,7 @@ describe("review-path recovery prompt delivery", () => {
     expect(serialized.dispositionRepair).toMatchObject({ attempt: 1, maxAttempts: 1, sourceRunId: "source-run", instruction: REVIEW_PATH_RECOVERY_INSTRUCTION });
     expect(isOrchestratorRecoveryWakePayload(serialized)).toBe(false);
     for (const resumedSession of [false, true]) {
-      const prompt = selectOrchestratorPromptSections({ paperclipWake: serialized }, { resumedSession }).wakePrompt;
+      const prompt = selectOrchestratorPromptSections({ orchestratorWake: serialized }, { resumedSession }).wakePrompt;
       expect(prompt).toContain(REVIEW_PATH_RECOVERY_INSTRUCTION);
       expect(prompt).toContain("attempt: 1/1");
       expect(prompt).toContain("one-shot issue monitor");

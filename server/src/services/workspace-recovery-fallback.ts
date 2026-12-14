@@ -210,7 +210,7 @@ async function quarantineRetainedRoot(db: Db, input: Source & { environmentRunti
   try {
     const tarball = path.join(scratch, "unverified.tar");
     try {
-      const target = await resolveEnvironmentExecutionTarget({ db, companyId: input.companyId, adapterType: "paperclip_runner",
+      const target = await resolveEnvironmentExecutionTarget({ db, companyId: input.companyId, adapterType: "orchestrator_runner",
         environment, leaseId: lease.id, leaseMetadata: lease.metadata, lease: lease as EnvironmentLease, environmentRuntime: input.environmentRuntime });
       if (target?.kind !== "remote" || target.transport !== "sandbox" || !target.runner) return unreadable("target_unavailable");
       await input.ownership.assertHeld();

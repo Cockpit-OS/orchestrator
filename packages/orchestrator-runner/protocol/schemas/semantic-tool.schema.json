@@ -14,7 +14,7 @@
     "content"
   ],
   "properties": {
-    "schema": { "const": "paperclip.prp.semantic_tool.v1" },
+    "schema": { "const": "orchestrator.prp.semantic_tool.v1" },
     "schemaVersion": { "const": 1 },
     "phase": { "enum": ["input", "result", "reconciled"] },
     "operationId": { "$ref": "#/$defs/stableId" },

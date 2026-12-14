@@ -94,7 +94,7 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
     expect(companyAgents[0]?.title).toBe("Chief of Staff");
     expect(companyAgents[0]?.role).toBe("ceo");
     expect(companyAgents[0]?.adapterConfig).toMatchObject({
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: expect.arrayContaining([
           "cockpit-os/orchestrator/orchestrator-board",
           "cockpit-os/orchestrator/orchestrator-converting-plans-to-tasks",
@@ -128,7 +128,7 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
 
   it("uses the qualified Claude default for an unsupported seed adapter override", async () => {
     const previous = process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
-    process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = "paperclip_runner";
+    process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = "orchestrator_runner";
     try {
       const { companyId, app } = await seedCompany();
 
@@ -137,7 +137,7 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
       expect(response.status).toBe(200);
       const companyAgents = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
       expect(companyAgents).toHaveLength(1);
-      expect(companyAgents[0]).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } });
+      expect(companyAgents[0]).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } });
     } finally {
       if (previous === undefined) {
         delete process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
@@ -155,8 +155,8 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
       const response = await post(app, companyId, SEED);
       expect(response.status).toBe(200);
       const [agent] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
-      expect(agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
-      expect(agent?.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: expect.arrayContaining(["cockpit-os/orchestrator/orchestrator-create-agent"]) } });
+      expect(agent).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } });
+      expect(agent?.adapterConfig).toMatchObject({ orchestratorSkillSync: { desiredSkills: expect.arrayContaining(["cockpit-os/orchestrator/orchestrator-create-agent"]) } });
       expect((await post(app, companyId, SEED)).body.changed).toBe(false);
       const [replayed] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
       expect(replayed?.adapterConfig).toEqual(agent?.adapterConfig);

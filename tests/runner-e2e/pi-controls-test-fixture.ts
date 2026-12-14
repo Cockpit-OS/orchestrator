@@ -12,13 +12,13 @@ export function piControlFixture(target = "target.txt") {
   const row = (eventType: string, payload: Row, extra: Row = {}) => {
     const seq = events.length + 1;
     return { companyId: "company", runId: "run", seq, eventType, protocolSchemaVersion: 1,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn", normalizedSessionId: "session", sourceInstanceId: "source", sourceSeq: seq,
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn", normalizedSessionId: "session", sourceInstanceId: "source", sourceSeq: seq,
         sourceEventId: `source:run:${seq}`, emittedAt: "2026-10-01T00:00:00Z", payload, ...extra } } };
   };
   const append = (eventType: string, payload: Row, extra: Row = {}) => events.push(row(eventType, payload, extra));
   const tool = { schema: "orchestrator.tool.execution.v1", executionId: "pi-tool", transport: "builtin", name: "write", operation: "edit", target, status: "running" };
   append("tool.execution.started", tool);
-  const request = { schema: "paperclip.runtime_request.v2", type: "permission", requestKind: "permission_approval", method: "session/request_permission", status: "pending", requestId: "request", turnId: "turn", itemId: "permission-item",
+  const request = { schema: "orchestrator.runtime_request.v2", type: "permission", requestKind: "permission_approval", method: "session/request_permission", status: "pending", requestId: "request", turnId: "turn", itemId: "permission-item",
     origin: { adapter: "acpx-runtime-sidecar", provider: "pi", method: "session/request_permission" }, details: { toolCallId: "pi-tool" }, choices: [{ key: "decline", label: "Deny" }] };
   append("runtime_request.created", { request });
   const run: Row = { id: "run", companyId: "company", nativeIssueId: "issue", runtimeMode: "native", status: "running", resultJson: {}, processPid: 123, processGroupId: 123, processStartedAt: "2026-10-01T00:00:00Z" };
@@ -56,7 +56,7 @@ export function piControlFixture(target = "target.txt") {
     append("run.result.accepted", { result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: finalMarker } }, {
       sourceKind: "control_plane", sourceInstanceId: "source:control", sourceSeq: 1, sourceEventId: "source:control:run:1",
     });
-    append("run.terminal", { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" }, {
+    append("run.terminal", { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" }, {
       sourceKind: "control_plane", sourceInstanceId: "source:control", sourceSeq: 2, sourceEventId: "source:control:run:2",
     });
   }

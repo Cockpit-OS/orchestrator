@@ -1985,7 +1985,7 @@ export function toolAccessService(
         );
     }
     const credentialSource: ToolConnectionCredentialSource =
-      input.credentialSource ?? "paperclip_vault";
+      input.credentialSource ?? "orchestrator_vault";
     if (
       retainedConnection &&
       retainedConnection.credentialSource !== credentialSource
@@ -3609,7 +3609,7 @@ export function toolAccessService(
       throw conflict("Archived app connections cannot be reconnected");
     if (connection.credentialSource === "vercel_connect") {
       throw conflict(
-        "Manage this connector in Vercel Connect, then run a Orchestrator health check to verify it.",
+        "Manage this connector in Vercel Connect, then run an Orchestrator health check to verify it.",
         {
           code: "vercel_connect_managed_externally",
           manageUrl: vercelConnectIntegrationStatus().manageUrl,
@@ -4822,7 +4822,7 @@ export function toolAccessService(
             .sort()
             .map((key) => {
               warnings.push(
-                `Header ${key} will be stored as a Orchestrator secret before activation.`,
+                `Header ${key} will be stored as an Orchestrator secret before activation.`,
               );
               return {
                 configPath: `headers.${key}`,

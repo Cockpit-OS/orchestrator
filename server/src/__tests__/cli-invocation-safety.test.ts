@@ -595,10 +595,10 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
   it("flags a context-profile value and every worktree path/ref/id/name option", () => {
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator context use default")).toHaveLength(1);
     // Path, ref, id, and name options on worktree commands.
-    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree repair --branch PAP-1-x")).toHaveLength(1);
+    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree repair --branch ORC-1-x")).toHaveLength(1);
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree:make my-feature --start-point origin/main")).toHaveLength(1);
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree init --from-config ~/.orchestrator/config.json")).toHaveLength(1);
-    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree reseed --to PAP-1-x")).toHaveLength(1);
+    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree reseed --to ORC-1-x")).toHaveLength(1);
   });
 
   it("does not let an npx mention on the same line suppress detection", () => {
@@ -936,7 +936,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
     const source = [
       "pnpm cockpit-orchestrator worktree init \\",
       "  --force \\",
-      "  --name PAP-000-example",
+      "  --name ORC-000-example",
     ].join("\n");
     const offenders = scanText("doc/EXAMPLE.md", source);
     expect(offenders).toHaveLength(1);

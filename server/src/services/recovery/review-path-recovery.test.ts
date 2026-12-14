@@ -72,7 +72,7 @@ describe("review-path recovery", () => {
           commentId: "stale-comment",
           orchestratorHarnessCheckedOut: true,
           orchestratorExternalChatExecutionBound: true,
-          paperclipWake: { checkedOutByHarness: true },
+          orchestratorWake: { checkedOutByHarness: true },
           sessionId: "old-session",
           instruction: "old instruction",
         },
@@ -92,7 +92,7 @@ describe("review-path recovery", () => {
       for (const key of [
         "orchestratorHarnessCheckedOut",
         "orchestratorExternalChatExecutionBound",
-        "paperclipWake",
+        "orchestratorWake",
         "sessionId",
       ]) expect(decision.contextSnapshot).not.toHaveProperty(key);
       expect(decision.contextSnapshot.instruction).not.toBe("old instruction");

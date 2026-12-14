@@ -850,7 +850,7 @@ export function emailChannelService(db: Db, options: EmailChannelOptions) {
         .catch((error) => {
           if ((error as { cause?: { code?: string } }).cause?.code === "23505")
             throw conflict(
-              "This AgentMail inbox already has a Orchestrator owner",
+              "This AgentMail inbox already has an Orchestrator owner",
             );
           throw error;
         });

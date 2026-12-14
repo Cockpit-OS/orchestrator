@@ -1,6 +1,6 @@
 # Plugin Authoring Guide
 
-This guide describes the current, implemented way to create a Orchestrator plugin in this repo.
+This guide describes the current, implemented way to create an Orchestrator plugin in this repo.
 
 It is intentionally narrower than [PLUGIN_SPEC.md](./PLUGIN_SPEC.md). The spec includes future ideas; this guide only covers the alpha surface that exists now.
 
@@ -816,7 +816,7 @@ transfer API. Native agent execution is a separate integration.
 ## Plugin-provided Runner execution
 
 Plugins can [provide Runner execution through environment drivers](PLUGIN_RUNNER_EXECUTION.md).
-Core can select this path for `paperclip_runner` agents assigned to a saved plugin
+Core can select this path for `orchestrator_runner` agents assigned to a saved plugin
 environment. The plugin owns project volumes and starts Runner from structured
 task launch inputs. Core connects PRP and verifies cancellation and durable cleanup.
 Resource transfer and credential synchronization use a separate workflow.

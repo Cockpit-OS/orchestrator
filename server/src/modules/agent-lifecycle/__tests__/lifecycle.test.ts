@@ -69,7 +69,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const adapterConfig = provider === "claude" ? { provider: "acpx", acpxAgent: "claude", model: "claude-sonnet-4-6", lifecycleMode: "per_turn" }
       : { provider: "codex", model: "gpt-5.6-luna", lifecycleMode: "per_turn" };
     const lifecycle = createAgentLifecycle(db);
-    const input = { name: "Warm hire", adapterType: "paperclip_runner", adapterConfig, defaultEnvironmentId: environmentId };
+    const input = { name: "Warm hire", adapterType: "orchestrator_runner", adapterConfig, defaultEnvironmentId: environmentId };
     const draft = path === "setup" ? await lifecycle.requestHire(companyId, input, { setupOnly: true }) : null;
     const hired = await lifecycle.requestHire(companyId, { ...input, ...(path === "approval" ? { status: "pending_approval" } : {}) }, draft ? { setupAgentId: draft.id } : undefined);
     if (path === "approval") await lifecycle.approveHire(hired.id, "board");
@@ -303,11 +303,11 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     app.use("/api", agentRoutes(db)); app.use(errorHandler);
     const setupId = randomUUID();
     const created = await request(app).post(`/api/companies/${companyId}/agents`).send({ setupId, name: "Native saved setup",
-      adapterType: "paperclip_runner", adapterConfig: { provider: "codex", env: { SETUP_LABEL: { type: "plain", value: "saved-native-value" } } },
+      adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", env: { SETUP_LABEL: { type: "plain", value: "saved-native-value" } } },
     });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     expect(created.body.adapterConfig.env.SETUP_LABEL).toEqual({ type: "plain", value: "***REDACTED***" });
-    const probe = vi.spyOn(requireServerAdapter("paperclip_runner"), "testEnvironment").mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", checks: [], testedAt: new Date().toISOString() });
+    const probe = vi.spyOn(requireServerAdapter("orchestrator_runner"), "testEnvironment").mockResolvedValue({ adapterType: "orchestrator_runner", status: "pass", checks: [], testedAt: new Date().toISOString() });
     try {
       const tested = await request(app).post(`/api/companies/${companyId}/adapters/codex_local/test-environment`).send({
         agentId: setupId, runner: "orchestrator", adapterConfig: created.body.adapterConfig,
@@ -328,7 +328,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     app.use((req, _res, next) => { req.actor = { type: "board", source: "local_implicit", userId: "board", companyIds: [companyId] }; next(); });
     app.use("/api", agentRoutes(db)); app.use(errorHandler);
     const setupId = randomUUID();
-    const body = { name: "Copilot setup", adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "copilot" } };
+    const body = { name: "Copilot setup", adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "copilot" } };
     const created = await request(app).post(`/api/companies/${companyId}/agents`).send({ ...body, setupId });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     expect(created.body).toMatchObject({ id: setupId, pauseReason: "setup", lifecycleState: "paused" });
@@ -347,11 +347,11 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const setupId = randomUUID();
     await request(app).post(`/api/companies/${companyId}/agents`).send({ setupId, name: "Name-only Copilot", adapterType: "process", metadata: { setupAdapterPending: true } }).expect(201);
     const config = { provider: "acpx", acpxAgent: "copilot" };
-    const saved = await request(app).patch(`/api/agents/${setupId}`).send({ adapterType: "paperclip_runner", adapterConfig: config, metadata: { setupAdapterPending: false } });
+    const saved = await request(app).patch(`/api/agents/${setupId}`).send({ adapterType: "orchestrator_runner", adapterConfig: config, metadata: { setupAdapterPending: false } });
     expect(saved.status, JSON.stringify(saved.body)).toBe(200);
     expect(saved.body).toMatchObject({ id: setupId, pauseReason: "setup", adapterConfig: config });
     expect(saved.body.runtimeConfig.aiConnection).toBeUndefined();
-    const finished = await request(app).post(`/api/companies/${companyId}/agent-hires`).send({ setupAgentId: setupId, name: "Name-only Copilot", adapterType: "paperclip_runner", adapterConfig: { ...config, model: "gpt-5.6-luna" } });
+    const finished = await request(app).post(`/api/companies/${companyId}/agent-hires`).send({ setupAgentId: setupId, name: "Name-only Copilot", adapterType: "orchestrator_runner", adapterConfig: { ...config, model: "gpt-5.6-luna" } });
     expect(finished.status, JSON.stringify(finished.body)).toBe(422);
     expect(finished.body.error).toMatch(/connection|account/i);
     expect((await current(setupId)).lifecycleHolds).toContain("setup");

@@ -6,7 +6,7 @@ import path from "node:path";
 import { chromium } from "@playwright/test";
 
 const BASE = "http://localhost:6006/iframe.html";
-const OUT_DIR = path.resolve(process.argv[2] || "/tmp/pap-1963");
+const OUT_DIR = path.resolve(process.argv[2] || "/tmp/orc-1963");
 
 const SHOTS = [
   { id: "components-file-viewer-sheet--text-content-with-highlighted-line", label: "content-highlighted-line" },

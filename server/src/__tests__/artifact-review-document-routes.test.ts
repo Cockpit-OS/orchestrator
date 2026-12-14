@@ -162,7 +162,7 @@ function makeIssue() {
   return {
     id: ISSUE_ID,
     companyId: "company-1",
-    identifier: "PAP-1",
+    identifier: "ORC-1",
     projectId: null,
     status: "in_progress",
     assigneeAgentId: null,

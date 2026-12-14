@@ -338,7 +338,7 @@ function managedMetadataKeys(
   bindings: Array<{ defaultsJson: Record<string, unknown> }>,
 ): string[] {
   const keys = new Set([
-    "managedByPaperclip",
+    "managedByOrchestrator",
     "managedSandboxProvider",
     KUBERNETES_MANAGED_MARKER,
     ...Object.keys(desiredMetadata),
@@ -414,7 +414,7 @@ export function environmentService(db: Db) {
       provider: input.provider,
     };
     const desiredMetadata: Record<string, unknown> = {
-      managedByPaperclip: true,
+      managedByOrchestrator: true,
       managedSandboxProvider: input.provider,
       ...(input.extraMetadata ?? {}),
     };
@@ -462,7 +462,7 @@ export function environmentService(db: Db) {
         const keys = managedMetadataKeys(desiredMetadata, bindings);
 
         let row = sandboxRows.find(
-          (candidate) => (candidate.metadata as Record<string, unknown> | null)?.managedByPaperclip === true,
+          (candidate) => (candidate.metadata as Record<string, unknown> | null)?.managedByOrchestrator === true,
         ) ?? sandboxRows.find((candidate) => candidate.name === input.name) ?? null;
 
         const writeBindings = async (
@@ -579,7 +579,7 @@ export function environmentService(db: Db) {
             .for("update")
             .then(
               (rows) => rows.find(
-                (candidate) => (candidate.metadata as Record<string, unknown> | null)?.managedByPaperclip === true,
+                (candidate) => (candidate.metadata as Record<string, unknown> | null)?.managedByOrchestrator === true,
               ) ?? null,
             );
           if (!row) throw new Error("Failed to ensure managed sandbox environment");
@@ -852,7 +852,7 @@ export function environmentService(db: Db) {
         .for("update")
         .then(
           (rows) => rows.find(
-            (row) => (row.metadata as Record<string, unknown> | null)?.managedByPaperclip === true,
+            (row) => (row.metadata as Record<string, unknown> | null)?.managedByOrchestrator === true,
           ) ?? null,
         );
       if (!existing || existing.status !== "active") return null;
@@ -893,7 +893,7 @@ export function environmentService(db: Db) {
         .then((rows) => rows[0] ?? null);
       if (!archived) return null;
 
-      // Archival is a Orchestrator-owned availability transition. Record only
+      // Archival is an Orchestrator-owned availability transition. Record only
       // that status change in each installed baseline. Deriving the new hash
       // from defaultsJson keeps operator-modified row fields out of stock.
       for (const binding of bindings) {
@@ -1007,7 +1007,7 @@ export function environmentService(db: Db) {
      * instance.
      *
      * On a cloud-managed instance an existing row is additionally ADOPTED —
-     * stamped `managedByPaperclip: true` (other metadata preserved) — so the
+     * stamped `managedByOrchestrator: true` (other metadata preserved) — so the
      * single local slot is platform-owned there by construction, mirroring
      * `ensureManagedSandboxEnvironment`'s adoption of the sandbox slot. This
      * is what lets the environment-routes write floor treat a local row's
@@ -1029,7 +1029,7 @@ export function environmentService(db: Db) {
             config: {},
             envVars: {},
             metadata: {
-              managedByPaperclip: true,
+              managedByOrchestrator: true,
               defaultForInstance: true,
             },
             createdAt: now,
@@ -1058,11 +1058,11 @@ export function environmentService(db: Db) {
         throw new Error("Failed to ensure local environment");
       }
       const existingMetadata = (existing.metadata ?? {}) as Record<string, unknown>;
-      if (isCloudManagedInstance() && existingMetadata.managedByPaperclip !== true) {
+      if (isCloudManagedInstance() && existingMetadata.managedByOrchestrator !== true) {
         const adopted = await db
           .update(environments)
           .set({
-            metadata: { ...existingMetadata, managedByPaperclip: true },
+            metadata: { ...existingMetadata, managedByOrchestrator: true },
             updatedAt: new Date(),
           })
           .where(eq(environments.id, existing.id))
@@ -1154,7 +1154,7 @@ export function environmentService(db: Db) {
 
     /**
      * Find the platform-managed sandbox environment (the single
-     * `managedByPaperclip`-marked slot row), if one exists. Read-only
+     * `managedByOrchestrator`-marked slot row), if one exists. Read-only
      * counterpart to `ensureManagedSandboxEnvironment`. The default
      * (active-only) form serves the managed-sandbox-only run guard — which
      * must fail closed rather than create a config-less environment when
@@ -1180,7 +1180,7 @@ export function environmentService(db: Db) {
         )
         .orderBy(desc(environments.updatedAt));
       const match = rows.find(
-        (row) => (row.metadata as Record<string, unknown> | null)?.managedByPaperclip === true,
+        (row) => (row.metadata as Record<string, unknown> | null)?.managedByOrchestrator === true,
       );
       return match ? toEnvironment(match) : null;
     },

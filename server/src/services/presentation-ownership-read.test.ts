@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { agents, companies, completionContracts, createDb, environmentLeases, heartbeatRunEvents, heartbeatRuns, issueComments, issues, nativeRunFinalizations, nativeRunResults, type Db } from "@cockpit-orchestrator/db";
 import { eq, type SQL } from "drizzle-orm";
@@ -36,7 +37,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
     const [run] = await db.insert(heartbeatRuns).values({ companyId, agentId, nativeIssueId: issueId,
       status: "failed", runtimeMode: "legacy", finishedAt: new Date("2020-01-01T00:00:00Z"),
       contextSnapshot: { issueId, source: "chat:fixture", prompt: payload,
-        paperclipWake: { externalInteractionContinuation: true, prompt: payload } },
+        orchestratorWake: { externalInteractionContinuation: true, prompt: payload } },
       runnerProfileJson: { adapterDispatch: { adapterType: "codex_local", instructions: payload }, nativeExecutionInput: { prompt: payload } },
       resultJson: { unknownFutureRecoveryReceipt: { preserved: true } }, stdoutExcerpt: payload, stderrExcerpt: payload,
       ...patch,
@@ -113,7 +114,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
       issueId: f.issueId, provider: "daytona", providerLeaseId: "retained-fixture", status: "released",
       releasedAt: new Date("2020-01-01T00:00:00Z"), cleanupStatus: "success" }).returning();
     const result = { ...f.run.resultJson, workspaceRestoreFailure: "restore_unsafe_archive",
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [lease.id] } };
+      workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [lease.id] } };
     await db.update(heartbeatRuns).set({ resultJson: result }).where(eq(heartbeatRuns.id, f.run.id));
     expect(await compareOwnership(f)).toMatchObject({ runId: f.run.id, cause: "execution_owner_active" });
     expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.run.id)))[0].resultJson).toEqual(result);
@@ -144,7 +145,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
   async function unpublishedAcceptedReply(id?: string, identity?: { companyId: string; agentId: string }) {
     const payload = randomBytes(128 * 1024).toString("base64");
     const f = await fixture({ id, runtimeMode: "native", status: "running", finishedAt: null,
-      contextSnapshot: { source: "internal", prompt: payload, paperclipWake: { prompt: payload } } }, identity);
+      contextSnapshot: { source: "internal", prompt: payload, orchestratorWake: { prompt: payload } } }, identity);
     const [contract] = await db.insert(completionContracts).values({ companyId: f.companyId, issueId: f.issueId,
       revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
@@ -165,7 +166,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
     await port.completeRun({ result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
       summary: "The accepted summary differs from its final answer.", completionClaim: { contractRevision: "test",
         objectiveSatisfied: true, criteria: [], remainingWork: [] }, evidence: [], verification: [], attentionRequests: [], artifacts: [] },
-      terminal: { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" },
+      terminal: { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" },
       turnId: "reply-turn" });
     await finalizeNativeRun({ db, runId: f.run.id, workspaceFinalizeStatus: "succeeded", projectRunStatus: false });
     expect((await db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.run.id)))[0]).toMatchObject({ phase: "committed" });
@@ -297,10 +298,10 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
     }
   });
 
-  it.each([null, [], "scalar", 42, { source: 42, skipIssueComment: "true", paperclipWake: [] },
+  it.each([null, [], "scalar", 42, { source: 42, skipIssueComment: "true", orchestratorWake: [] },
     { source: "issue.comment.created", externalChatContinuation: true },
-    { source: "chat:fixture", skipIssueComment: true, paperclipWake: { externalInteractionContinuation: "true" } },
-    { source: "internal", paperclipWake: { externalInteractionContinuation: true } },
+    { source: "chat:fixture", skipIssueComment: true, orchestratorWake: { externalInteractionContinuation: "true" } },
+    { source: "internal", orchestratorWake: { externalInteractionContinuation: true } },
   ].map(context => ({ context })))("preserves typed publication flags for $context", async ({ context }) => {
     const f = await repairFixture({ contextSnapshot: context as Record<string, unknown> | null });
     const row = await compareRepair(f);

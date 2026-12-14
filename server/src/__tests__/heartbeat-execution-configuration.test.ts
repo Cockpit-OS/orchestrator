@@ -43,7 +43,7 @@ const skillWaits = vi.hoisted(() => new Map<string, () => Promise<void>>());
 
 describe("Runner home mode during recovery preparation", () => {
   const fingerprint = (effectiveAdapterConfig: Record<string, unknown>) => buildEffectiveRunSessionConfigMetadata({
-    adapterType: "paperclip_runner", effectiveAdapterConfig, agentRuntimeConfig: {}, issueOverrides: null,
+    adapterType: "orchestrator_runner", effectiveAdapterConfig, agentRuntimeConfig: {}, issueOverrides: null,
     workspaceConfig: {}, environment: null, environmentEnv: null, projectEnv: null, routineEnv: null, runtimeSkills: [],
   });
   it.each([
@@ -179,7 +179,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   async function execute(f: Awaited<ReturnType<typeof seed>>) {
     const run = await heartbeat.wakeup(f.agentId, { source: "on_demand", triggerDetail: "manual", reason: "manual", payload: { issueId: f.issueId }, contextSnapshot: {
       issueId: f.issueId, orchestratorSecrets: { manifest: [{ secretKey: "untrusted-wake-value" }] },
-      paperclipWake: { connectorSkillInstructions: "untrusted wake instructions" },
+      orchestratorWake: { connectorSkillInstructions: "untrusted wake instructions" },
     } });
     expect(run).not.toBeNull();
     await heartbeat.drainActiveRunExecutions();
@@ -195,7 +195,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     { saved: null, managed: true, failure: "saved managed login required" },
   ] as const)("retains $saved preparation after configuration changes (managed: $managed)", async ({ saved, managed, failure }) => {
     const f = await seed(managed);
-    const [agent] = await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: {
+    const [agent] = await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: {
       provider: "codex", model: "gpt-6.1-sol", homeMode: saved === "isolated" ? "preconfigured" : "isolated",
     } }).where(eq(agents.id, f.agentId)).returning();
     const [run] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId,
@@ -235,7 +235,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const workspace = path.join(nativeHome, "workspace");
     await mkdir(workspace);
     process.env.ORCHESTRATOR_HOME = nativeHome;
-    await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: {
+    await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: {
       provider: "codex", model: "gpt-6.1-sol", homeMode: "preconfigured", cwd: workspace,
     } }).where(eq(agents.id, f.agentId));
     if (source === "stored task override") {
@@ -298,7 +298,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const f = await seed(managed);
     const environment = await runnerTaskEnvironment(supportsTasks);
     const config = { provider: "codex", model: "gpt-6.1-sol", ...(homeMode ? { homeMode } : {}) };
-    const [agent] = await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: config }).where(eq(agents.id, f.agentId)).returning();
+    const [agent] = await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: config }).where(eq(agents.id, f.agentId)).returning();
     const [run] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId, issueId: f.issueId, scopeKind: "issue",
       status: "running", runtimeMode: "native", contextSnapshot: { issueId: f.issueId } }).returning();
     const reached = "fixture passed managed AI admission";
@@ -333,7 +333,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     }
   });
 
-  async function configuration(f: Awaited<ReturnType<typeof seed>>, config: Record<string, unknown>, snapshot: Record<string, unknown> = {}, type = "paperclip_runner", explicitTaskDirectory = false, requestedExecutionWorkspaceMode: HeartbeatExecutionConfigurationInput["policy"]["requestedExecutionWorkspaceMode"] = "shared_workspace", selectedEnvironmentForConfig: HeartbeatExecutionConfigurationInput["environment"]["selectedEnvironmentForConfig"] = null, pinnedSkillTest?: HeartbeatExecutionConfigurationInput["task"]["pinnedSkillTest"]) {
+  async function configuration(f: Awaited<ReturnType<typeof seed>>, config: Record<string, unknown>, snapshot: Record<string, unknown> = {}, type = "orchestrator_runner", explicitTaskDirectory = false, requestedExecutionWorkspaceMode: HeartbeatExecutionConfigurationInput["policy"]["requestedExecutionWorkspaceMode"] = "shared_workspace", selectedEnvironmentForConfig: HeartbeatExecutionConfigurationInput["environment"]["selectedEnvironmentForConfig"] = null, pinnedSkillTest?: HeartbeatExecutionConfigurationInput["task"]["pinnedSkillTest"]) {
     const [agent] = await db.update(agents).set({ adapterType: type, adapterConfig: config }).where(eq(agents.id, f.agentId)).returning();
     const [run] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId, issueId: f.issueId, scopeKind: "issue", status: "running", contextSnapshot: snapshot }).returning();
     const resolvedInstanceSettings = await instanceSettingsService(db).get();
@@ -359,9 +359,9 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const other = await skills.createLocalSkill(f.companyId, { name: "Ordinary assignment" });
     const pin = { key: selected.key, versionId: selected.currentVersionId! };
     await skills.updateFile(f.companyId, selected.id, "SKILL.md", "# Studio\nNewer head.\n");
-    const config = { paperclipSkillSync: { desiredSkills: [other.key] } };
+    const config = { orchestratorSkillSync: { desiredSkills: [other.key] } };
     await instanceSettingsService(db).updateExperimental({ enableBetaSkills: false });
-    const opening = await configuration(f, config, {}, "paperclip_runner", false, "shared_workspace", null, pin);
+    const opening = await configuration(f, config, {}, "orchestrator_runner", false, "shared_workspace", null, pin);
     const result = await opening.prepare();
     expect(result.prepared).toBe(true);
     if (!result.prepared) throw new Error("Configuration did not finish");
@@ -369,12 +369,12 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(await readFile(path.join(result.runtimeSkillEntries[0]!.source, "SKILL.md"), "utf8")).toContain("Original selected bytes.");
     const [saved] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, opening.run.id));
     expect(saved.contextSnapshot!.skillVersions).toEqual({ [selected.key]: pin.versionId });
-    const restoring = await configuration(f, { paperclipSkillSync: { desiredSkills: [] } }, saved.contextSnapshot!, "paperclip_runner");
+    const restoring = await configuration(f, { orchestratorSkillSync: { desiredSkills: [] } }, saved.contextSnapshot!, "orchestrator_runner");
     expect(await restoring.prepare()).toMatchObject({ runtimeSkillEntries: [expect.objectContaining({ key: selected.key, versionId: pin.versionId })] });
-    const preconfigured = await configuration(f, { ...config, homeMode: "preconfigured" }, {}, "paperclip_runner", false, "shared_workspace", null, pin);
+    const preconfigured = await configuration(f, { ...config, homeMode: "preconfigured" }, {}, "orchestrator_runner", false, "shared_workspace", null, pin);
     await expect(preconfigured.prepare()).rejects.toThrow("isolated Runner home");
     await db.update(companySkills).set({ accessSourceId: randomUUID() }).where(eq(companySkills.id, selected.id));
-    const denied = await configuration(f, config, {}, "paperclip_runner", false, "shared_workspace", null, pin);
+    const denied = await configuration(f, config, {}, "orchestrator_runner", false, "shared_workspace", null, pin);
     await expect(denied.prepare()).rejects.toThrow("pinned skill is unavailable or no longer permitted");
   }, 60_000);
 
@@ -384,7 +384,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const script = "#!/bin/sh\nprintf 'studio-pinned-proof\\n'\n";
     const saved = await skills.updateFile(f.companyId, selected.id, "scripts/prove.sh", script, null, { executable: true });
     const other = await skills.createLocalSkill(f.companyId, { name: "Assigned instead" });
-    await db.update(agents).set({ adapterConfig: { paperclipSkillSync: { desiredSkills: [other.key] } } }).where(eq(agents.id, f.agentId));
+    await db.update(agents).set({ adapterConfig: { orchestratorSkillSync: { desiredSkills: [other.key] } } }).where(eq(agents.id, f.agentId));
     await db.update(issues).set({ workMode: "skill_test", harnessKind: "skill_test" }).where(eq(issues.id, f.issueId));
     await db.insert(companySkillTestRuns).values({ companyId: f.companyId, skillId: selected.id, skillVersionId: saved.versionId!,
       agentId: f.agentId, issueId: f.issueId, inputSnapshot: "Run the saved script." });
@@ -400,7 +400,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(finished.contextSnapshot).toMatchObject({ skillVersions: { [selected.key]: saved.versionId },
       orchestratorSkillTest: { skillKey: selected.key, skillVersionId: saved.versionId } });
     const [unchangedAgent] = await db.select().from(agents).where(eq(agents.id, f.agentId));
-    expect(unchangedAgent.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: [other.key] } });
+    expect(unchangedAgent.adapterConfig).toMatchObject({ orchestratorSkillSync: { desiredSkills: [other.key] } });
   }, 60_000);
   it("overlaps skills with assignments and dependent connection instructions before composition", async () => {
     const f = await seed();
@@ -450,10 +450,10 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
         environmentDrivers: [{ driverKey: "tasks", displayName: "Tasks", configSchema: {}, skillKeys: ["new-invalid"] }],
         skills: [{ skillKey: "new-invalid", displayName: "New invalid skill", markdown: "---\nname: new-invalid\nmetadata:\n  sources:\n    - kind: github-dir\n      repo: fixture/skills\n---\nUnpinned." }] } });
     const [environment] = await db.insert(environments).values({ name: "Fixture", driver: "plugin", config: { pluginKey, driverKey: "tasks", driverConfig: {} } }).returning();
-    const config = { paperclipSkillSync: { desiredSkills: [] } };
-    const restoring = await configuration(f, config, { skillVersions: {}, skillSelectionSnapshot: true }, "paperclip_runner", false, "shared_workspace", environment as Environment);
+    const config = { orchestratorSkillSync: { desiredSkills: [] } };
+    const restoring = await configuration(f, config, { skillVersions: {}, skillSelectionSnapshot: true }, "orchestrator_runner", false, "shared_workspace", environment as Environment);
     expect(await restoring.prepare()).toMatchObject({ prepared: true, runtimeSkillEntries: [] });
-    const fresh = await configuration(f, config, {}, "paperclip_runner", false, "shared_workspace", environment as Environment);
+    const fresh = await configuration(f, config, {}, "orchestrator_runner", false, "shared_workspace", environment as Environment);
     const rejected = await fresh.prepare().then(() => false, error => { expect(error.message).toMatch(/pinned Git commit/); return true; });
     expect(rejected).toBe(true);
   });
@@ -469,8 +469,8 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
         skills: [{ skillKey: "desktop", displayName: "Desktop" }] } });
     const [environment] = await db.insert(environments).values({ name: randomUUID(), driver: "plugin", config: { pluginKey, driverKey: "tasks" } }).returning();
     await db.update(issues).set({ description: `Use [company skill](skill://${existing.id}).` }).where(eq(issues.id, f.issueId));
-    const config = { paperclipSkillSync: { desiredSkills: [existing.key] } };
-    const run = await configuration(f, config, {}, "paperclip_runner", false, "shared_workspace", environment as Environment);
+    const config = { orchestratorSkillSync: { desiredSkills: [existing.key] } };
+    const run = await configuration(f, config, {}, "orchestrator_runner", false, "shared_workspace", environment as Environment);
     const result = await run.prepare();
     expect(result.prepared).toBe(true);
     if (!result.prepared) throw new Error("Configuration did not finish");
@@ -481,7 +481,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const [saved] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, run.run.id));
     expect(saved.contextSnapshot!.shadowedSkills).toEqual([{ key: existing.key, shadowedBy: key }]);
     expect(Object.keys(saved.contextSnapshot!.skillVersions as object)).toEqual([key]);
-    const recovery = await configuration(f, config, saved.contextSnapshot!, "paperclip_runner", false, "shared_workspace", environment as Environment);
+    const recovery = await configuration(f, config, saved.contextSnapshot!, "orchestrator_runner", false, "shared_workspace", environment as Environment);
     const resumed = await recovery.prepare();
     expect(resumed.prepared).toBe(true);
     if (!resumed.prepared) throw new Error("Recovery did not finish");
@@ -490,7 +490,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   });
   it("keeps default task-directory configuration stable when the directory is reused", async () => {
     const f = await seed();
-    const initial = await (await configuration(f, {}, {}, "paperclip_runner", true)).prepare();
+    const initial = await (await configuration(f, {}, {}, "orchestrator_runner", true)).prepare();
     const reused = await (await configuration(f, {})).prepare();
     expect(initial.prepared).toBe(true);
     expect(reused.prepared).toBe(true);
@@ -509,12 +509,12 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     await mkdir(instructionsRootPath);
     await writeFile(path.join(instructionsRootPath, "AGENTS.md"), "Preserve the workspace across controller replacement.\n");
     const config = { provider: "codex", model: "fixture-model", lifecycleMode: "warm", idleTimeoutMs: 300_000,
-      codexPermissionMode: "full", paperclipSkillSync: { desiredSkills: selectedSkills.map(skill => skill.key) },
+      codexPermissionMode: "full", orchestratorSkillSync: { desiredSkills: selectedSkills.map(skill => skill.key) },
       instructionsRootPath, instructionsFilePath: path.join(instructionsRootPath, "AGENTS.md"),
       instructionsEntryFile: "AGENTS.md", instructionsBundleMode: "managed", env: { OPENAI_API_KEY: "fixture-direct-key" } };
     const [environment] = await db.insert(environments).values({ name: `Directory ${f.companyId}`, driver: "plugin",
       config: { pluginKey: "test.directory", driverKey: "tasks" } }).returning();
-    const [agent] = await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: config,
+    const [agent] = await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: config,
       defaultEnvironmentId: environment.id }).where(eq(agents.id, f.agentId)).returning();
     const [issue] = await db.select().from(issues).where(eq(issues.id, f.issueId));
     const [run] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId,
@@ -552,7 +552,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
           appendRunEvent: vi.fn(), finalizeAiConnectionBusyDeferral: vi.fn() },
         onFailureSecretsResolved: () => {}, onManagedAiRuntimeAcquired: () => {}, onIdentityRedactorPrepared: () => {} });
       if (!result.prepared) throw new Error("Configuration was not prepared");
-      const metadata = await buildEffectiveRunSessionConfigMetadata({ adapterType: "paperclip_runner",
+      const metadata = await buildEffectiveRunSessionConfigMetadata({ adapterType: "orchestrator_runner",
         effectiveAdapterConfig: result.runtimeConfig, agentRuntimeConfig: {}, issueOverrides: null, workspaceConfig: {},
         environment: null, environmentEnv: null, projectEnv: null, routineEnv: null, runtimeSkills: result.runtimeSkillEntries });
       return { selected, result, metadata };
@@ -561,7 +561,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(first.selected.useIsolatedTaskDirectory).toBe(false);
     expect(first.result.runtimeConfig.workspaceStrategy).toBeUndefined();
     // Preserve the pre-fix fresh name/key query order, including exact versions.
-    expect(first.result.runtimeConfig.paperclipSkillSync).toEqual({ desiredSkills: selectedSkills.map(skill => ({
+    expect(first.result.runtimeConfig.orchestratorSkillSync).toEqual({ desiredSkills: selectedSkills.map(skill => ({
       key: skill.key, versionId: skill.currentVersionId,
     })) });
     // Read the actual JSONB snapshot rather than reusing the pre-persistence
@@ -597,7 +597,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(next.metadata.fingerprint).toBe(first.metadata.fingerprint);
 
     selectionInput.config.sourceWorkspaceConfig = sourceConfig({ ...config,
-      paperclipSkillSync: { desiredSkills: selectedSkills.slice(1).map(skill => skill.key) } });
+      orchestratorSkillSync: { desiredSkills: selectedSkills.slice(1).map(skill => skill.key) } });
     const fewerSkills = await prepare();
     expect(fewerSkills.result.runtimeSkillEntries).toHaveLength(3);
     expect(fewerSkills.metadata.fingerprint).not.toBe(first.metadata.fingerprint);
@@ -616,7 +616,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     { mode: "agent_default" as const, config: {} },
   ])("still selects directory transport instead of a $mode strategy", async ({ mode, config }) => {
     const f = await seed();
-    const prepared = await (await configuration(f, config, {}, "paperclip_runner", true, mode)).prepare();
+    const prepared = await (await configuration(f, config, {}, "orchestrator_runner", true, mode)).prepare();
     expect(prepared.prepared).toBe(true);
     if (!prepared.prepared) throw new Error("Configuration was not prepared");
     expect(prepared.mergedConfig.workspaceStrategy).toEqual({ type: "project_primary" });
@@ -625,7 +625,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   it.each(["fresh", "saved empty"])("prepares a %s native skill selection while another run holds the company cache lock", async kind => {
     const f = await seed();
     const selected = kind === "saved empty" ? await companySkillService(db).createLocalSkill(f.companyId, { name: "Later assignment" }) : null;
-    const input = await configuration(f, selected ? { paperclipSkillSync: { desiredSkills: [selected.key] } } : {},
+    const input = await configuration(f, selected ? { orchestratorSkillSync: { desiredSkills: [selected.key] } } : {},
       kind === "saved empty" ? { skillVersions: {}, skillSelectionSnapshot: true } : {});
     let release!: () => void;
     let acquired!: () => void;
@@ -655,7 +655,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   it.each(["selected native", "legacy operational"])("retains the cache exclusion for %s skills", async kind => {
     const f = await seed();
     const selected = await companySkillService(db).createLocalSkill(f.companyId, { name: "Selected lock control" });
-    const input = await configuration(f, { paperclipSkillSync: { desiredSkills: kind === "selected native" ? [selected.key] : [] } }, {}, kind === "selected native" ? "paperclip_runner" : "codex_local");
+    const input = await configuration(f, { orchestratorSkillSync: { desiredSkills: kind === "selected native" ? [selected.key] : [] } }, {}, kind === "selected native" ? "orchestrator_runner" : "codex_local");
     let release!: () => void;
     let acquired!: () => void;
     const ready = new Promise<void>(resolve => { acquired = resolve; });
@@ -679,7 +679,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(finished.status, finished.error ?? undefined).toBe("succeeded");
     expect(input?.config).toMatchObject({ model: "issue-model", env: { SHARED_VALUE: "project", AGENT_ONLY: "agent-only", PROJECT_ONLY: "project-only" } });
     expect(input?.context.orchestratorSecrets).toBeUndefined();
-    expect(JSON.stringify(input?.context.paperclipWake)).not.toContain("untrusted wake instructions");
+    expect(JSON.stringify(input?.context.orchestratorWake)).not.toContain("untrusted wake instructions");
   });
 
   it("delivers the selected credential in an isolated home and removes it after completion", async () => {
@@ -788,7 +788,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const unused = await skills.createLocalSkill(f.companyId, { name: "Unused workflow" });
     const restricted = await skills.createLocalSkill(f.companyId, { name: "Restricted workflow" });
     await db.update(companySkills).set({ accessSourceId: randomUUID() }).where(eq(companySkills.id, restricted.id));
-    await db.update(agents).set({ adapterConfig: { paperclipSkillSync: { desiredSkills: [restricted.key] } } }).where(eq(agents.id, f.agentId));
+    await db.update(agents).set({ adapterConfig: { orchestratorSkillSync: { desiredSkills: [restricted.key] } } }).where(eq(agents.id, f.agentId));
     await db.update(issues).set({ description: "Use [/selected](skill://" + selected.id + "?s=selected-workflow)." }).where(eq(issues.id, f.issueId));
     const { finished, input } = await execute(f);
     expect(finished.status, finished.error ?? undefined).toBe("succeeded");

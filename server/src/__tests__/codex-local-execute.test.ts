@@ -119,7 +119,7 @@ function createLocalSandboxRunner() {
 }
 
 describe("codex execute", () => {
-  it("uses a Orchestrator-managed CODEX_HOME outside worktree mode while preserving shared auth and config", async () => {
+  it("uses an Orchestrator-managed CODEX_HOME outside worktree mode while preserving shared auth and config", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-execute-default-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "codex");
@@ -583,11 +583,11 @@ describe("codex execute", () => {
           taskId: "issue-1",
           wakeReason: "issue_commented",
           wakeCommentId: "comment-2",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
             issue: {
               id: "issue-1",
-              identifier: "PAP-874",
+              identifier: "ORC-874",
               title: "Wake context test",
               description,
               status: "in_progress",
@@ -667,7 +667,7 @@ describe("codex execute", () => {
     await fs.mkdir(workspace, { recursive: true });
     await writeFakeCodexCommand(commandPath);
     const markdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-1", identifier: "PAP-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
+      issue: { id: "issue-1", identifier: "ORC-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
       wakeComments: [
         { id: "comment-a", body: "Same event body." },
         { id: "comment-b", body: "Same event body." },
@@ -675,7 +675,7 @@ describe("codex execute", () => {
       includeWakeComments: false,
     });
     const historicalMarkdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-1", identifier: "PAP-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
+      issue: { id: "issue-1", identifier: "ORC-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
       wakeComments: [
         { id: "comment-a", body: "Same event body." },
         { id: "comment-b", body: "Same event body." },
@@ -695,9 +695,9 @@ describe("codex execute", () => {
           issueId: "issue-1",
           orchestratorTaskMarkdown: historicalMarkdown,
           orchestratorTaskMarkdownAssignment: markdown,
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
-            issue: { id: "issue-1", identifier: "PAP-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
+            issue: { id: "issue-1", identifier: "ORC-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
             executionContinuation: {
               version: 1,
               companyId: "company-1",
@@ -1118,12 +1118,12 @@ process.exit(1);
           issueId: "issue-1",
           taskId: "issue-1",
           wakeReason: "execution_review_requested",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "execution_review_requested",
             issue: {
               id: "issue-1",
-              identifier: "PAP-1207",
-              title: "implement the plan of PAP-1200",
+              identifier: "ORC-1207",
+              title: "implement the plan of ORC-1200",
               status: "in_review",
               priority: "medium",
             },
@@ -1188,12 +1188,12 @@ process.exit(1);
           issueId: "issue-1",
           taskId: "issue-1",
           wakeReason: "execution_changes_requested",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "execution_changes_requested",
             issue: {
               id: "issue-1",
-              identifier: "PAP-1207",
-              title: "implement the plan of PAP-1200",
+              identifier: "ORC-1207",
+              title: "implement the plan of ORC-1200",
               status: "in_progress",
               priority: "medium",
             },
@@ -1275,11 +1275,11 @@ process.exit(1);
           issueId: "issue-1",
           taskId: "issue-1",
           wakeReason: "issue_assigned",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_assigned",
             issue: {
               id: "issue-1",
-              identifier: "PAP-1201",
+              identifier: "ORC-1201",
               title: "Fix gallery opening for inline images",
               status: "in_progress",
               priority: "medium",
@@ -1309,7 +1309,7 @@ process.exit(1);
       expect(capture.orchestratorWakePayloadJson).toBeNull();
       expect(capture.prompt).toContain("## Orchestrator Wake Payload");
       expect(capture.prompt).toContain("Do not switch to another issue until you have handled this wake.");
-      expect(capture.prompt).toContain("- issue: PAP-1201 Fix gallery opening for inline images");
+      expect(capture.prompt).toContain("- issue: ORC-1201 Fix gallery opening for inline images");
       expect(capture.prompt).not.toContain("- pending comments:");
       expect(capture.prompt).not.toContain("acknowledge the latest comment");
       expect(capture.prompt).not.toContain("Execution contract:");
@@ -1385,11 +1385,11 @@ process.exit(1);
           taskId: "issue-1",
           wakeReason: "issue_commented",
           wakeCommentId: "comment-2",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
             issue: {
               id: "issue-1",
-              identifier: "PAP-874",
+              identifier: "ORC-874",
               title: "chat-speed issues",
               status: "in_progress",
               priority: "medium",
@@ -1604,13 +1604,13 @@ process.exit(1);
         engine: "cli", command, cwd: workspace,
         env: { CODEX_HOME: sourceHome, ORCHESTRATOR_TEST_CAPTURE_PATH: capture },
         orchestratorConnectorSkillDigest: digest,
-        paperclipSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
+        orchestratorSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
         orchestratorRuntimeSkills: digest ? [{ key: "cockpit-os/orchestrator/agentmail", runtimeName: "agentmail", source }] : [],
       };
       const result = await execute({ runId: `run-${agentId}-${digest?.slice(0, 1) ?? "none"}`,
         agent: { id: agentId, companyId: "company-1", name: "Email agent", adapterType: "codex_local", adapterConfig: config },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-        config, context: { paperclipWake: { connectorSkillInstructions } }, authToken: "test-token", onLog: async () => {},
+        config, context: { orchestratorWake: { connectorSkillInstructions } }, authToken: "test-token", onLog: async () => {},
       });
       expect(result.errorMessage).toBeNull();
       expect(result.exitCode).toBe(0);
@@ -1686,13 +1686,13 @@ process.exit(1);
           } }, model_provider: "test_gateway" }),
         },
 
-        paperclipSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
+        orchestratorSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
         orchestratorRuntimeSkills: digest ? [{ key: "cockpit-os/orchestrator/agentmail", runtimeName: "agentmail", source }] : [],
       };
       const result = await execute({ runId: `run-${agentId}-${digest?.slice(0, 1) ?? "none"}`,
         agent: { id: agentId, companyId: "company-1", name: "Email agent", adapterType: "codex_local", adapterConfig: config },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-        config, context: { paperclipWake: { connectorSkillInstructions } }, authToken: "test-token", onLog: async () => {},
+        config, context: { orchestratorWake: { connectorSkillInstructions } }, authToken: "test-token", onLog: async () => {},
       });
       expect(result.errorMessage).toBeNull();
       expect(result.exitCode).toBe(0);
@@ -1811,7 +1811,7 @@ process.exit(1);
             CODEX_HOME: explicitCodexHome,
           },
           promptTemplate: "Follow the orchestrator heartbeat.",
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["orchestrator"],
           },
         },

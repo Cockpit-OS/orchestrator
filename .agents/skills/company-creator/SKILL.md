@@ -218,7 +218,7 @@ Only set an adapter when:
 
 Example with adapter (only when warranted):
 ```yaml
-schema: paperclip/v1
+schema: orchestrator/v1
 agents:
   release-engineer:
     adapter:
@@ -234,7 +234,7 @@ agents:
 
 Example — only agents with actual overrides appear:
 ```yaml
-schema: paperclip/v1
+schema: orchestrator/v1
 agents:
   release-engineer:
     inputs:

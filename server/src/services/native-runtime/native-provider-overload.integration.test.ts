@@ -38,8 +38,8 @@ describe("durable native provider capacity retry", () => {
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Capacity regression", issuePrefix: "CAP" });
     await db.insert(agents).values([
-      { id: agentId, companyId, name: "Capacity worker", status: "active", adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "test-model" } },
-      { id: otherAgentId, companyId, name: "New owner", status: "active", adapterType: "paperclip_runner" },
+      { id: agentId, companyId, name: "Capacity worker", status: "active", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "test-model" } },
+      { id: otherAgentId, companyId, name: "New owner", status: "active", adapterType: "orchestrator_runner" },
     ]);
   });
   afterAll(async () => { vi.unstubAllEnvs(); await temporary?.cleanup(); });
@@ -65,11 +65,11 @@ describe("durable native provider capacity retry", () => {
     const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "openai", phase: "turn",
       category: "overloaded", message: providerDisplayMessage, retryability: "transient" };
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId, turnId: native.turnId,
+      schema: "orchestrator.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId, turnId: native.turnId,
       sourceInstanceId: native.runnerInstanceId, sourceEventId: "overload", sourceSeq: 1, sourceKind: "runner", eventType: "turn.failed", schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(),
       payload: { status: "failed", error: { codexErrorInfo: "serverOverloaded", message: NATIVE_PROVIDER_OVERLOADED_MESSAGE, providerFailure } },
     };
-    const terminal: PrpTerminalState = { schema: "paperclip.prp.terminal.v1", turnTerminalState: "failed", runTerminalState: "failed", reportedWorkDisposition: "needs_review" };
+    const terminal: PrpTerminalState = { schema: "orchestrator.prp.terminal.v1", turnTerminalState: "failed", runTerminalState: "failed", reportedWorkDisposition: "needs_review" };
     const result = { ...CONTROL_PLANE_CONFORMANCE_RESULT, reportedWorkDisposition: "needs_review" as const,
       summary: "I started investigating the task.", completionClaim: { ...CONTROL_PLANE_CONFORMANCE_RESULT.completionClaim, contractRevision: contractInput.revision } };
     provider.execute.mockReset().mockImplementation(async (options: { controlPlane: ControlPlanePort }) => {

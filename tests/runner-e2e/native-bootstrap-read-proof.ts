@@ -55,7 +55,7 @@ export function withoutProvenBootstrapReads<T extends BootstrapReadNotice>(
     const earlierRead = family && payload.operation === "read" && row.seq < origin.seq;
     if (!correlated && !earlierRead) continue;
     if (!family || !["tool.execution.started", "tool.execution.progressed", "tool.execution.completed"].includes(type)
-      || row.runId !== origin.runId || row.protocolSchemaVersion !== 1 || event.schema !== "paperclip.prp.event.v1"
+      || row.runId !== origin.runId || row.protocolSchemaVersion !== 1 || event.schema !== "orchestrator.prp.event.v1"
       || event.schemaVersion !== 1 || event.sourceKind !== "runner" || event.runId !== origin.runId || event.turnId !== origin.turnId
       || event.eventType !== type || !Number.isFinite(Date.parse(event.emittedAt))
       || payload.schema !== "orchestrator.tool.execution.v1" || payload.transport !== "builtin" || !["read", "unknown"].includes(payload.operation)

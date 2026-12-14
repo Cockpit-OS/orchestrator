@@ -97,11 +97,11 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
   const time = createHeartbeatPreparationTiming(run.id);
   const { issueId, context, responsibleUserId, acceptedPlanContinuationWake, acceptedPlanWakeRoutingDecision, taskProjectContext, routineEnvContext, pinnedSkillTest } = input.task;
   const { selectedEnvironmentId, selectedEnvironmentForConfig, resolvedInstanceSettings, persistedNativeExecutionInput } = input.environment;
-  const sourceWorkspaceConfig = agent.adapterType === "paperclip_runner"
+  const sourceWorkspaceConfig = agent.adapterType === "orchestrator_runner"
     ? { ...input.config.sourceWorkspaceConfig,
         homeMode: bindHeartbeatRunnerHomeMode(parseObject(agent.adapterConfig), persistedNativeExecutionInput).homeMode }
     : input.config.sourceWorkspaceConfig;
-  const preconfiguredHome = agent.adapterType === "paperclip_runner" && sourceWorkspaceConfig.homeMode === "preconfigured";
+  const preconfiguredHome = agent.adapterType === "orchestrator_runner" && sourceWorkspaceConfig.homeMode === "preconfigured";
   if (preconfiguredHome && pinnedSkillTest) {
     throw new ConfigurationIncompleteFailure("Skill tests require an isolated Runner home to deliver the saved version.", {
       configurationIncomplete: { reason: "skill_unavailable", actionUrl: `/agents/${agent.id}/runtime` },
@@ -110,7 +110,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
   // A plugin Runner-task environment runs only managed AI connections. Refuse a new
   // admission before secrets, leases, or provider calls. Resumed native input keeps
   // the contract it was admitted under.
-  if (agent.adapterType === "paperclip_runner" && (preconfiguredHome || !input.config.aiBinding) && !persistedNativeExecutionInput
+  if (agent.adapterType === "orchestrator_runner" && (preconfiguredHome || !input.config.aiBinding) && !persistedNativeExecutionInput
     && selectedEnvironmentForConfig && await pluginEnvironmentRunnerTaskDriver(db, selectedEnvironmentForConfig)) {
     throw new ConfigurationIncompleteFailure(pluginRunnerAiConnectionRequiredMessage(preconfiguredHome), {
       configurationIncomplete: { reason: PLUGIN_RUNNER_AI_CONNECTION_REQUIRED, actionUrl: `/agents/${agent.id}/runtime`,
@@ -120,7 +120,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
   const initialHarness = agentHarnessType(agent.adapterType, sourceWorkspaceConfig);
   const observabilityKind = (harness: string) => harness === "codex_local" ? "codex" as const
     : harness === "claude_local" ? "claude" as const
-      : harness === "opencode_local" && agent.adapterType === "paperclip_runner" ? "opencode" as const : undefined;
+      : harness === "opencode_local" && agent.adapterType === "orchestrator_runner" ? "opencode" as const : undefined;
   const unsupportedObservability = !observabilityKind(initialHarness)
     ? "unsupported_harness" as const : preconfiguredHome && initialHarness === "codex_local" ? "unsupported_home_mode" as const : undefined;
   const observabilitySnapshot: ResolvedAgentObservability = await agentObservabilityService(db).resolve(agent.companyId, { runId: run.id, agentId: agent.id, responsibleUserId, issueId, unavailableReason: unsupportedObservability })
@@ -305,7 +305,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
         versionSelections, snapshotLatest: true,
         ...(hasStoredVersions
           ? { onlyKeys: new Set(Object.keys(storedVersions)) }
-          : { selectionConfig: effectiveResolvedConfig, includeLegacy: agent.adapterType !== "paperclip_runner" }),
+          : { selectionConfig: effectiveResolvedConfig, includeLegacy: agent.adapterType !== "orchestrator_runner" }),
         selectVersions: async entries => {
           const available = hasStoredVersions ? entries.filter(entry => Object.prototype.hasOwnProperty.call(storedVersions, entry.key)) : entries;
           const availableKeys = new Set(available.map(entry => entry.key));
@@ -322,7 +322,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
           }
           const desiredKeys = hasStoredVersions
             ? Object.keys(storedVersions)
-            : agent.adapterType === "paperclip_runner"
+            : agent.adapterType === "orchestrator_runner"
               ? resolveOrchestratorDesiredSkillNames(effectiveResolvedConfig, available)
               : resolveLegacyOrchestratorDesiredSkillNames(effectiveResolvedConfig, available);
           const selectedKeys = new Set(desiredKeys.filter(key => availableKeys.has(key)));
@@ -349,7 +349,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
         return entries;
       }));
     } catch (error) {
-      if (agent.adapterType === "paperclip_runner") {
+      if (agent.adapterType === "orchestrator_runner") {
         await recordFailedSkillPreparation({
           runId: run.id,
           startedAtMs: skillsPrepareStartedAtMs,
@@ -385,10 +385,10 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
   runtimeSkillEntries.splice(0, runtimeSkillEntries.length, ...connectorSkillConfig.orchestratorRuntimeSkills);
   const connectorDelivery = await time("configuration_connector_delivery", () => prepareConnectorSkillDelivery(connectorSkillConfig, agent.adapterType));
   // Always replace this runtime-only field; caller wake data cannot supply skills.
-  context.paperclipWake = { ...parseObject(context.paperclipWake), connectorSkillInstructions: connectorDelivery.instructions };
+  context.orchestratorWake = { ...parseObject(context.orchestratorWake), connectorSkillInstructions: connectorDelivery.instructions };
   let runtimeConfig = await prepareConnectionInstructionDelivery({
     resolve: async () => preparedInstructions.value,
-    context, config: connectorDelivery.config, native: agent.adapterType === "paperclip_runner",
+    context, config: connectorDelivery.config, native: agent.adapterType === "orchestrator_runner",
   });
   const agentIdentity = supportsManagedAgentIdentity(agent.adapterType, agent.adapterConfig, run.runtimeMode === "native" ? run.driverKind : undefined)
     ? await time("configuration_agent_identity", () => agentIdentityService(db).ensureAgentIdentity(agent.companyId, agent.id))

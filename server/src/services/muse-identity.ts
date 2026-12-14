@@ -43,7 +43,7 @@ export async function assertMuseCurrentAuthority(db: MuseIdentityDatabase, b: ty
   const [agentMember] = await db.select({id:companyMemberships.id}).from(companyMemberships).where(and(eq(companyMemberships.companyId,b.companyId),eq(companyMemberships.principalType,"agent"),eq(companyMemberships.principalId,b.agentId),eq(companyMemberships.status,"active")));
   if (b.qualificationExpiresAt && b.qualificationExpiresAt<=new Date())throw forbidden("Muse qualification deadline elapsed; native effects are fenced.");
   if (!user || !agentMember || !member || member.membershipRole==="viewer" || !agent || company?.status!=="active"
-    || agent.adapterType!=="paperclip_runner" || agent.adapterConfig.provider!=="muse" || agent.adapterConfig.museBindingId!==b.id
+    || agent.adapterType!=="orchestrator_runner" || agent.adapterConfig.provider!=="muse" || agent.adapterConfig.museBindingId!==b.id
     || ["terminated","pending_approval"].includes(agent.status)
     || (!allowPaused && (allowSetup ? !canConfigureAgentConnection(agent) : agent.status==="paused"))
     || (!allowSetup && b.status!=="ready")) throw forbidden("Muse connection authority is unavailable.");

@@ -445,7 +445,7 @@ const support = await getEmbeddedPostgresTestSupport();
         // A route needs the provider-choice flow before connection_request.
         expect(result.instruction).toContain("search its aggregator.targetService");
       });
-      it("keeps native connectors that declare a Orchestrator Cloud managed method", async () => {
+      it("keeps native connectors that declare an Orchestrator Cloud managed method", async () => {
         await resetQuestions();
         const result = await connectionIntentService(db).search(claims, "asana");
         expect(result.results[0]).toMatchObject({ service: "asana" });

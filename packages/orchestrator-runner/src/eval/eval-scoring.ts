@@ -253,7 +253,7 @@ export function traceEvidenceFromPrpEvents(
   const stopReason = asRecord(terminalPayload?.stopReason);
   const stopReasonPresent = stopReason !== null;
   const stopReasonReceiptValid = !stopReasonPresent || (
-    stopReason?.schema === "paperclip.prp.stop_reason.v1"
+    (stopReason?.schema === "orchestrator.prp.stop_reason.v1")
     && stopReason.schemaVersion === 1
     && typeof stopReason.receiptId === "string"
     && stopReason.receiptId.length > 0

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "documentTitle": "Orchestrator agent operation groups",
-  "evalRepositoryUrl": "https://github.com/paperclipai/paperclip-evals/blob/master/",
+  "evalRepositoryUrl": "https://github.com/Cockpit-OS/orchestrator-evals/blob/master/",
   "prpEventFamilyDescriptions": {
     "runner": "Runner connection, drain, and diagnostic lifecycle.",
     "runtime": "Runner phase transitions and run-scoped reported activity.",

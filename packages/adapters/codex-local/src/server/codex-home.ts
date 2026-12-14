@@ -274,7 +274,7 @@ export async function ensureSymlink(target: string, source: string): Promise<voi
     // Orchestrator-managed company home, never the user's real ~/.codex.
     // Directories are left alone — `fs.unlink` would throw EISDIR on Unix
     // (and behave inconsistently on Windows). A directory at this path is not
-    // a Orchestrator-written stale copy and warrants operator inspection rather
+    // an Orchestrator-written stale copy and warrants operator inspection rather
     // than silent removal.
     if (existing.isDirectory()) return;
     await fs.unlink(target);
@@ -348,7 +348,7 @@ function buildManagedMcpBlock(input: {
     usedNames.add(managedName);
     if (directOverlap) {
       warnings.push(
-        `Found unmanaged Codex MCP server "${gateway.name}" overlapping a Orchestrator-governed gateway; leaving the direct entry in place and adding managed gateway "${managedName}". Orchestrator cannot enforce policies for that direct entry.`,
+        `Found unmanaged Codex MCP server "${gateway.name}" overlapping an Orchestrator-governed gateway; leaving the direct entry in place and adding managed gateway "${managedName}". Orchestrator cannot enforce policies for that direct entry.`,
       );
     }
     const url = new URL(gateway.endpointPath, input.apiBaseUrl).toString();

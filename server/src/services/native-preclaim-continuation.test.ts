@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +36,7 @@ async function preClaimNativeFailure() {
   await db.update(nativeRunFinalizations).set({ phase: "terminal_failure", attempt: 0, leaseOwner: null, leaseExpiresAt: null,
     failureCode: "native_continuation_requires_reconciliation", failureDetail: null })
     .where(eq(nativeRunFinalizations.runId, f.runId));
-  const recovery = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] };
+  const recovery = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id] };
   const remoteWorkspace = source.runnerProfileJson!.remoteWorkspace as { remoteCwd: string };
   await db.update(heartbeatRuns).set({
     status: "failed", finishedAt: new Date(), error: "The operation was aborted",

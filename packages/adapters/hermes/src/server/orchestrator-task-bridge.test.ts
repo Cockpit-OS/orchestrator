@@ -72,7 +72,7 @@ describe("orchestrator-task-bridge helper", () => {
         res.end(JSON.stringify([
           {
             id: "33333333-3333-4333-8333-333333333333",
-            identifier: "PAP-123",
+            identifier: "ORC-123",
             title: "Existing task",
             status: "todo",
             priority: "medium",
@@ -86,7 +86,7 @@ describe("orchestrator-task-bridge helper", () => {
         res.statusCode = 201;
         res.end(JSON.stringify({
           id: "44444444-4444-4444-8444-444444444444",
-          identifier: "PAP-124",
+          identifier: "ORC-124",
           title: body.title,
           status: body.status ?? "todo",
           priority: body.priority,
@@ -94,7 +94,7 @@ describe("orchestrator-task-bridge helper", () => {
         }));
         return;
       }
-      if (req.method === "POST" && req.url === "/api/issues/PAP-123/comments") {
+      if (req.method === "POST" && req.url === "/api/issues/ORC-123/comments") {
         res.statusCode = 201;
         res.end(JSON.stringify({
           id: "55555555-5555-4555-8555-555555555555",
@@ -105,10 +105,10 @@ describe("orchestrator-task-bridge helper", () => {
         }));
         return;
       }
-      if (req.method === "PATCH" && req.url === "/api/issues/PAP-123") {
+      if (req.method === "PATCH" && req.url === "/api/issues/ORC-123") {
         res.end(JSON.stringify({
           id: "33333333-3333-4333-8333-333333333333",
-          identifier: "PAP-123",
+          identifier: "ORC-123",
           title: "Existing task",
           status: body.status,
           priority: "medium",
@@ -146,7 +146,7 @@ describe("orchestrator-task-bridge helper", () => {
 
     expect(result.code).toBe(0);
     expect(result.stdout).toContain('"command": "list-assigned"');
-    expect(result.stdout).toContain('"identifier": "PAP-123"');
+    expect(result.stdout).toContain('"identifier": "ORC-123"');
     expect(result.stdout).not.toContain(apiKey);
     expect(result.stderr).not.toContain(apiKey);
     expect(requests.some((request) => request.url === "/api/agents/me/inbox-lite")).toBe(true);
@@ -156,7 +156,7 @@ describe("orchestrator-task-bridge helper", () => {
     const result = await runHelper(["create-task", "--title", "Bridge task", "--description", "Created from Hermes"], env());
 
     expect(result.code).toBe(0);
-    expect(result.stdout).toContain('"identifier": "PAP-124"');
+    expect(result.stdout).toContain('"identifier": "ORC-124"');
     const createRequest = requests.find((request) => request.method === "POST" && request.url.includes("/companies/"));
     expect(createRequest?.headers["x-orchestrator-run-id"]).toBe("66666666-6666-4666-8666-666666666666");
     expect(createRequest?.body).toMatchObject({
@@ -170,8 +170,8 @@ describe("orchestrator-task-bridge helper", () => {
   });
 
   it("comments and updates status through direct issue identifier routes", async () => {
-    const comment = await runHelper(["comment", "--issue", "PAP-123", "--body", "Progress from Hermes"], env());
-    const update = await runHelper(["update-status", "--issue", "PAP-123", "--status", "in_review", "--comment", "Ready"], env());
+    const comment = await runHelper(["comment", "--issue", "ORC-123", "--body", "Progress from Hermes"], env());
+    const update = await runHelper(["update-status", "--issue", "ORC-123", "--status", "in_review", "--comment", "Ready"], env());
 
     expect(comment.code).toBe(0);
     expect(update.code).toBe(0);

@@ -88,7 +88,7 @@ describe("buildCodexLocalConfig", () => {
     "defaults Grok to full auto while preserving an explicit %s permission mode",
     (acpxPermissionMode) => {
       const config = buildOrchestratorRunnerConfig(makeValues({
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         model: "",
         adapterSchemaValues: { provider: "acpx", acpxAgent: "grok", acpxPermissionMode },
       }));
@@ -177,7 +177,7 @@ describe("buildOrchestratorRunnerConfig", () => {
     for (const key of ["modelReasoningEffort", "reasoningEffort", "effort"]) expect(cleared).not.toHaveProperty(key);
   });
   it.each([undefined, false, true])("preserves Dot attachment consent in create/import forms: %s", value => {
-    const config = buildOrchestratorRunnerConfig(makeValues({ adapterType: "paperclip_runner", adapterSchemaValues: { provider: "openai_dot", dotAttachmentAccess: value } }));
+    const config = buildOrchestratorRunnerConfig(makeValues({ adapterType: "orchestrator_runner", adapterSchemaValues: { provider: "openai_dot", dotAttachmentAccess: value } }));
     expect(config.dotAttachmentAccess).toBe(value === true);
     expect(config.dotWorkspaceAccess).toBe(false);
   });
@@ -220,7 +220,7 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("persists bounded Codex permission and warm lifecycle values", () => {
     const config = buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       codexPermissionMode: "never",
       orchestratorRunnerLifecycleMode: "warm",
       orchestratorRunnerIdleTimeoutMs: 45_000,
@@ -247,7 +247,7 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("builds a qualified OpenCode profile from schema-backed values", () => {
     expect(buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       model: "",
       adapterSchemaValues: {
         provider: "opencode",
@@ -264,7 +264,7 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("does not let a stale schema model override the active Codex model", () => {
     expect(buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       model: "gpt-5.6-sol",
       adapterSchemaValues: {
         provider: "codex",
@@ -313,7 +313,7 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("builds a Claude Managed profile reference with explicit retention and spend controls", () => {
     const config = buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       model: "claude-sonnet-5",
       adapterSchemaValues: {
         provider: "claude_managed",
@@ -335,7 +335,7 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("builds an AgentCore profile reference with bounded invocation controls", () => {
     expect(buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       model: "",
       adapterSchemaValues: {
         provider: "aws_agentcore",
@@ -366,7 +366,7 @@ describe("buildOrchestratorRunnerConfig", () => {
     ["timeoutSeconds", 301],
   ])("rejects an unsafe AgentCore %s value", (field, value) => {
     expect(() => buildOrchestratorRunnerConfig(makeValues({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterSchemaValues: {
         provider: "aws_agentcore",
         agentCoreProfileId: "agentcore-primary",
@@ -404,9 +404,9 @@ describe("buildOrchestratorRunnerConfig", () => {
 });
 
 it.each([undefined, "off", "low", "high", "max"] as const)("builds exact Pi thinking configuration %s", piThinkingLevel => {
-  const config = buildOrchestratorRunnerConfig(makeValues({ adapterType: "paperclip_runner", model: "openrouter/deepseek/deepseek-v4-flash-0731", adapterSchemaValues: { provider: "acpx", acpxAgent: "pi", piThinkingLevel } }));
+  const config = buildOrchestratorRunnerConfig(makeValues({ adapterType: "orchestrator_runner", model: "openrouter/deepseek/deepseek-v4-flash-0731", adapterSchemaValues: { provider: "acpx", acpxAgent: "pi", piThinkingLevel } }));
   expect(config.piThinkingLevel).toBe(piThinkingLevel ?? "low");
 });
 it("rejects silently clamped Pi aliases during configuration", () => {
-  expect(() => buildOrchestratorRunnerConfig(makeValues({ adapterType: "paperclip_runner", adapterSchemaValues: { provider: "acpx", acpxAgent: "pi", piThinkingLevel: "medium" } }))).toThrow();
+  expect(() => buildOrchestratorRunnerConfig(makeValues({ adapterType: "orchestrator_runner", adapterSchemaValues: { provider: "acpx", acpxAgent: "pi", piThinkingLevel: "medium" } }))).toThrow();
 });

@@ -157,7 +157,7 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
     delete env.ORCHESTRATOR_API_BRIDGE_MODE;
   }
 
-  const workspace = parseObject(context.paperclipWorkspace);
+  const workspace = parseObject(context.orchestratorWorkspace);
   const workspaceMappings: Array<[string, unknown]> = [
     ["ORCHESTRATOR_WORKSPACE_CWD", workspace.cwd],
     ["ORCHESTRATOR_WORKSPACE_SOURCE", workspace.source],
@@ -364,7 +364,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     };
   }
 
-  const workspace = parseObject(context.paperclipWorkspace);
+  const workspace = parseObject(context.orchestratorWorkspace);
   const repoUrl =
     asString(config.repoUrl, "").trim() ||
     asString(workspace.repoUrl, "").trim();
@@ -430,7 +430,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       ? renderTemplate(bootstrapPromptTemplate, templateData).trim()
       : "";
   const renderedPrompt =
-    (canReuseSession && wakePrompt.length > 0) || isOrchestratorRecoveryWakePayload(context.paperclipWake)
+    (canReuseSession && wakePrompt.length > 0) || isOrchestratorRecoveryWakePayload(context.orchestratorWake)
       ? ""
       : renderTemplate(promptTemplate, templateData).trim();
   const orchestratorEnvNote = renderOrchestratorEnvNote(remoteEnv);

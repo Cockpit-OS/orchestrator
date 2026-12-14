@@ -892,8 +892,8 @@ async function recoverCommittedNativeChatResponseInScope(
               'conversationSessionGeneration', ${heartbeatRuns.contextSnapshot}->'conversationSessionGeneration',
               'source', ${heartbeatRuns.contextSnapshot}->'source',
               'externalChatContinuation', ${heartbeatRuns.contextSnapshot}->'externalChatContinuation',
-              'paperclipWake', jsonb_build_object('externalInteractionContinuation',
-                ${heartbeatRuns.contextSnapshot} #> '{paperclipWake,externalInteractionContinuation}')
+              'orchestratorWake', jsonb_build_object('externalInteractionContinuation',
+                ${heartbeatRuns.contextSnapshot} #> '{orchestratorWake,externalInteractionContinuation}')
             ) end`,
         })
         .from(heartbeatRuns)

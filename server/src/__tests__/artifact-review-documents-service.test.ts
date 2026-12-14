@@ -102,7 +102,7 @@ describeEmbeddedPostgres("artifactReviewDocumentService", () => {
     await db.insert(issues).values({
       id: issueId,
       companyId,
-      identifier: "PAP-1534",
+      identifier: "ORC-1534",
       title: "Bridge markdown work products",
       description: null,
       status: "in_progress",
@@ -339,7 +339,7 @@ describeEmbeddedPostgres("artifactReviewDocumentService", () => {
     await db.insert(issues).values({
       id: otherIssueId,
       companyId: fixture.companyId,
-      identifier: "PAP-1535",
+      identifier: "ORC-1535",
       title: "Other issue",
       description: null,
       status: "todo",

@@ -1307,7 +1307,7 @@ export function resolveCompanyForDeletion(
   if (prefixMatch) return prefixMatch;
 
   throw new Error(
-    `No company found for selector '${selector}'. Use company ID or issue prefix (for example PAP).`,
+    `No company found for selector '${selector}'. Use company ID or issue prefix (for example ORC).`,
   );
 }
 
@@ -1916,7 +1916,7 @@ export function registerCompanyCommands(program: Command): void {
     company
       .command("delete")
       .description("Delete a company by ID or shortname/prefix (destructive)")
-      .argument("<selector>", "Company ID or issue prefix (for example PAP)")
+      .argument("<selector>", "Company ID or issue prefix (for example ORC)")
       .option(
         "--by <mode>",
         "Selector mode: auto | id | prefix",

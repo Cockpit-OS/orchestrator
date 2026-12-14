@@ -89,7 +89,7 @@ describe("isBlobStorePath", () => {
   it("matches blobs/ entries at the archive root and under a package root", () => {
     expect(isBlobStorePath("blobs/4f2d1c9a")).toBe(true);
     expect(isBlobStorePath("orchestrator-demo/blobs/4f2d1c9a")).toBe(true);
-    expect(isBlobStorePath("tasks/pap-1/TASK.md")).toBe(false);
+    expect(isBlobStorePath("tasks/orc-1/TASK.md")).toBe(false);
     expect(isBlobStorePath("blobs/nested/file")).toBe(false);
   });
 });
@@ -107,7 +107,7 @@ describe("readZipArchive", () => {
         { path: "COMPANY.md", bytes: new TextEncoder().encode("---\nname: Demo\n---\n"), method: 0 },
         { path: "reports/weekly.md", bytes: new TextEncoder().encode(deflated), method: 8 },
         { path: "blobs/4f2d1c9a", bytes: blobBytes, method: 0 },
-        { path: "tasks/pap-1/TASK.md", bytes: new TextEncoder().encode("# Notes\n\ncafé ✅\n"), method: 0 },
+        { path: "tasks/orc-1/TASK.md", bytes: new TextEncoder().encode("# Notes\n\ncafé ✅\n"), method: 0 },
         { path: "notes/raw", bytes: invalidUtf8, method: 0 },
       ],
       "orchestrator-demo",
@@ -118,7 +118,7 @@ describe("readZipArchive", () => {
       files: {
         "COMPANY.md": "---\nname: Demo\n---\n",
         "reports/weekly.md": deflated,
-        "tasks/pap-1/TASK.md": "# Notes\n\ncafé ✅\n",
+        "tasks/orc-1/TASK.md": "# Notes\n\ncafé ✅\n",
         "blobs/4f2d1c9a": {
           encoding: "base64",
           data: Buffer.from(blobBytes).toString("base64"),

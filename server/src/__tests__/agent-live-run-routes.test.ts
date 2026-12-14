@@ -1123,7 +1123,7 @@ describe("agent live run routes", () => {
       contextSnapshot: {
         issueId: failedChatIssueId,
         taskId: failedChatIssueId,
-        taskKey: "PAP-FAILED-CHAT",
+        taskKey: "ORC-FAILED-CHAT",
         source: "chat:slack",
         wakeCommentId: "original-comment",
       },
@@ -1605,7 +1605,7 @@ describe("agent live run routes", () => {
           payload: {
             issueId: failedChatIssueId,
             taskId: failedChatIssueId,
-            taskKey: "PAP-FAILED-CHAT",
+            taskKey: "ORC-FAILED-CHAT",
           },
         }),
       );
@@ -1698,7 +1698,7 @@ describe("agent live run routes", () => {
       eventType: "runtime_request.created",
       payload: {
         prpEvent: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           eventType: "runtime_request.created",
           sourceKind: "runner",
           runId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -1746,7 +1746,7 @@ describe("agent live run routes", () => {
       eventType: "runtime_request.created",
       payload: {
         prpEvent: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           eventType: "runtime_request.created",
           sourceKind: "runner",
           runId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",

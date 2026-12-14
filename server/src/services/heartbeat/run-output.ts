@@ -178,8 +178,8 @@ export function createHeartbeatRunOutput(db: Db, input: HeartbeatRunOutputInput)
       const chunkSeq = outputSeq;
       let committed: Promise<number> = Promise.resolve(0);
       if (handle) {
-        let nativeLooking = chunk.includes('"paperclip.prp.event"');
-        try { nativeLooking ||= JSON.parse(chunk)?.type === "paperclip.prp.event"; } catch { /* Diagnostics need not be JSON. */ }
+        let nativeLooking = chunk.includes('"orchestrator.prp.event"');
+        try { nativeLooking ||= ["orchestrator.prp.event"].includes(JSON.parse(chunk)?.type); } catch { /* Diagnostics need not be JSON. */ }
         const event = {
           stream,
           chunk: sanitizedChunk,

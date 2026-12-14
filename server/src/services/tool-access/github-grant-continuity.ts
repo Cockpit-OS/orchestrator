@@ -438,7 +438,7 @@ export function projectIdleGitHubGrantContinuity(rows: {
       || !["active", "paused", "archived"].includes(companyStatus)
       || !["draft", "active", "disabled", "archived"].includes(connection.status)
       || !["oauth", "api_key", "none"].includes(connection.authKind)
-      || !["paperclip_vault", "vercel_connect"].includes(connection.credentialSource)) return blocked();
+      || !["orchestrator_vault", "vercel_connect"].includes(connection.credentialSource)) return blocked();
     if (companyStatus !== "active" || connection.status !== "active" || !connection.enabled) continue;
     const ownership = managedGitHubContinuityConnection(connection);
     if (ownership === "invalid") return blocked();

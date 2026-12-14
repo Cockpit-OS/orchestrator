@@ -373,7 +373,7 @@ const actor = { actorType: "user" as const, actorId: "browser-reviewer" };
       const skills = await listOrchestratorSkillEntries(fileURLToPath(new URL("../", import.meta.url)), [fileURLToPath(new URL("../../../skills", import.meta.url))]);
       expect(skills.some(skill => skill.runtimeName === "orchestrator")).toBe(true);
       expect(skills.some(skill => ["browser-use", "browser-use-cloud"].includes(skill.runtimeName))).toBe(false);
-      const base = { paperclipSkillSync: { desiredSkills: ["cockpit-os/orchestrator/browser-use", "cockpit-os/orchestrator/browser-use-cloud"] } };
+      const base = { orchestratorSkillSync: { desiredSkills: ["cockpit-os/orchestrator/browser-use", "cockpit-os/orchestrator/browser-use-cloud"] } };
       const unassigned = await applyConnectorSkills(base, [
         { key: "cockpit-os/orchestrator/browser-use", runtimeName: "browser-use", source: "/retired-browser-skill" },
         { key: "cockpit-os/orchestrator/browser-use-cloud", runtimeName: "browser-use-cloud", source: "/unassigned-cloud-skill" },
@@ -381,7 +381,7 @@ const actor = { actorType: "user" as const, actorId: "browser-reviewer" };
       ], []);
       expect(unassigned.orchestratorRuntimeSkills).toEqual([{ key: "custom/browser-use", runtimeName: "browser-use", source: "/another-browser-skill" }]);
       expect(unassigned.orchestratorConnectorSkillDigest).toBeNull();
-      expect(base.paperclipSkillSync.desiredSkills).toHaveLength(2);
+      expect(base.orchestratorSkillSync.desiredSkills).toHaveLength(2);
     });
     it("delivers the Cloud skill only with authorized connection tools in a task run", async () => {
       const f = await fixture();
@@ -405,7 +405,7 @@ const actor = { actorType: "user" as const, actorId: "browser-reviewer" };
       expect(markdown).toContain("browser_start");
       expect(markdown).toContain(f.connection.connectionId);
       expect(markdown).not.toContain("bu_fixture_secret");
-      for (const adapterType of ["paperclip_runner", "codex_local", "claude_local", "kimi_local"]) {
+      for (const adapterType of ["orchestrator_runner", "codex_local", "claude_local", "kimi_local"]) {
         const delivery = await prepareConnectorSkillDelivery({ ...config, engine: "cli" }, adapterType);
         expect(delivery.config.orchestratorRuntimeSkills).toEqual([skill]);
       }

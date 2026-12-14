@@ -123,7 +123,7 @@ describe("openclaw_gateway execute dispatch boundary", () => {
       conversationMode: true,
       orchestratorTaskMarkdown: directive,
       orchestratorTaskMarkdownCompact: directive,
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
         issue: { id: "issue-1", workMode: "planning", status: "in_progress" },
         interactionKind: "request_confirmation",

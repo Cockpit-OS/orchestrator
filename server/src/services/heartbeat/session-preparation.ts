@@ -170,7 +170,7 @@ export async function prepareHeartbeatSession(db: Db, input: HeartbeatSessionPre
       agentConfigRevision: sessionConfigMetadataInput.agentConfigRevision,
       issueOverrides: issueAssigneeOverrides, originalIssueOverrides: originalAiIssueOverrides,
       binding: aiBinding, router: requestedAiBinding?.mode === "router",
-      storedIdentity: taskSession.sessionParamsJson?.paperclipAiCredentialIdentity,
+      storedIdentity: taskSession.sessionParamsJson?.orchestratorAiCredentialIdentity,
       sessionIdentity: managedAiRuntime.sessionIdentity, credentialIdentity: managedAiRuntime.identity, revisions,
     });
     compatibleConfigMetadata.push(...await Promise.all(candidates.flatMap(candidate => [
@@ -182,7 +182,7 @@ export async function prepareHeartbeatSession(db: Db, input: HeartbeatSessionPre
   }
   const configuredModel =
     readConfiguredModelFromAdapterConfig(runtimeConfig);
-  if (context.refreshTools === true && agent.adapterType !== "paperclip_runner") {
+  if (context.refreshTools === true && agent.adapterType !== "orchestrator_runner") {
     const capability = getServerAdapter(agent.adapterType).supportsToolRefreshOnResume;
     const canRefresh = typeof capability === "function" ? capability(runtimeConfig) : capability === true;
     if (!canRefresh) context.forceFreshSession = true;
@@ -226,7 +226,7 @@ export async function prepareHeartbeatSession(db: Db, input: HeartbeatSessionPre
     );
   // Legacy plugins can consume the existing context field on a known-fresh
   // dispatch. Built-ins also load lazily if their resume attempt fails.
-  if (agent.adapterType !== "paperclip_runner" && !previousSessionParams && getFreshSessionHandoff) {
+  if (agent.adapterType !== "orchestrator_runner" && !previousSessionParams && getFreshSessionHandoff) {
     const handoff = await getFreshSessionHandoff();
     if (handoff) context.orchestratorFreshSessionHandoffMarkdown = handoff;
   }
@@ -329,7 +329,7 @@ export async function resolveHeartbeatAdapterSession(input: HeartbeatAdapterSess
   }
 
   const taskSessionCredentialCompatible = !managedAiRuntime || managedAiSessionIdentityCompatible(
-    taskSession?.sessionParamsJson?.paperclipAiCredentialIdentity,
+    taskSession?.sessionParamsJson?.orchestratorAiCredentialIdentity,
     managedAiRuntime.sessionIdentity,
     managedAiRuntime.identity,
   );

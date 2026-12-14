@@ -273,7 +273,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
   const alwaysApprove = asBoolean(config.alwaysApprove, true);
   const disableWebSearch = asBoolean(config.disableWebSearch, true);
 
-  const workspaceContext = parseObject(context.paperclipWorkspace);
+  const workspaceContext = parseObject(context.orchestratorWorkspace);
   const workspaceCwd = asString(workspaceContext.cwd, "");
   const workspaceSource = asString(workspaceContext.source, "");
   const workspaceId = asString(workspaceContext.workspaceId, "");
@@ -580,7 +580,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       });
       const attemptWakePrompt = attemptSections.wakePrompt;
       const attemptRenderedPrompt = Boolean(resumeSessionId) && attemptWakePrompt.length > 0
-        || isOrchestratorRecoveryWakePayload(context.paperclipWake)
+        || isOrchestratorRecoveryWakePayload(context.orchestratorWake)
         ? ""
         : renderTemplate(promptTemplate, templateData);
       const attemptBasePrompt = joinPromptSections([

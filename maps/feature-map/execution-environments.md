@@ -85,7 +85,7 @@ execution. Remote-driver probes and a real bounded run need their own evidence.
 
 ### `remote-execution`
 
-For `paperclip_runner`, a saved plugin environment can provide per-turn Runner
+For `orchestrator_runner`, a saved plugin environment can provide per-turn Runner
 execution when its manifest and worker expose the Runner task API. The task
 contract starts a provider-owned Runner without shell or workspace hooks. Core
 resolves the saved lease, connects through PRP, and verifies stop before lease

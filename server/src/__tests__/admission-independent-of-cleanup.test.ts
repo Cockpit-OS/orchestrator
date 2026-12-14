@@ -34,8 +34,8 @@ const support = await getEmbeddedPostgresTestSupport();
     const companyId = randomUUID(), agentId = randomUUID(), otherAgentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Admission lab", issuePrefix: `A${companyId.slice(0, 5)}` });
     await db.insert(agents).values([
-      { id: agentId, companyId, name: "Worker", role: "engineer", status: "idle", adapterType: "paperclip_runner" },
-      { id: otherAgentId, companyId, name: "Other", role: "engineer", status: "idle", adapterType: "paperclip_runner" },
+      { id: agentId, companyId, name: "Worker", role: "engineer", status: "idle", adapterType: "orchestrator_runner" },
+      { id: otherAgentId, companyId, name: "Other", role: "engineer", status: "idle", adapterType: "orchestrator_runner" },
     ]);
     await db.insert(budgetPolicies).values({ companyId, scopeType: "company", scopeId: companyId, metric: "billed_cents",
       windowKind: "calendar_month_utc", amount: limit, reservationCents, notifyEnabled: false, unpricedUsagePolicy: "allow" });

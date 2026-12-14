@@ -10,7 +10,7 @@ export function settingsEvidenceFixture(reference = "1a2b3c4d5e6f", original = "
     runnerProfileJson: { nativeExecutionInput: { provider: { kind: scope.provider, model: scope.model } } } };
   const snapshot = (content: string, runs: any[] = [], activity: any[] = []) => {
     const hash = instructionDigest(content);
-    return { agent: { id: scope.agentId, companyId: scope.companyId, name: scope.agentName, adapterType: "paperclip_runner",
+    return { agent: { id: scope.agentId, companyId: scope.companyId, name: scope.agentName, adapterType: "orchestrator_runner",
       adapterConfig: { provider: scope.provider, model: scope.model } },
     bundle: { agentId: scope.agentId, companyId: scope.companyId, entryFile, mode: "managed", editable: true,
       files: [{ path: entryFile, isEntryFile: true, editable: true },

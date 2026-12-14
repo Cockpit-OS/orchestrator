@@ -78,7 +78,7 @@ function origin(events: readonly unknown[], scope: ActiveStopScope, bootstrap?: 
   // details.toolCallId is optional; when present it must agree. The unique
   // same-stream permission notice binds requestId to the native tool ID.
   const request = rec(rec(created[0]!.event.payload).request), p = permission.event;
-  fail(request.schema === "paperclip.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval"
+  fail(request.schema === "orchestrator.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval"
     && request.status === "pending" && request.requestId === notice.requestId && request.turnId === notice.turnId
     && (rec(request.details).toolCallId === undefined || rec(request.details).toolCallId === notice.toolCallId) && (hasAcpxNativeOrigin(request.origin, "acpx", "session/request_permission") || hasAcpxNativeOrigin(request.origin, scope.provider, "session/request_permission"))
     && id(p.normalizedSessionId) && p.turnId === notice.turnId && created[0]!.event.turnId === notice.turnId

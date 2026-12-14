@@ -78,7 +78,7 @@ Useful controls:
 - Background controls including images.
 - PNG and SVG export.
 
-If an implementation needs source code, prefer the Orchestrator website embedded generator or a Orchestrator-owned tool. Use any external prototype link only as optional historical context, not as required task input.
+If an implementation needs source code, prefer the Orchestrator website embedded generator or an Orchestrator-owned tool. Use any external prototype link only as optional historical context, not as required task input.
 
 Palette caution:
 

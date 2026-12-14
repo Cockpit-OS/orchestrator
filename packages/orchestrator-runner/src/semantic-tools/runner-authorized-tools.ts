@@ -4,7 +4,7 @@ import type { OrchestratorJsonSchema } from "../catalog/semantic-action-types.js
 import type { OrchestratorSemanticToolDefinition } from "./types.js";
 
 export const ORCHESTRATOR_RUNNER_AUTHORIZED_TOOLS_SCHEMA =
-  "paperclip.runner.authorized-tools.v1" as const;
+  "orchestrator.runner.authorized-tools.v1" as const;
 
 export interface OrchestratorRunnerAuthorizedTool {
   readonly operationId: string;
@@ -88,5 +88,3 @@ function canonicalJson(value: unknown): string {
     .map((key) => `${JSON.stringify(key)}:${canonicalJson(object[key])}`)
     .join(",")}}`;
 }
-
-export { createOrchestratorRunnerAuthorizedToolSet as createPaperclipRunnerAuthorizedToolSet };

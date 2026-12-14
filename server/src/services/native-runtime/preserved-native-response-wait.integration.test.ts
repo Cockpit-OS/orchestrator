@@ -90,7 +90,7 @@ describe("preserved native response wait", () => {
     await db.update(issues).set({ identifier: `${prefix}-1` }).where(eq(issues.id, f.issueId));
     await db.update(issues).set({ identifier: `${prefix}-2` }).where(eq(issues.id, f.otherIssueId));
     const context = { ...f.context, source: "chat:github", issueId: f.issueId,
-      wakeCommentId: f.commentId, paperclipWake: { checkedOutByHarness: true,
+      wakeCommentId: f.commentId, orchestratorWake: { checkedOutByHarness: true,
         externalChatProvider: "github", issue: { id: f.issueId }, commentIds: [f.commentId] } };
     await db.update(chatEndpoints).set({ provider: "github",
       ...(scenario === "saved_retry" ? { externalExecutionPolicy: "agent" as const } : {}) }).where(eq(chatEndpoints.id, f.endpointId));
@@ -287,7 +287,7 @@ describe("preserved native response wait", () => {
     if (scenario === "cancelled_task") await issueService(db).update(f.issueId, { status: "cancelled" });
     if (scenario === "owner_changed") {
       const peerId = randomUUID();
-      await db.insert(agents).values({ id: peerId, companyId: f.companyId, name: "New owner", adapterType: "paperclip_runner" });
+      await db.insert(agents).values({ id: peerId, companyId: f.companyId, name: "New owner", adapterType: "orchestrator_runner" });
       await db.update(issues).set({ assigneeAgentId: peerId }).where(eq(issues.id, f.issueId));
     }
     if (scenario === "newer_cancelled" || scenario === "newer_active") {

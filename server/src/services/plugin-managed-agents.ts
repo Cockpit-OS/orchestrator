@@ -650,7 +650,7 @@ export function pluginManagedAgentService(
       const adapterType = await resolveManagedAdapterType(companyId, declaration);
       const defaults = declarationPatch(declaration, { adapterType });
       const sameCodexHarness = adapterType === "codex_local" && agentHarnessType(reconciled.agent.adapterType, reconciled.agent.adapterConfig) === adapterType;
-      const retainedNative = sameCodexHarness && reconciled.agent.adapterType === "paperclip_runner";
+      const retainedNative = sameCodexHarness && reconciled.agent.adapterType === "orchestrator_runner";
       const resetAdapterConfig = { ...defaults.adapterConfig };
       if (retainedNative) {
         for (const field of ["provider", "acpxAgent", "acpxMode"]) {

@@ -123,7 +123,7 @@ describe("campaign interruption", () => {
 
 describe("live connection coverage", () => {
   it("inventories every built-in adapter and keeps remote exclusions explicit", () => {
-    const inventory = new Set<string>(["paperclip_runner", ...connectionHarnesses.map(h => h.adapter), ...connectionScopeGaps.map(h => h.adapter)]);
+    const inventory = new Set<string>(["orchestrator_runner", ...connectionHarnesses.map(h => h.adapter), ...connectionScopeGaps.map(h => h.adapter)]);
     expect(AGENT_ADAPTER_TYPES.filter(type => !inventory.has(type))).toEqual([]);
     expect(connectionHarnesses.some(h => h.adapter === "hermes_local")).toBe(true);
     expect(connectionScopeGaps.find(h => h.adapter === "hermes_gateway")?.status).toBe("excluded");
@@ -156,7 +156,7 @@ describe("target and selected credential boundaries", () => {
   it("keeps scoped requests on tenant APIs and bounds extended probe timeouts", async () => {
     const fetch = vi.fn(async (_url: string, _options: unknown) => ({ ok: () => true, json: async () => ({ passed: true }) }));
     const api = new ConnectionApi({ fetch } as any, "https://qa.test.orchestrator.app");
-    await api.post("/api/companies/qa/adapters/paperclip_runner/test-environment", {}, { timeoutMs: 120_000 });
+    await api.post("/api/companies/qa/adapters/orchestrator_runner/test-environment", {}, { timeoutMs: 120_000 });
     expect(fetch.mock.calls[0]?.[1]).toMatchObject({ headers: { Origin: "https://qa.test.orchestrator.app" }, timeout: 120_000, maxRedirects: 0 });
     fetch.mockClear();
     for (const route of ["https://other.test/api/health", "/api/../v1/admin", "/api/%2e%2e/v1/admin"]) await expect(api.get(route)).rejects.toThrow("invalid_api_route");

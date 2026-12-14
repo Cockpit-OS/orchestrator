@@ -71,7 +71,7 @@ describe("legacy continuation persisted authority", () => {
       { sessionIdAfter: "provider-session" }, { controllerBootId: randomUUID() },
       { controllerLeaseExpiresAt: new Date() }, { executionStage: "adapter_running" }, { errorCode: "cancelled" },
       { resultJson: { workspaceRestoreFailure: "restore_unsafe_archive" } },
-      { resultJson: { workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1" } } },
+      { resultJson: { workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1" } } },
       ...["nativeExecutionInput", "nativeWorkspaceSync", "remoteWorkspace", "nativeWorkspaceFinalizationOwner", "sessionCheckpoint"]
         .map(key => ({ runnerProfileJson: { [key]: { retained: true } } }))]) {
       const changed = { ...run, ...patch };
@@ -99,7 +99,7 @@ describe("legacy continuation persisted authority", () => {
     for (const changed of [{ ...evidence, runId: "malformed" }, { ...evidence, runId: randomUUID() },
       { ...evidence, runId: foreign.runId }, { automaticRecovery: evidence.automaticRecovery },
       { ...evidence, workspaceRestoreFailure: "restore_unsafe_archive" },
-      { ...evidence, workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1" } }]) {
+      { ...evidence, workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1" } }]) {
       await db.update(issueRecoveryActions).set({ evidence: changed }).where(eq(issueRecoveryActions.id, hold.id));
       expect(await getExecutionBlocker(db, f.companyId, f.issueId)).not.toBeNull();
     }

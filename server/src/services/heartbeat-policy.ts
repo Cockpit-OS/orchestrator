@@ -8,7 +8,7 @@ import { asBoolean, parseObject } from "../adapters/utils.js";
 export function supportsUnscopedTimerHeartbeat(
   agent: Pick<typeof agents.$inferSelect, "adapterType">,
 ) {
-  return agent.adapterType !== "paperclip_runner";
+  return agent.adapterType !== "orchestrator_runner";
 }
 
 export function isHeartbeatWakeOnDemandEnabled(

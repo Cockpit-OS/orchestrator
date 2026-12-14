@@ -130,9 +130,9 @@ export const providers = [
       ]}
     ],
     conversationRows: [
-      ["#customer-support · thread 172546.002", "PAP-1842 · Refund timeout", "Ari + 2 · Working · 18s", "Open Slack"],
-      ["#incidents · thread 172511.119", "PAP-1838 · Queue delay", "Sam + 4 · Waiting · 12m", "Open Slack"],
-      ["DM · D081MAYA", "PAP-1831 · Customer export", "Ari · Done · 2h", "Open Slack"]
+      ["#customer-support · thread 172546.002", "ORC-1842 · Refund timeout", "Ari + 2 · Working · 18s", "Open Slack"],
+      ["#incidents · thread 172511.119", "ORC-1838 · Queue delay", "Sam + 4 · Waiting · 12m", "Open Slack"],
+      ["DM · D081MAYA", "ORC-1831 · Customer export", "Ari · Done · 2h", "Open Slack"]
     ],
     conversationBoundary: "Channel root and replies share thread_ts. A stable DM conversation uses the active-task lifecycle.",
     activityRows: [
@@ -246,9 +246,9 @@ export const providers = [
       ]}
     ],
     conversationRows: [
-      ["acme/api · Issue #418", "PAP-1848 · Retry regression", "Ari + 3 · Working · 3m", "Open GitHub"],
-      ["acme/web · PR #992 conversation", "PAP-1844 · Login redirect", "Sam + 2 · Waiting · 28m", "Open GitHub"],
-      ["acme/web · PR #992 review R881", "PAP-1843 · Cookie comment", "Ari · Done · 1h", "Open GitHub"]
+      ["acme/api · Issue #418", "ORC-1848 · Retry regression", "Ari + 3 · Working · 3m", "Open GitHub"],
+      ["acme/web · PR #992 conversation", "ORC-1844 · Login redirect", "Sam + 2 · Waiting · 28m", "Open GitHub"],
+      ["acme/web · PR #992 review R881", "ORC-1843 · Cookie comment", "Ari · Done · 1h", "Open GitHub"]
     ],
     conversationBoundary: "Issue and PR conversation objects bind once. Each inline review-comment thread has its own external key.",
     activityRows: [
@@ -364,9 +364,9 @@ export const providers = [
       ]}
     ],
     conversationRows: [
-      ["Support / General · post 172998", "PAP-1851 · Refund timeout", "Ari + 4 · Working · 6m", "Open Teams"],
-      ["Group chat · 19:chat_82d", "PAP-1847 · Launch brief", "Sam + 2 · Waiting · 31m", "Open Teams"],
-      ["Personal · Ari / Maya", "PAP-1840 · Account export", "Ari · Done · 3h", "Open Teams"]
+      ["Support / General · post 172998", "ORC-1851 · Refund timeout", "Ari + 4 · Working · 6m", "Open Teams"],
+      ["Group chat · 19:chat_82d", "ORC-1847 · Launch brief", "Sam + 2 · Waiting · 31m", "Open Teams"],
+      ["Personal · Ari / Maya", "ORC-1840 · Account export", "Ari · Done · 3h", "Open Teams"]
     ],
     conversationBoundary: "A channel root post and its replies are one issue. DM and group-chat conversations use an explicit active task.",
     activityRows: [
@@ -396,7 +396,7 @@ export const providers = [
         ["Private Orchestrator", "Use the outbound relay to reach the same verified webhook handler.", "Use relay"],
         ["Local development", "One long-running poller; Orchestrator removes any webhook first.", "Advanced"]
       ]},
-      { title: "Connect token and chats", intro: "The bot token is a Orchestrator secret reference and can be rotated independently.", rows: [
+      { title: "Connect token and chats", intro: "The bot token is an Orchestrator secret reference and can be rotated independently.", rows: [
         ["Bot token", "Secret ref · telegram/maya-bot ·•••• 471A", "Replace"],
         ["Webhook URL and secret", "Generated endpoint and secret-token header value.", "Copy"],
         ["Add Maya to chats", "Invite the bot to groups or forums; topic administration is optional.", "Instructions"]
@@ -476,14 +476,14 @@ export const providers = [
         ["Governance", "No approvals, budgets, hiring, permissions, connection management, or reassignment.", "Denied"]
       ]},
       { title: "Telegram identity rules", intro: "Forwarded messages, anonymous admins, and bots require explicit handling.", rows: [
-        ["Anonymous/forwarded actor", "Do not infer a Orchestrator user when a stable sender identity is absent.", "Restricted"],
+        ["Anonymous/forwarded actor", "Do not infer an Orchestrator user when a stable sender identity is absent.", "Restricted"],
         ["Other bots", "Ignore unless an explicit endpoint route and loop guards permit the message.", "Ignored"]
       ]}
     ],
     conversationRows: [
-      ["DM · Ari / @maya_acme_bot", "PAP-1854 · Customer export", "Ari · Working · 1m", "Open Telegram"],
-      ["Operations group · active task", "PAP-1850 · Alert routing", "Sam + 3 · Waiting · 22m", "Open Telegram"],
-      ["Support forum · topic 381", "PAP-1846 · Refund queue", "Ari + 5 · Done · 2h", "Open Telegram"]
+      ["DM · Ari / @maya_acme_bot", "ORC-1854 · Customer export", "Ari · Working · 1m", "Open Telegram"],
+      ["Operations group · active task", "ORC-1850 · Alert routing", "Sam + 3 · Waiting · 22m", "Open Telegram"],
+      ["Support forum · topic 381", "ORC-1846 · Refund queue", "Ari + 5 · Done · 2h", "Open Telegram"]
     ],
     conversationBoundary: "DM and ordinary group chats expose the active issue. Forum message_thread_id supplies a stable one-topic/one-issue key.",
     activityRows: [

@@ -215,7 +215,7 @@ Purpose: The fixed provider-native interaction and fallback model.
 2. Maya acknowledges inside a Slack thread, making the thread—not the channel—the visible conversation boundary.
 3. Orchestrator creates exactly one assigned issue and shows its Slack source, external participant, and publication state.
 4. Ari continues by replying in the same thread without another mention; files and actions remain in that context.
-5. Maya's safe progress and final answer publish in the thread; failures offer retry or a Orchestrator link.
+5. Maya's safe progress and final answer publish in the thread; failures offer retry or an Orchestrator link.
 
 Rationale: The walkthrough explains automatic behavior without turning it into configuration.
 
@@ -531,7 +531,7 @@ Purpose: The fixed provider-native interaction and fallback model.
 2. In a privacy-on group, @maya starts work and replying to Maya continues; unrelated group traffic is not consumed.
 3. A forum topic can bind one issue through message_thread_id when the bot is present and allowed.
 4. Orchestrator shows the active issue and makes the linear-chat boundary explicit instead of implying a Slack-style native thread.
-5. Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with a Orchestrator link.
+5. Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with an Orchestrator link.
 
 Rationale: The walkthrough explains automatic behavior without turning it into configuration.
 

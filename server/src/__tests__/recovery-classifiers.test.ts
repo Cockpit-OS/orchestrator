@@ -28,7 +28,7 @@ describe("recovery classifier boundary", () => {
         {
           id: issueId,
           companyId,
-          identifier: "PAP-2073",
+          identifier: "ORC-2073",
           title: "Centralize recovery classifiers",
           status: "blocked",
           assigneeAgentId: agentId,
@@ -40,7 +40,7 @@ describe("recovery classifier boundary", () => {
         {
           id: blockerId,
           companyId,
-          identifier: "PAP-2074",
+          identifier: "ORC-2074",
           title: "Move recovery side effects",
           status: "todo",
           assigneeAgentId: null,
@@ -81,7 +81,7 @@ describe("recovery classifier boundary", () => {
         {
           id: issueId,
           companyId,
-          identifier: "PAP-2945",
+          identifier: "ORC-2945",
           title: "Wait for external review",
           status: "in_review",
           assigneeAgentId: agentId,
@@ -112,7 +112,7 @@ describe("recovery classifier boundary", () => {
     const baseIssue = {
       id: issueId,
       companyId,
-      identifier: "PAP-2945",
+      identifier: "ORC-2945",
       title: "Wait for external review",
       status: "in_review",
       assigneeAgentId: agentId,
@@ -179,7 +179,7 @@ describe("recovery classifier boundary", () => {
       issue: {
         id: issueId,
         companyId,
-        identifier: "PAP-2073",
+        identifier: "ORC-2073",
         title: "Centralize recovery classifiers",
         status: "in_progress",
         assigneeAgentId: agentId,

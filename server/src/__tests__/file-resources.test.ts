@@ -736,7 +736,7 @@ describeEmbeddedPostgres("workspace file resources", () => {
       executionRoot,
       targetProjectSourceType: "git_repo",
     });
-    const readmePath = "content-os/cases/active/2026-06-06-pap-10199-bundled-skills/README.md";
+    const readmePath = "content-os/cases/active/2026-06-06-orc-10199-bundled-skills/README.md";
     await fs.mkdir(path.join(targetProjectRoot, path.dirname(readmePath)), { recursive: true });
     await fs.writeFile(path.join(targetProjectRoot, readmePath), "# Bundled skills\n\nRendered from content project.\n", "utf8");
 
@@ -773,7 +773,7 @@ describeEmbeddedPostgres("workspace file resources", () => {
   it("resolves and lists explicit same-company cross-project workspace folders", async () => {
     const { root, projectRoot, targetProjectRoot, executionRoot } = await makeWorkspace();
     const graph = await seedGraph(db, { projectRoot, targetProjectRoot, executionRoot });
-    const folderPath = "content-os/cases/active/2026-06-06-pap-10199-bundled-skills/";
+    const folderPath = "content-os/cases/active/2026-06-06-orc-10199-bundled-skills/";
     await fs.mkdir(path.join(targetProjectRoot, folderPath), { recursive: true });
     await fs.writeFile(path.join(targetProjectRoot, folderPath, "README.md"), "# Bundled skills\n", "utf8");
     await fs.writeFile(path.join(targetProjectRoot, folderPath, "notes.txt"), "notes\n", "utf8");
@@ -830,7 +830,7 @@ describeEmbeddedPostgres("workspace file resources", () => {
   it("auto-discovers unhinted same-company project folders when issue workspaces miss", async () => {
     const { root, projectRoot, targetProjectRoot, executionRoot } = await makeWorkspace();
     const graph = await seedGraph(db, { projectRoot, targetProjectRoot, executionRoot });
-    const folderPath = "content-os/cases/active/2026-06-06-pap-10199-bundled-skills/";
+    const folderPath = "content-os/cases/active/2026-06-06-orc-10199-bundled-skills/";
     await fs.mkdir(path.join(targetProjectRoot, folderPath), { recursive: true });
     await fs.writeFile(path.join(targetProjectRoot, folderPath, "README.md"), "# Bundled skills\n", "utf8");
     await fs.writeFile(path.join(targetProjectRoot, folderPath, "suggestions.md"), "# Suggestions\n", "utf8");

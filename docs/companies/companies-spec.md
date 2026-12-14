@@ -444,7 +444,7 @@ Rules:
 Suggested Orchestrator shape:
 
 ```yaml
-schema: paperclip/v1
+schema: orchestrator/v1
 agents:
   claudecoder:
     adapter:

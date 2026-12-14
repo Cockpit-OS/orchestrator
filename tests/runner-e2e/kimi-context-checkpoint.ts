@@ -44,10 +44,10 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   }
   const controllerEvent = (saved: Row) => {
     const envelope = rec(saved.envelope), event = rec(envelope.payload);
-    demand(envelope.protocol === "paperclip.runner" && envelope.kind === "event" && envelope.runId === p.runId
+    demand((envelope.protocol === "orchestrator.runner") && envelope.kind === "event" && envelope.runId === p.runId
       && envelope.normalizedSessionId === p.sessionId && envelope.runnerInstanceId === p.sourceInstanceId && envelope.turnId === identity!.turnId
       && envelope.itemId === identity!.itemId && envelope.environmentLeaseId === executionWorkspaceId
-      && event.schema === "paperclip.prp.event.v1" && event.schemaVersion === 1 && event.sourceKind === "runner"
+      && event.schema === "orchestrator.prp.event.v1" && event.schemaVersion === 1 && event.sourceKind === "runner"
       && event.runId === p.runId && event.normalizedSessionId === p.sessionId && event.sourceInstanceId === p.sourceInstanceId
       && event.turnId === identity!.turnId && event.itemId === identity!.itemId && saved.sourceSeq === event.sourceSeq
       && saved.sourceEventId === event.sourceEventId && saved.eventType === event.eventType && saved.logicalEffectCount === 1
@@ -56,7 +56,7 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   };
   const completed = (command: Row, status: string) => {
     const result = rec(command.result);
-    demand(command.schema === "paperclip.prp.command.v1" && command.status === "completed" && Number.isSafeInteger(command.controllerSeq) && command.controllerSeq > 0
+    demand(command.schema === "orchestrator.prp.command.v1" && command.status === "completed" && Number.isSafeInteger(command.controllerSeq) && command.controllerSeq > 0
       && result.commandId === command.commandId && result.controllerSeq === command.controllerSeq && result.commandType === command.type
       && result.status === "completed" && result.result?.status === status);
     return rec(result.result);
@@ -68,7 +68,7 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   const created = requests.find(x => x.eventType === "runtime_request.created"), resolved = requests.find(x => x.eventType === "runtime_request.resolved");
   demand(created && resolved);
   const request = rec(rec(controllerEvent(created!).payload).request), resolution = rec(controllerEvent(resolved!).payload);
-  demand(request.schema === "paperclip.runtime_request.v2" && request.requestKind === "permission_approval" && request.type === "permission" && request.status === "pending"
+  demand(request.schema === "orchestrator.runtime_request.v2" && request.requestKind === "permission_approval" && request.type === "permission" && request.status === "pending"
     && request.requestId === p.requestId && request.turnId === identity!.turnId && request.itemId === identity!.itemId
     && request.prompt === "mcp__orchestrator__get_task_context" && hasAcpxNativeOrigin(request.origin, "kimi", "session/request_permission")
     && request.details?.toolCallId === p.toolCallId && resolution.requestId === p.requestId && resolution.requestKind === "permission_approval"
@@ -79,19 +79,19 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   demand(events.length <= 1 && commands.length <= 1);
   if (!events.length) return undefined;
   const saved = events[0]!, envelope = rec(saved.envelope), event = rec(envelope.payload), tool = rec(rec(event.payload).semantic_tool), correlation = rec(tool.correlation);
-  demand(envelope.protocol === "paperclip.runner" && envelope.kind === "event" && envelope.runId === p.runId
+  demand((envelope.protocol === "orchestrator.runner") && envelope.kind === "event" && envelope.runId === p.runId
     && envelope.normalizedSessionId === p.sessionId && envelope.runnerInstanceId === p.sourceInstanceId && envelope.turnId === identity!.turnId
     && envelope.environmentLeaseId === identity!.environmentLeaseId && envelope.itemId === identity!.itemId
-    && event.schema === "paperclip.prp.event.v1" && event.schemaVersion === 1 && event.eventType === "semantic_tool.input" && event.sourceKind === "runner"
+    && event.schema === "orchestrator.prp.event.v1" && event.schemaVersion === 1 && event.eventType === "semantic_tool.input" && event.sourceKind === "runner"
     && event.runId === p.runId && event.normalizedSessionId === p.sessionId && event.sourceInstanceId === p.sourceInstanceId && event.turnId === identity!.turnId && event.itemId === identity!.itemId
     && event.sourceSeq > resolved!.sourceSeq && saved.sourceSeq === event.sourceSeq && saved.sourceEventId === event.sourceEventId && saved.logicalEffectCount === 1
     && Number.isSafeInteger(event.sourceSeq) && event.sourceSeq > 0 && event.sourceSeq <= evidence.highestRecordedSourceSeq
-    && tool.schema === "paperclip.prp.semantic_tool.v1" && tool.schemaVersion === 1 && tool.phase === "input" && tool.operationId === "get_task_context"
+    && tool.schema === "orchestrator.prp.semantic_tool.v1" && tool.schemaVersion === 1 && tool.phase === "input" && tool.operationId === "get_task_context"
     && typeof tool.callId === "string" && tool.callId.length > 0 && tool.idempotencyKey === null && canonicalJson(tool.input) === "{}" && tool.content?.digest === hash({})
     && canonicalJson(correlation) === canonicalJson({ runId: p.runId, normalizedSessionId: p.sessionId, turnId: identity!.turnId, itemId: identity!.itemId }));
   if (!commands.length) return undefined;
   const command = commands[0]!, body = rec(command.payload), delivered = rec(command.result);
-  demand(command.schema === "paperclip.prp.command.v1" && command.commandId === `command_tool_${bytes(`${p.runId}\0${tool.callId}`).slice(0, 32)}`
+  demand(command.schema === "orchestrator.prp.command.v1" && command.commandId === `command_tool_${bytes(`${p.runId}\0${tool.callId}`).slice(0, 32)}`
     && Number.isSafeInteger(command.controllerSeq) && command.controllerSeq > resolutionCommand.controllerSeq && body.callId === tool.callId && body.operationId === "get_task_context"
     && body.sourceEventId === event.sourceEventId && body.sourceEventType === event.eventType && body.inputDigest === bytes("{}")
     && (body.input === undefined || canonicalJson(body.input) === "{}") && canonicalJson(body.correlation) === canonicalJson(correlation) && body.isError === false);

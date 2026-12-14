@@ -9,7 +9,7 @@ context to explain each match.
 
 | Intent | Good result | Failure |
 |---|---|---|
-| Known task ID | Exact ID first, case-insensitive; accept `PAP-42`, `pap42`, `PAP 42` | A mention or neighboring ID beats the task |
+| Known task ID | Exact ID first, case-insensitive; accept `ORC-42`, `orc42`, `ORC 42` | A mention or neighboring ID beats the task |
 | Remembered title | Exact title, phrase, then all title words in any order | A recent comment mentioning those words beats the title |
 | Several concepts | Every meaningful query term contributes, including short terms such as API/UI | A task matches only one common word |
 | Exact phrase | Quoted text stays together and literal | Quotes silently behave like OR or fuzzy search |

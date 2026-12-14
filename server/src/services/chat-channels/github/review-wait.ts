@@ -109,7 +109,7 @@ export async function readInheritedGitHubReviewWait(db: Db, run: WaitRun) {
     headSha: review.headSha, context: {
     source: "chat:github", orchestratorHarnessCheckedOut: true,
     wakeCommentId: commentId, wakeCommentIds: [commentId],
-    paperclipWake: { checkedOutByHarness: true, externalChatProvider: "github",
+    orchestratorWake: { checkedOutByHarness: true, externalChatProvider: "github",
       issue: { id: run.nativeIssueId }, commentIds: [commentId] },
   } };
 }

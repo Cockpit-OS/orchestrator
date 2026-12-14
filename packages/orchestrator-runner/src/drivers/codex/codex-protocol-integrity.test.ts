@@ -55,10 +55,10 @@ async function authenticatedRunner(
   const digest = (domain: string, parts: Buffer[]) =>
     createHash("sha256").update(framed(domain, parts)).digest();
   const credential = Buffer.from(core.issueBootstrapTicket());
-  const authKey = digest("paperclip-runner-auth-key-v1", [credential]);
+  const authKey = digest("orchestrator-runner-auth-key-v1", [credential]);
   const mac = (domain: string, parts: Buffer[]) =>
     createHmac("sha256", authKey).update(framed(domain, parts)).digest();
-  const credentialId = `sha256:${digest("paperclip-runner-credential-id-v1", [credential]).toString("hex")}`;
+  const credentialId = `sha256:${digest("orchestrator-runner-credential-id-v1", [credential]).toString("hex")}`;
   const socket = new WebSocket(core.connectUrl);
   const frames = new TestQueue<Record<string, unknown>>();
   const reader = frames[Symbol.asyncIterator]();
@@ -75,7 +75,7 @@ async function authenticatedRunner(
   });
   socket.send(
     JSON.stringify({
-      protocol: "paperclip.runner",
+      protocol: "orchestrator.runner",
       version: 1,
       kind: "auth_hello",
       payload: {
@@ -106,7 +106,7 @@ async function authenticatedRunner(
   ]).toString("hex");
   socket.send(
     JSON.stringify({
-      protocol: "paperclip.runner",
+      protocol: "orchestrator.runner",
       version: 1,
       kind: "auth_response",
       payload: {
@@ -117,7 +117,7 @@ async function authenticatedRunner(
       },
     }),
   );
-  const binding = digest("paperclip-runner-session-binding-v1", [
+  const binding = digest("orchestrator-runner-session-binding-v1", [
     canonical,
     Buffer.from(String(serverProof)),
     Buffer.from(clientProof),
@@ -131,7 +131,7 @@ async function authenticatedRunner(
   };
   const aad = (direction: string, counter: number) =>
     Buffer.from(
-      `paperclip.runner.secure-frame.v1\0${sessionId}\0${direction}\0${counter}`,
+      `orchestrator.runner.secure-frame.v1\0${sessionId}\0${direction}\0${counter}`,
     );
   const welcome = (await reader.next()).value!;
   expect(welcome.counter).toBe(0);
@@ -167,7 +167,7 @@ async function authenticatedRunner(
       ]);
       socket.send(
         JSON.stringify({
-          schema: "paperclip.runner.secure-frame.v1",
+          schema: "orchestrator.runner.secure-frame.v1",
           counter: counter++,
           ciphertext: ciphertext.toString("hex"),
         }),
@@ -540,7 +540,7 @@ describe("Codex protocol integrity propagation", () => {
         runnerReconnectGraceMs: 900_000,
         closeGraceMs: scenario === "early-semantic" ? 1_000 : 50,
         readRunnerState: async () => ({
-          schema: "paperclip.runner.durable.state.v1",
+          schema: "orchestrator.runner.durable.state.v1",
           ...identity,
           lifecycle: authority?.store.state.commands.some(
             (command) =>
@@ -597,7 +597,7 @@ describe("Codex protocol integrity propagation", () => {
             (candidate) => candidate.type === type,
           )!;
           client!.send({
-            protocol: "paperclip.runner",
+            protocol: "orchestrator.runner",
             version: 1,
             kind: "command_result",
             payload: {
@@ -617,12 +617,12 @@ describe("Codex protocol integrity propagation", () => {
           eventType: PrpEvent["eventType"],
           payload: Record<string, unknown>,
         ) => ({
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: 1,
           kind: "event",
           ...identity,
           payload: {
-            schema: "paperclip.prp.event.v1",
+            schema: "orchestrator.prp.event.v1",
             schemaVersion: 1,
             sourceEventId: `composed-event-${sourceSeq}`,
             sourceSeq,
@@ -689,7 +689,7 @@ describe("Codex protocol integrity propagation", () => {
           client.send(
             event(3, "semantic_tool.input", {
               semantic_tool: {
-                schema: "paperclip.prp.semantic_tool.v1",
+                schema: "orchestrator.prp.semantic_tool.v1",
                 schemaVersion: 1,
                 phase: "input",
                 callId: "early-composed-finish",
@@ -732,7 +732,7 @@ describe("Codex protocol integrity propagation", () => {
             client.send(
               event(4, "semantic_tool.input", {
                 semantic_tool: {
-                  schema: "paperclip.prp.semantic_tool.v1",
+                  schema: "orchestrator.prp.semantic_tool.v1",
                   schemaVersion: 1,
                   phase: "input",
                   callId: "corrupt-while-admission-pending",
@@ -781,7 +781,7 @@ describe("Codex protocol integrity propagation", () => {
               (command) => command.type === "turn.start",
             )) {
               client.send({
-                protocol: "paperclip.runner",
+                protocol: "orchestrator.runner",
                 version: 1,
                 kind: "command_result",
                 payload: {
@@ -803,7 +803,7 @@ describe("Codex protocol integrity propagation", () => {
                 .close("Close during pending admission")
                 .catch(() => undefined);
             client.send({
-              protocol: "paperclip.runner",
+              protocol: "orchestrator.runner",
               version: 1,
               kind: "command_result",
               payload: {
@@ -916,7 +916,7 @@ describe("Codex protocol integrity propagation", () => {
         client.send(
           event(3, "semantic_tool.input", {
             semantic_tool: {
-              schema: "paperclip.prp.semantic_tool.v1",
+              schema: "orchestrator.prp.semantic_tool.v1",
               schemaVersion: 1,
               phase: "input",
               callId: "composed-call",

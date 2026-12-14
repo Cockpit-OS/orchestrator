@@ -9,7 +9,7 @@ const binding = { companyId: "company", agentId: "agent", issueId: "issue", runI
 const assignment = { key: `company/${binding.companyId}/${fixture.slug}`, versionId: "version" };
 function native(seq: number, eventType: string, payload: Row): Row {
   return { ...binding, seq, eventType, protocolSchemaVersion: 1, sourceSeq: seq, sourceInstanceId: "runner-instance", sourceEventId: `event-${seq}`,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: binding.runId,
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: binding.runId,
       sourceSeq: seq, sourceInstanceId: "runner-instance", sourceEventId: `event-${seq}`, turnId: "turn", eventType, payload } } };
 }
 function readEvents(): Row[] {

@@ -537,18 +537,18 @@ describeEmbeddedPostgres("issue watchdog routes", () => {
     const watchdogAgentId = await seedAgent(companyId, { name: "Product Bug Watchdog" });
     const watchedRootId = await seedIssue(companyId, {
       title: "Watched root",
-      identifier: "PAP-100",
+      identifier: "ORC-100",
       issueNumber: 100,
     });
     const watchedChildId = await seedIssue(companyId, {
       title: "Watched child",
-      identifier: "PAP-101",
+      identifier: "ORC-101",
       issueNumber: 101,
       parentId: watchedRootId,
     });
     const watchdogIssueId = await seedIssue(companyId, {
       title: "Reusable watchdog issue",
-      identifier: "PAP-102",
+      identifier: "ORC-102",
       issueNumber: 102,
       parentId: watchedRootId,
       assigneeAgentId: watchdogAgentId,
@@ -573,7 +573,7 @@ describeEmbeddedPostgres("issue watchdog routes", () => {
       .post(`/api/companies/${companyId}/issues`)
       .send({
         title: "Fix watchdog source-tree pollution",
-        description: "Watchdog found a Orchestrator follow-up routing bug.",
+        description: "Watchdog found an Orchestrator follow-up routing bug.",
         parentId: watchedChildId,
         watchdogDiscovery: {
           kind: "product_bug",
@@ -590,9 +590,9 @@ describeEmbeddedPostgres("issue watchdog routes", () => {
       originRunId: runId,
     });
     expect(res.body.description).toContain("## Watchdog Discovery");
-    expect(res.body.description).toContain("Watched source issue: [PAP-100](/PAP/issues/PAP-100)");
-    expect(res.body.description).toContain("Watchdog issue: [PAP-102](/PAP/issues/PAP-102)");
-    expect(res.body.referencedIssueIdentifiers).toEqual(expect.arrayContaining(["PAP-100", "PAP-102"]));
+    expect(res.body.description).toContain("Watched source issue: [ORC-100](/ORC/issues/ORC-100)");
+    expect(res.body.description).toContain("Watchdog issue: [ORC-102](/ORC/issues/ORC-102)");
+    expect(res.body.referencedIssueIdentifiers).toEqual(expect.arrayContaining(["ORC-100", "ORC-102"]));
 
     const watchedSourceChildren = await db
       .select({ id: issues.id, title: issues.title })

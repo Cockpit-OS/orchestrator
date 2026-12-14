@@ -28,7 +28,7 @@ export function connectionHealthSchedule(db: Db, checkHealth: ConnectionHealth["
       )).where(and(
         eq(toolConnections.enabled, true), eq(toolConnections.status, "active"),
         ne(toolConnections.transport, "chat_sdk"), ne(toolConnections.transport, "runtime_auth"),
-        ne(toolApplications.type, "paperclip_plugin"),
+        ne(toolApplications.type, "orchestrator_plugin"),
         companyId === undefined ? undefined : eq(toolConnections.companyId, companyId),
         connectionId === undefined ? undefined : eq(toolConnections.id, connectionId),
         applicationId === undefined ? undefined : eq(toolConnections.applicationId, applicationId),

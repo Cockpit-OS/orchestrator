@@ -389,7 +389,7 @@ describe("Codex structured question adapter", () => {
       answers: { environment: { answers: ["Staging"] } },
     });
     expect(runtimeRequestProtocolPayload(request)).toMatchObject({
-      schema: "paperclip.runtime_request.v2",
+      schema: "orchestrator.runtime_request.v2",
       requestKind: "runtime",
       requestId: "request-1",
       type: "input",
@@ -553,7 +553,7 @@ describe("Codex MCP tool approval", () => {
   it("keeps confirmations on the permission path and ordinary forms on the input path", () => {
     expect(runtimeRequestKind(request.method, params)).toBe("permission_approval");
     expect(runtimeRequestKind(request.method, { ...params, requestedSchema: { type: "object", properties: { password: { type: "string" } } } })).toBe("elicitation");
-    expect(runtimeRequestProtocolPayload(request)).toMatchObject({ schema: "paperclip.runtime_request.v2", type: "permission", choices: params.choices });
+    expect(runtimeRequestProtocolPayload(request)).toMatchObject({ schema: "orchestrator.runtime_request.v2", type: "permission", choices: params.choices });
     expect(runtimeRequestProtocolPayload(request)).not.toHaveProperty("method");
   });
   it("returns only explicit one-time decisions, without granting session authority", () => {

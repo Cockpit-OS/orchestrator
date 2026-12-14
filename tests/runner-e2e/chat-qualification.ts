@@ -104,7 +104,7 @@ export async function runActiveReassignment(context: Context) {
   await api.saveAgentInstructions(first.id, workerInstructions);
   expect(await api.get(`/api/agents/${first.id}/instructions-bundle/file?path=AGENTS.md`)).toMatchObject({ content: workerInstructions });
   const task = await api.post<Row>(`${company}/issues`, { title: `Launch checklist ${input.nonce}`, status: "todo", assigneeAgentId: first.id,
-    description: `Write a short launch checklist as a Orchestrator document on this existing task. Use the saved plan and preserve any draft. Include its reference and ${marker} in the final checklist, then complete this task.`,
+    description: `Write a short launch checklist as an Orchestrator document on this existing task. Use the saved plan and preserve any draft. Include its reference and ${marker} in the final checklist, then complete this task.`,
     initialPlan: `Welcome beginners on Friday at a free meetup. Reference: ${reference}` });
   try {
     const boundary = await activeAtGate(context, wait.ready, first.id);

@@ -160,7 +160,7 @@ describePostgres("heartbeat agent status", () => {
   it.each(["valid", "wrong_run", "missing_receipt", "pending_cleanup"])("requires exact failed remote cleanup proof: %s", async kind => {
     const { companyId, agentId, runId } = await seed();
     const leaseId = randomUUID();
-    const receipt = { schema: "paperclip.remote-termination.v1", companyId, runId: kind === "wrong_run" ? randomUUID() : runId,
+    const receipt = { schema: "orchestrator.remote-termination.v1", companyId, runId: kind === "wrong_run" ? randomUUID() : runId,
       leaseId, provider: "daytona", providerLeaseId: "synthetic-allocation", state: "destroyed" };
     await db.insert(environmentLeases).values({ id: leaseId, companyId, heartbeatRunId: runId,
       status: "failed", leasePolicy: "ephemeral", provider: "daytona", providerLeaseId: "synthetic-allocation",

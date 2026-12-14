@@ -69,7 +69,7 @@ console.log("Fixture completed\\nsession_id: ${SESSION_ID}");
         issueId: "task-synthetic",
         orchestratorTaskMarkdownAssignment: "Complete current synthetic task.",
         orchestratorTaskMarkdownCompact: "Current synthetic task.",
-        paperclipWake: {
+        orchestratorWake: {
           reason: "issue_commented",
           issue: { id: "task-synthetic", title: "Synthetic task", status: "in_progress" },
           comments: [{ id: "comment-synthetic", body: "Fresh human direction." }],

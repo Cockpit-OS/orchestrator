@@ -79,7 +79,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
   it.each(["root", "child"])("rejects generic %s creation including explicit standalone parent before acceptance", async path => {
     const f = await fixture();
     const before = await f.snapshot();
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId)!;
     const route = path === "root" ? `/api/companies/${f.companyId}/issues` : `/api/issues/${f.issueId}/children`;
     const response = await fetch(`${server.apiUrl}${route}`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -149,7 +149,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     const f = await fixture();
     await accept(f, await proposal(f));
     const before = await f.snapshot();
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     const route = path === "root" ? `/api/companies/${f.companyId}/issues` : `/api/issues/${f.issueId}/children`;
     const response = await fetch(`${server.apiUrl}${route}`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -257,7 +257,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     } }) as { task: { id: string } };
     const before = await f.snapshot();
     const beforeWakes = await server.db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.companyId, f.companyId));
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     const response = await fetch(`${server.apiUrl}/api/issues/${created.task.id}`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ status: "blocked", blockedByIssueIds: [f.issueId.toUpperCase()] }),
@@ -296,7 +296,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
       responsibleUserId: f.responsibleUserId, cause: "instruction" });
     const childAuthority = new OrchestratorRunnerToolAuthority(server.db, { ...f, issueId: created.task.id, runId: childRunId });
     await issueService(server.db).checkout(created.task.id, f.agentId, ["in_progress"], childRunId);
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", childRunId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", childRunId, f.responsibleUserId)!;
     return { f, childId: created.task.id, childRunId, childAuthority, token };
   };
 
@@ -376,7 +376,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
       title: "Existing approved child", idempotencyKey: "approved-before-new-proposal", status: "todo",
     } }) as { task: { id: string } };
     await proposal(f);
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     for (const blockedByIssueIds of [[f.blockerId], []]) {
       const response = await fetch(`${server.apiUrl}/api/issues/${created.task.id}`, {
         method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -397,7 +397,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     const created = await f.authority.execute({ tool: "create_task", callId: randomUUID(), arguments: {
       title: "Ordinary child", idempotencyKey: "ordinary-child", status: "todo",
     } }) as { task: { id: string } };
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     const response = await fetch(`${server.apiUrl}/api/issues/${created.task.id}`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ status: "blocked", blockedByIssueIds: [f.issueId] }),
@@ -653,7 +653,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     const f = await fixture();
     const p = await proposal(f, true);
     await accept(f, p);
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     const response = await fetch(`${server.apiUrl}/api/issues/${f.issueId}/accepted-plan-decompositions`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ acceptedPlanRevisionId: p.plan!.latestRevisionId,
@@ -769,7 +769,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
   it("replays an owned generic creation after a newer pending proposal", async () => {
     const f = await fixture();
     await accept(f, await proposal(f));
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
     const route = `${server.apiUrl}/api/companies/${f.companyId}/issues`;
     const body = { title: "Approved child", parentId: f.issueId, idempotencyKey: "owned-rest", assigneeAgentId: f.agentId, status: "backlog" };
     const post = async (input = body) => {

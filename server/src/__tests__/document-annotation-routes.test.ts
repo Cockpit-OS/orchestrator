@@ -103,7 +103,7 @@ const annotationComment = {
   threadId: annotationThread.id,
   issueId,
   documentId: "document-1",
-  body: "Please review PAP-1",
+  body: "Please review ORC-1",
   authorType: "user",
   authorAgentId: null,
   authorUserId: "board-user",
@@ -251,7 +251,7 @@ describe("document annotation routes", () => {
       .get(`/api/issues/${issueId}/documents/plan?includeAnnotationComments=true`)
       .expect(200);
 
-    expect(res.body.annotations[0].comments[0].body).toBe("Please review PAP-1");
+    expect(res.body.annotations[0].comments[0].body).toBe("Please review ORC-1");
     expect(mockAnnotationService.listThreadsForIssueDocument).toHaveBeenCalledWith(issueId, "plan", {
       status: "open",
       includeComments: true,
@@ -349,7 +349,7 @@ describe("document annotation routes", () => {
         baseRevisionId: documentPayload.latestRevisionId,
         baseRevisionNumber: 1,
         selector: annotationThread.anchorSelector,
-        body: "Please review PAP-1",
+        body: "Please review ORC-1",
       })
       .expect(201);
 
@@ -382,7 +382,7 @@ describe("document annotation routes", () => {
 
     await request(await createApp())
       .post(`/api/issues/${issueId}/documents/plan/annotations/${annotationThread.id}/comments`)
-      .send({ body: "Reply with PAP-2" })
+      .send({ body: "Reply with ORC-2" })
       .expect(201);
     expect(mockIssueReferenceService.syncAnnotationComment).toHaveBeenCalledWith(annotationComment.id);
     expect(mockLogActivity).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({

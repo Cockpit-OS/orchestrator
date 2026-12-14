@@ -10,7 +10,7 @@ function issue(overrides: Partial<TaskWatchdogClassifierIssue> = {}): TaskWatchd
   return {
     id: sourceId,
     companyId,
-    identifier: "PAP-1",
+    identifier: "ORC-1",
     title: "Source",
     status: "todo",
     parentId: null,
@@ -45,7 +45,7 @@ describe("task watchdog subtree classifier", () => {
     const result = classify({
       issues: [
         issue(),
-        issue({ id: childId, identifier: "PAP-2", parentId: sourceId, status: "in_progress" }),
+        issue({ id: childId, identifier: "ORC-2", parentId: sourceId, status: "in_progress" }),
       ],
       activeRuns: [{ companyId, issueId: childId, agentId: "agent-1", status: "running" }],
     });
@@ -60,7 +60,7 @@ describe("task watchdog subtree classifier", () => {
     const result = classify({
       issues: [
         issue({ status: "done" }),
-        issue({ id: childId, identifier: "PAP-2", parentId: sourceId, status: "in_review" }),
+        issue({ id: childId, identifier: "ORC-2", parentId: sourceId, status: "in_review" }),
       ],
       pendingInteractions: [{
         companyId,
@@ -290,7 +290,7 @@ describe("task watchdog subtree classifier", () => {
         issue({ status: "done" }),
         issue({
           id: watchdogId,
-          identifier: "PAP-3",
+          identifier: "ORC-3",
           title: "Watchdog",
           parentId: sourceId,
           originKind: "task_watchdog",
@@ -298,7 +298,7 @@ describe("task watchdog subtree classifier", () => {
         }),
         issue({
           id: "watchdog-child-1",
-          identifier: "PAP-4",
+          identifier: "ORC-4",
           title: "Nested watchdog work",
           parentId: watchdogId,
           originKind: "manual",
@@ -384,7 +384,7 @@ describe("task watchdog subtree classifier", () => {
       issues: [
         issue({
           id: watchdogId,
-          identifier: "PAP-3",
+          identifier: "ORC-3",
           title: "Watchdog",
           originKind: "task_watchdog",
         }),

@@ -422,10 +422,10 @@ describe("openclaw gateway adapter execute", () => {
               issueId: "issue-123",
               wakeReason: "issue_assigned",
               issueIds: ["issue-123"],
-              paperclipWorkspace: {
-                cwd: "/tmp/worktrees/pap-123",
+              orchestratorWorkspace: {
+                cwd: "/tmp/worktrees/orc-123",
                 strategy: "git_worktree",
-                branchName: "pap-123-test",
+                branchName: "orc-123-test",
               },
               orchestratorWorkspaces: [
                 {
@@ -439,11 +439,11 @@ describe("openclaw gateway adapter execute", () => {
                   lifecycle: "ephemeral",
                 },
               ],
-              paperclipWake: {
+              orchestratorWake: {
                 reason: "issue_commented",
                 issue: {
                   id: "issue-123",
-                  identifier: "PAP-874",
+                  identifier: "ORC-874",
                   title: "chat-speed issues",
                   status: "in_progress",
                   priority: "medium",

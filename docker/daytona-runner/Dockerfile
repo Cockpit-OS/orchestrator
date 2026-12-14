@@ -67,7 +67,7 @@ RUN if ! printf '%s' "${ORCHESTRATOR_RUNNER_LOCK_SHA256}" | grep -Eqx '[0-9a-f]{
     && rm -rf /workspace /root/.local/share/pnpm/store
 
 # Fleet sandbox base image. Keep this section aligned with
-# paperclipai/paperclip-cloud/fleet-sandbox-image/Dockerfile. The only Orchestrator
+# Cockpit-OS/orchestrator-cloud/fleet-sandbox-image/Dockerfile. The only Orchestrator
 # runner-specific addition is /usr/local/bin/orchestrator-runnerd below.
 FROM daytonaio/sandbox:0.8.0@sha256:eadf88e4391072b7ad4bed27d9cadfc9fe9d8ed375d9219d34c2ccb518f213e3
 

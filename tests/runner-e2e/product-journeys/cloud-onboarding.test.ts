@@ -100,7 +100,7 @@ function fixture(entry: Entry, options: { intentFailure?: boolean; qualification
     origin: "https://tenant.example.test",
     async get(route: string) {
       if (route.endsWith("/ai-connections")) return { connections: saved ? [connection] : [] };
-      if (route.endsWith("/agents")) return hired ? [{ id: "agent", name, adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: gateway.model } }] : [];
+      if (route.endsWith("/agents")) return hired ? [{ id: "agent", name, adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: gateway.model } }] : [];
       throw new Error("Unexpected API read");
     },
   } };

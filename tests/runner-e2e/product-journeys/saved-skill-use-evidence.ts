@@ -179,7 +179,7 @@ function codexAssignedSkillReceipts(bound: Row[], binding: NativePrpRunBinding, 
     const keys = ["schema", "schemaVersion", "phase", "operationId", "callId", "correlation", "idempotencyKey", "content",
       ...(phase === "input" ? ["input"] : ["outcome", "code", "retryable", "authorizationBoundary", "operationReceiptId"])];
     return Boolean(value && event.eventType === `semantic_tool.${phase}` && value.phase === phase
-      && value.schema === "paperclip.prp.semantic_tool.v1" && value.schemaVersion === 1
+      && value.schema === "orchestrator.prp.semantic_tool.v1" && value.schemaVersion === 1
       && Object.keys(value).sort().join(",") === keys.sort().join(",")
       && value.operationId === "read_assigned_skill" && typeof value.callId === "string" && value.callId.trim()
       && value.idempotencyKey === null && Number.isSafeInteger(row.seq)

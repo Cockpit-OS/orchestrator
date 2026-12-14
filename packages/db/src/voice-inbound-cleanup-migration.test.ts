@@ -43,7 +43,7 @@ const indexName = "chat_voice_inbound_cleanup_idx";
       const [company, otherCompany] = await client`INSERT INTO companies (name, issue_prefix)
         VALUES ('First', 'VM1'), ('Second', 'VM2') RETURNING id`;
       const agentId = randomUUID(), applicationId = randomUUID(), connectionId = randomUUID(), endpointId = randomUUID();
-      await client`INSERT INTO agents (id, company_id, name, adapter_type) VALUES (${agentId}, ${company.id}, 'Migration voice', 'paperclip_runner')`;
+      await client`INSERT INTO agents (id, company_id, name, adapter_type) VALUES (${agentId}, ${company.id}, 'Migration voice', 'orchestrator_runner')`;
       await client`INSERT INTO tool_applications (id, company_id, name, type) VALUES (${applicationId}, ${company.id}, 'Voice', 'chat')`;
       await client`INSERT INTO tool_connections (id, company_id, application_id, name, uid, transport, connection_purpose)
         VALUES (${connectionId}, ${company.id}, ${applicationId}, 'Voice', ${connectionId}, 'voice', 'channel')`;

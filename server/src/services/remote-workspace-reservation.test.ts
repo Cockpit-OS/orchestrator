@@ -45,7 +45,7 @@ describe.skipIf(!support.supported)("remote workspace reservation authority", ()
     vi.stubEnv("DATABASE_URL", database.connectionString);
     vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "62".repeat(32));
     const [company] = await db.insert(companies).values({ name: "Reservation proof", issuePrefix: `R${randomUUID().slice(0, 6)}` }).returning();
-    const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Worker", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Worker", adapterType: "orchestrator_runner" }).returning();
     const [project] = await db.insert(projects).values({ companyId: company.id, name: "Source project" }).returning();
     const [source] = await db.insert(projectWorkspaces).values({ companyId: company.id, projectId: project.id,
       name: "Task files", sourceType: "empty" }).returning();

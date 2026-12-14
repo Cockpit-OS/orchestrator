@@ -1,9 +1,12 @@
+type ArchiveFormat = "orchestrator.remote-workspace-archive.v1";
+
 /**
  * A portable, streaming workspace archive. This function is intentionally
  * self-contained: the same implementation runs locally and in a sandbox.
  */
 async function workspaceArchive(input: {
   kind: "capture" | "restore";
+  format?: ArchiveFormat;
   cwd?: string;
   archivePath: string;
   manifestPath?: string;
@@ -15,14 +18,14 @@ async function workspaceArchive(input: {
   signal?: AbortSignal;
   maxEntries?: number;
   maxManifestBytes?: number;
-}): Promise<{ schema: "paperclip.remote-workspace-archive.v1"; manifestDigest: string; byteSize: number; sha256: string; entries: number }> {
+}): Promise<{ schema: ArchiveFormat; manifestDigest: string; byteSize: number; sha256: string; entries: number }> {
   const fs = await import("node:fs/promises");
   const { createReadStream } = await import("node:fs");
   const path = await import("node:path");
   const os = await import("node:os");
   const crypto = await import("node:crypto");
   const child = await import("node:child_process");
-  const schema = "paperclip.remote-workspace-archive.v1" as const;
+  const schema = input.format ?? "orchestrator.remote-workspace-archive.v1";
   const magic = Buffer.from("PCWS1\n");
   type Entry = { path: string; type: "directory" | "file" | "symlink"; mode?: number; size?: number; sha256?: string; target?: string };
   const fail = (reason: string): never => { throw new Error(`remote_workspace_archive_${reason}`); };
@@ -570,7 +573,8 @@ async function workspaceArchive(input: {
     if ((await archive.read(bytes, 0, manifestSize, prefix.length)).bytesRead !== manifestSize) fail("truncated");
     check();
     const manifest = JSON.parse(bytes.toString("utf8")) as { schema: string; entries: Entry[] };
-    if (manifest.schema !== schema || !Array.isArray(manifest.entries) || manifestHash(manifest) !== input.expectedManifestDigest) fail("manifest_mismatch");
+    if ((manifest.schema !== "orchestrator.remote-workspace-archive.v1")
+      || !Array.isArray(manifest.entries) || manifestHash(manifest) !== input.expectedManifestDigest) return fail("manifest_mismatch");
     if (input.maxEntries !== undefined && manifest.entries.length > input.maxEntries) fail("entry_limit");
     const kinds = new Map<string, string>(); let bodySize = 0;
     for (const entry of manifest.entries) {
@@ -619,7 +623,7 @@ async function workspaceArchive(input: {
     const content = await hashFile(input.archivePath);
     check();
     await fs.rename(staging, input.targetDir!); staging = undefined;
-    return { schema, manifestDigest: input.expectedManifestDigest!, ...content, entries: manifest.entries.length };
+    return { schema: manifest.schema, manifestDigest: input.expectedManifestDigest!, ...content, entries: manifest.entries.length };
   } finally {
     await archive.close();
     if (staging) {
@@ -629,7 +633,7 @@ async function workspaceArchive(input: {
   }
 }
 
-export function captureRemoteWorkspaceDirectory(input: { cwd: string; archivePath: string; manifestPath?: string; exclude?: string[]; requireNoGit?: boolean; gitSourceRoots?: string[]; signal?: AbortSignal }) {
+export function captureRemoteWorkspaceDirectory(input: { format?: ArchiveFormat; cwd: string; archivePath: string; manifestPath?: string; exclude?: string[]; requireNoGit?: boolean; gitSourceRoots?: string[]; signal?: AbortSignal }) {
   return workspaceArchive({ ...input, kind: "capture" });
 }
 
@@ -650,7 +654,8 @@ export async function readRemoteWorkspaceArchiveDirectories(archivePath: string,
       throw new Error("remote_workspace_archive_manifest_mismatch");
     }
     const manifest = JSON.parse(bytes.toString()) as { schema: string; entries: Array<{ type: string; path: string }> };
-    if (manifest.schema !== "paperclip.remote-workspace-archive.v1" || !Array.isArray(manifest.entries)) {
+    if ((manifest.schema !== "orchestrator.remote-workspace-archive.v1")
+      || !Array.isArray(manifest.entries)) {
       throw new Error("remote_workspace_archive_manifest_mismatch");
     }
     return new Set(manifest.entries.filter(entry => entry.type === "directory").map(entry => entry.path));

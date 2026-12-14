@@ -46,7 +46,7 @@ export function workspaceRecoverySourceEligible(includeCompleted = false) {
     sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,policyVersion}' = '1'`,
     sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,schema}' = 'orchestrator.system-recovery.v1'`,
     sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,schema}' = 'orchestrator.workspace-recovery.v1'`,
-    sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+    sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
       or ${issueRecoveryActions.evidence}->'historicalWorkspaceSource'->>'schema' = 'orchestrator.historical-workspace-source.v1'
       or ${issueRecoveryActions.cause} in ('native_workspace_sync_out_unrecoverable', 'native_workspace_sync_out_retry_exhausted'))`,
   );
@@ -119,7 +119,7 @@ export async function inspectWorkspaceRecoverySource(db: Db, input: WorkspaceRec
     if (!snapshot) throw invalid("workspace_reference_mismatch");
   }
   const recorded = run.resultJson?.workspaceRestoreRecovery as { schema?: unknown; leaseIds?: unknown } | undefined;
-  if (recorded != null && recorded.schema !== "paperclip.workspace-restore-recovery.v1") throw invalid("restore_reference_invalid");
+  if (recorded != null && recorded.schema !== LEGACY_WORKSPACE_RECOVERY_SCHEMA) throw invalid("restore_reference_invalid");
   const historical = action.evidence.historicalWorkspaceSource as { schema?: unknown; runId?: unknown; leaseIds?: unknown } | undefined;
   if (historical != null && (historical.schema !== "orchestrator.historical-workspace-source.v1" || historical.runId !== run.id)) throw invalid("historical_reference_invalid");
   const leaseIds = recorded ? recorded.leaseIds

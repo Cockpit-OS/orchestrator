@@ -86,7 +86,7 @@ describe("automatic task conversation evidence", () => {
         const after = Number(new URL(route, "http://fixture.test").searchParams.get("afterSeq"));
         if (!after) return Array.from({ length: 1000 }, (_, i) => ({ seq: i + 1, eventType: "runtime.status" })) as T;
         return [{ seq: 1001, eventType: "item.completed", createdAt: time, payload: { prpEvent: {
-          schema: "paperclip.prp.event.v1", schemaVersion: 1, runId: "run", itemId: "provider-item", eventType: "item.completed",
+          schema: "orchestrator.prp.event.v1", schemaVersion: 1, runId: "run", itemId: "provider-item", eventType: "item.completed",
           payload: { kind: "agent_message", channel: "progress", text: "I found the file." },
         } } }] as T;
       }
@@ -158,7 +158,7 @@ describe("automatic task conversation evidence", () => {
 
   it("reassembles native progress, prefers completed text, and withholds reasoning and final duplicates", () => {
     const event = (eventType: string, itemId: string, payload: object, seq: number) => ({ eventType, createdAt: time,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, runId: "run", sourceEventId: `event-${seq}`, itemId, eventType, payload } } });
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, runId: "run", sourceEventId: `event-${seq}`, itemId, eventType, payload } } });
     const events = [event("item.started", "provider-item", { kind: "agent_message", channel: "progress" }, 1),
       event("item.delta", "provider-item", { text: "Checking " }, 2), event("item.delta", "provider-item", { text: "files" }, 3),
       event("item.completed", "provider-item", { text: "Checking files now." }, 4),

@@ -677,7 +677,7 @@ export function canReplayOpenClawGatewayInviteAccept(input: {
 export function assertLegacyAgentInviteAdapterType(
   adapterType: string | null | undefined,
 ) {
-  if (adapterType === "paperclip_runner") {
+  if (adapterType === "orchestrator_runner") {
     throw badRequest(
       "Orchestrator Runner is not available through agent invite onboarding.",
       { code: "orchestrator_runner_invite_onboarding_disabled" },

@@ -18,7 +18,7 @@ vi.mock("../services/tool-connection-health-notifications.js", async importOrigi
   writeToolConnectionHealthChange: async <T>(db: Db, _target: unknown, write: (transaction: Db) => Promise<T>) => write(db),
 }));
 
-const SUSPENDED_INSTALLATION_URL = "https://github.com/organizations/cockpit-orchestrator/settings/installations/101";
+const SUSPENDED_INSTALLATION_URL = "https://github.com/organizations/Cockpit-OS/settings/installations/101";
 
 function json(value: unknown): Response {
   return new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });

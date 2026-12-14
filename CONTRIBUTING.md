@@ -73,20 +73,20 @@ In your PR title, description, commits, and comments, **only reference public Gi
 
 Do **not** include references to internal/instance-local Orchestrator work, such as:
 
-- Internal ticket ids like `PAPA-123`, `PAP-224`, or any `{PREFIX}-{NUMBER}` identifier that isn't a public GitHub issue number.
-- Instance UI links such as `/PAP/issues/...`, `/PAP/agents/...`, `agent://...`, or document deep links.
+- Internal ticket ids like `ORCH-123`, `ORC-224`, or any `{PREFIX}-{NUMBER}` identifier that isn't a public GitHub issue number.
+- Instance UI links such as `/ORC/issues/...`, `/ORC/agents/...`, `agent://...`, or document deep links.
 - `localhost`, private IP, or tailnet URLs pointing at your own instance.
 
 If an internal issue captured useful context, restate that context in plain English in the PR body instead of linking to it.
 
 ### Branch Naming
 
-Tooling (including Orchestrator) often names a working branch after an internal issue and task — e.g. `PAPA-42-why-did-this-break`. That name leaks instance-local context, isn't meaningful to reviewers, and ends up as the public branch on your PR.
+Tooling (including Orchestrator) often names a working branch after an internal issue and task — e.g. `ORCH-42-why-did-this-break`. That name leaks instance-local context, isn't meaningful to reviewers, and ends up as the public branch on your PR.
 
 Before you push, **rename the branch to something descriptive of the change itself**, not of your instance:
 
 - Use short, kebab-case names scoped to the change, optionally with a conventional prefix: `docs/no-internal-issue-references`, `fix/sandbox-secret-resolution`, `feat/adapter-retry-backoff`.
-- Do **not** include internal Orchestrator ticket ids (`PAPA-123`, `PAP-224`), instance task slugs, or other instance-derived details in the branch name.
+- Do **not** include internal Orchestrator ticket ids (`ORCH-123`, `ORC-224`), instance task slugs, or other instance-derived details in the branch name.
 
 To rename and push under the new name:
 

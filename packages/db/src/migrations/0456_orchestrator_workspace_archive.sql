@@ -1,0 +1,1 @@
+ALTER TABLE "execution_workspace_snapshots" ALTER COLUMN "format" SET DEFAULT 'orchestrator.remote-workspace-archive.v1';

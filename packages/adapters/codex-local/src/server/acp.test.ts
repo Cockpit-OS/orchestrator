@@ -263,7 +263,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
       sessionId: null,
       sessionParams: null,
       sessionDisplayId: null,
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
     },
     config: {
       engine: "acp",
@@ -277,7 +277,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
     context: {
       issueId: "issue-1",
       orchestratorTaskMarkdown: "Task context",
-      paperclipWorkspace: {
+      orchestratorWorkspace: {
         cwd: root,
         source: "project_workspace",
         workspaceId: "workspace-1",
@@ -751,7 +751,7 @@ describe("codex_local ACP lane", () => {
         fastMode: true,
         promptTemplate: "Do the assigned work.",
         orchestratorRuntimeSkills: [skill],
-        paperclipSkillSync: { desiredSkills: [skill.key] },
+        orchestratorSkillSync: { desiredSkills: [skill.key] },
       },
       onMeta: async (payload: AdapterInvocationMeta) => {
         meta.push(payload);
@@ -805,7 +805,7 @@ describe("codex_local ACP lane", () => {
     });
     const issue = {
       id: "issue-1",
-      identifier: "PAP-901",
+      identifier: "ORC-901",
       title: "Repeat phrase Repeat phrase",
       description: "Repeat phrase Repeat phrase",
     };
@@ -830,7 +830,7 @@ describe("codex_local ACP lane", () => {
         issueId: issue.id,
         orchestratorTaskMarkdown: historicalMarkdown,
         orchestratorTaskMarkdownAssignment: assignmentMarkdown,
-        paperclipWake: {
+        orchestratorWake: {
           reason: "issue_commented",
           issue: { ...issue, status: "in_progress" },
           comments: comments.map((comment, index) => ({
@@ -852,7 +852,7 @@ describe("codex_local ACP lane", () => {
             ],
           },
         },
-        paperclipWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
+        orchestratorWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
       },
     }));
     expect(result.exitCode).toBe(0);
@@ -894,7 +894,7 @@ describe("codex_local ACP lane", () => {
         context: {
           issueId: "issue-1",
           orchestratorTaskMarkdown: "Task context",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -951,7 +951,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1023,7 +1023,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1079,7 +1079,7 @@ describe("codex_local ACP lane", () => {
       },
       context: {
         issueId: "issue-1",
-        paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+        orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
       },
       executionTarget: {
         kind: "remote",
@@ -1135,7 +1135,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1203,7 +1203,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1281,7 +1281,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1337,7 +1337,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1420,7 +1420,7 @@ describe("codex_local ACP lane", () => {
         sessionId: first.sessionId ?? null,
         sessionParams: first.sessionParams ?? null,
         sessionDisplayId: first.sessionDisplayId ?? null,
-        taskKey: "PAP-1",
+        taskKey: "ORC-1",
       },
     }));
 

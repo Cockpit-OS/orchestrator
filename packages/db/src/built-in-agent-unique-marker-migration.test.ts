@@ -22,7 +22,7 @@ async function migrationHash() {
 function markerObj(key: string) {
   // Return a plain object (not a JSON string) so `sql.json` stores it as a jsonb
   // object; a JSON string param + `::jsonb` would double-encode into a scalar.
-  return { paperclipBuiltInAgent: { key, featureKeys: [key] } };
+  return { orchestratorBuiltInAgent: { key, featureKeys: [key] } };
 }
 
 describeEmbeddedPostgres("built-in agent unique marker migration", () => {
@@ -89,7 +89,7 @@ describeEmbeddedPostgres("built-in agent unique marker migration", () => {
       SELECT count(*)::text AS count FROM "agents"
       WHERE "company_id" = ${affectedCompanyId}
         AND "status" <> 'terminated'
-        AND ("metadata" -> 'paperclipBuiltInAgent' ->> 'key') = 'summarizer'
+        AND ("metadata" -> 'orchestratorBuiltInAgent' ->> 'key') = 'summarizer'
     `;
     expect(activeMarked[0]!.count).toBe("1");
 

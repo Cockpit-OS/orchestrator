@@ -236,8 +236,8 @@ refuses their old launch identities.
 
 ## External controller checkpoints
 
-New controllers create `paperclip.runner.durable.control-plane-state.v2` with
-`paperclip.runner.bootstrap-history.v1`. This history retains its original full
+New controllers create `orchestrator.runner.durable.control-plane-state.v2` with
+`orchestrator.runner.bootstrap-history.v1`. This history retains its original full
 run identity, issued credential count and adoption flag across run rotations.
 Every launch persists credential issuance before handing the ticket to a process.
 Credential pruning cannot remove this history. Older controllers reject v2 state;

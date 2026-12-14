@@ -334,7 +334,7 @@ and I think we're moving at a pretty good clip :orchestrator: :orchestrator: :or
 
 FULL RELEASE NOTES HERE
 
-https://github.com/paperclipai/paperclip/releases/tag/v2026.403.0
+https://github.com/Cockpit-OS/orchestrator/releases/tag/v2026.403.0
 
 ||@everyone||
 ```
@@ -353,7 +353,7 @@ This release has *tons* of quality of life improvements around speed, performanc
 :no_smoking: Blocker dependencies - first-class "wake on blocker resolved" which means now you can have "task graphs" that depend on one another and it's enforced by Orchestrator
 :woman_feeding_baby: Parent-child tasks - better support for sub-tasks all around, which makes it much easier to organize your work
 
-And then a million fixes around ux, details, keyboard shortcuts, bug fixes, security fixes, etc. Really you should read the [full release notes here](https://github.com/paperclipai/paperclip/releases/tag/v2026.416.0)
+And then a million fixes around ux, details, keyboard shortcuts, bug fixes, security fixes, etc. Really you should read the full release notes here
 
 ## COMMUNITY
 
@@ -392,7 +392,7 @@ ITS TIME TO CLIP :orchestrator: :orchestrator: :orchestrator:
 
 FULL RELEASE NOTES
 
-https://github.com/paperclipai/paperclip/releases/tag/v2026.416.0
+https://github.com/Cockpit-OS/orchestrator/releases/tag/v2026.416.0
 
 ||@everyone||
 ```

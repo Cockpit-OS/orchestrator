@@ -225,7 +225,7 @@ describe("issue thread interaction schemas", () => {
           revisionId: "33333333-3333-4333-8333-333333333333",
           revisionNumber: 2,
           label: "Plan v2",
-          href: "/issues/PAP-123#document-plan",
+          href: "/issues/ORC-123#document-plan",
         },
       },
     });
@@ -237,7 +237,7 @@ describe("issue thread interaction schemas", () => {
       key: "plan",
       revisionNumber: 2,
       label: "Plan v2",
-      href: "/issues/PAP-123#document-plan",
+      href: "/issues/ORC-123#document-plan",
     });
   });
 
@@ -245,7 +245,7 @@ describe("issue thread interaction schemas", () => {
     for (const href of [
       "https://example.com/checklist",
       "http://example.com/checklist",
-      "/PAP/issues/PAP-123#document-plan",
+      "/ORC/issues/ORC-123#document-plan",
       "#document-plan",
     ]) {
       const parsed = createIssueThreadInteractionSchema.parse({

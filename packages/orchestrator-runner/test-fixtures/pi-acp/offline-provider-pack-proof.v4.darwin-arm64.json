@@ -101,7 +101,7 @@
         "sse": false
       },
       "_meta": {
-        "paperclipPi": {
+        "orchestratorPi": {
           "version": 1,
           "steering": true,
           "queuedFollowUp": true,

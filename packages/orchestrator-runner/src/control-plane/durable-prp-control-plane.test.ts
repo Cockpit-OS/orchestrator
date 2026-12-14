@@ -125,7 +125,7 @@ it("recognizes a complete unclaimed bootstrap through cold checkpoint restoratio
     const local = JSON.parse(readFileSync(resolve(projection, "control-plane", "control-plane-state.json"), "utf8"));
     const artifact = { version: expectedRunnerVersion, digest: expectedRunnerDigest };
     expect(inspectUnclaimedBootstrapState(JSON.stringify(local), identity, artifact)).toEqual(proof);
-    const event = { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
+    const event = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
       sourceInstanceId: identity.runnerInstanceId, sourceEventId: "local-progress", sourceSeq: 1,
       runId: identity.runId, normalizedSessionId: identity.normalizedSessionId, turnId: identity.turnId,
       itemId: identity.itemId, eventType: "item.delta", priority: 2, emittedAt: "2026-01-01T00:00:00.000Z",
@@ -146,7 +146,7 @@ it("recognizes a complete unclaimed bootstrap through cold checkpoint restoratio
     for (const mutate of [
       (header: { state: Record<string, unknown> }) => { delete header.state.freshBootstraps; },
       (header: { schema: string }) => { header.schema = "unsupported.checkpoint"; },
-      (header: { state: Record<string, unknown> }) => { header.state.schema = "paperclip.runner.durable.control-plane-state.v1"; },
+      (header: { state: Record<string, unknown> }) => { header.state.schema = "orchestrator.runner.durable.control-plane-state.v1"; },
       (header: { state: Record<string, unknown> }) => { delete header.state.bootstrapHistory; },
       (header: { state: Record<string, unknown> }) => { delete header.state.checkpointEventPolicy; },
       (header: { state: Record<string, unknown> }) => { header.state.connectionCount = 1; },
@@ -213,7 +213,7 @@ it("never blesses bootstrap history after run identity reuse or an older produce
     expect(inspectUnclaimedBootstrapCheckpoint(checkpoint.records, identity)).toBeNull();
     const records = new Map(checkpoint.records), header = JSON.parse(records.get("header")!);
     delete header.state.bootstrapHistory;
-    header.state.schema = "paperclip.runner.durable.control-plane-state.v1";
+    header.state.schema = "orchestrator.runner.durable.control-plane-state.v1";
     records.set("header", JSON.stringify(header));
     expect(inspectUnclaimedBootstrapCheckpoint(decodeDurablePrpCheckpoint(records).records, identity)).toBeNull();
   } finally { await core.stop(); rmSync(root, { recursive: true, force: true }); }
@@ -275,7 +275,7 @@ it("persists an undispatched source-to-target attachment before bootstrap and pr
     expect(restored.store.state.commands).toEqual([]);
     expect(() => restored!.stageRunAttachment({ ...target, itemId: "foreign" }, template)).toThrow("conflicts");
     expect(() => restored!.queueCommand("turn.start", {})).toThrow("maintenance only");
-    expect(() => restored!.queueCommand("run.attach", { ...template, paperclipNextAuthority: { identity: { ...target, itemId: "foreign" } } })).toThrow("conflicts");
+    expect(() => restored!.queueCommand("run.attach", { ...template, orchestratorNextAuthority: { identity: { ...target, itemId: "foreign" } } })).toThrow("conflicts");
     const corruptedRecords = new Map(checkpoint.records);
     corruptedRecords.set("staged-attachment-template", JSON.stringify({ provider: { command: "changed" } }));
     expect(() => decodeDurablePrpCheckpoint(corruptedRecords)).toThrow("native_runner_checkpoint_invalid");
@@ -286,7 +286,7 @@ it("persists an undispatched source-to-target attachment before bootstrap and pr
       expect(inspectStagedRunAttachmentHeader(JSON.stringify(changed))).toBeNull();
     }
     const downgraded = JSON.parse(checkpoint.records.get("header")!);
-    downgraded.state.schema = "paperclip.runner.durable.control-plane-state.v1";
+    downgraded.state.schema = "orchestrator.runner.durable.control-plane-state.v1";
     expect(inspectStagedRunAttachmentHeader(JSON.stringify(downgraded))).toBeNull();
     const beforeRetry = checkpoint;
     core.stageRunAttachment(target, template); await core.flushCheckpoint(); expect(checkpoint).toBe(beforeRetry);
@@ -294,7 +294,7 @@ it("persists an undispatched source-to-target attachment before bootstrap and pr
     expect(checkpoint.changedRecords.has("staged-attachment-template")).toBe(false);
     await core.start(); client = await authenticate(core, core.issueBootstrapTicket());
     expect(client).not.toBeNull();
-    core.queueCommand("run.attach", { ...template, paperclipNextAuthority: { identity: target,
+    core.queueCommand("run.attach", { ...template, orchestratorNextAuthority: { identity: target,
       connection: { mode: "connect", connectUrl: core.connectUrl } } }, "staged-next-attach");
     await core.flushCheckpoint();
     expect(templateWrites).toBe(1);
@@ -412,7 +412,7 @@ it("imports the authenticated legacy authority without changing its source and r
       { version: expectedRunnerVersion, digest: expectedRunnerDigest }).runnerDigest).toBe(expectedRunnerDigest);
     expect(() => captureLegacyDurablePrpCheckpoint(source, identity,
       { version: expectedRunnerVersion, digest: `sha256:${"0".repeat(64)}` })).toThrow("artifact_unproven");
-    expect(() => captureLegacyDurablePrpCheckpoint(JSON.stringify({ schema: "paperclip.runner.external-control-plane-state.v1", identity }), identity)).toThrow("binding_mismatch");
+    expect(() => captureLegacyDurablePrpCheckpoint(JSON.stringify({ schema: "orchestrator.runner.external-control-plane-state.v1", identity }), identity)).toThrow("binding_mismatch");
   } finally {
     await restored?.stop(); await core.stop(); rmSync(root, { recursive: true, force: true });
   }
@@ -467,15 +467,15 @@ it("restores the previous checkpoint format and upgrades it on the next capture"
     expect(inspectDurablePrpCheckpointHeader(records.get("header")!)).toEqual(identity);
     expect(inspectDurablePrpCheckpointHeader("{}")).toBeNull();
     expect(inspectDurablePrpCheckpointHeader("{")).toBeNull();
-    expect(inspectDurablePrpCheckpointHeader(JSON.stringify({ ...header, schema: "paperclip.runner.controller-checkpoint.v1" }))).toBeNull();
+    expect(inspectDurablePrpCheckpointHeader(JSON.stringify({ ...header, schema: "orchestrator.runner.controller-checkpoint.v1" }))).toBeNull();
     const cursor = JSON.parse(records.get("cursor")!);
     records.delete("cursor");
-    records.set("header", JSON.stringify({ ...header, schema: "paperclip.runner.controller-checkpoint.v1",
+    records.set("header", JSON.stringify({ ...header, schema: "orchestrator.runner.controller-checkpoint.v1",
       state: { ...header.state, ackedSourceSeq: cursor.ackedSourceSeq, replayDeliveries: cursor.replayDeliveries },
       commands: ["command:1"], events: [] }));
     const upgraded = decodeDurablePrpCheckpoint(records);
     expect(upgraded.records.get("command:1")).toContain("old-command");
-    expect(JSON.parse(upgraded.records.get("header")!).schema).toBe("paperclip.runner.controller-checkpoint.v2");
+    expect(JSON.parse(upgraded.records.get("header")!).schema).toBe("orchestrator.runner.controller-checkpoint.v2");
     expect(upgraded.reset).toBe(true);
   } finally {
     await core.stop();
@@ -597,7 +597,7 @@ it.each(["unsupported", "invalid cursor", "invalid proof"])("does not advance re
       const challenge = (await reader.next())!.payload as Record<string, unknown>;
       expect(challenge.recoveryAckedSourceSeq).toBe(50);
       expect(core.store.state.ackedSourceSeq).toBe(0);
-      sendMaskedJson(socket, { protocol: "paperclip.runner", version: 1, kind: "auth_response", payload: {
+      sendMaskedJson(socket, { protocol: "orchestrator.runner", version: 1, kind: "auth_response", payload: {
         credentialId: material.credentialId, clientNonce: challenge.clientNonce,
         serverNonce: challenge.serverNonce, clientProof: "0".repeat(64),
       } });
@@ -999,7 +999,7 @@ it.each(["turn.completed", "run.result.proposed", "tool.execution.progressed", "
           if (visible && observed.mock.calls.length === 0) observed();
         }, 5);
         if (mode === "command_result") {
-          sendSecure(client, { protocol: "paperclip.runner", version: 1, kind: "command_result",
+          sendSecure(client, { protocol: "orchestrator.runner", version: 1, kind: "command_result",
             payload: { commandId: "publication-command", commandType: "session.snapshot", controllerSeq: 1,
               status: "completed", result: { snapshot: true } } });
         } else {
@@ -1347,7 +1347,7 @@ it.each(["success", "integrity_failure"] as const)("ignores a replaced connectio
 
 function renewalRequest(client: AuthenticatedClient, expiresAt: number): Record<string, unknown> {
   return {
-    protocol: "paperclip.runner", version: client.welcome.version,
+    protocol: "orchestrator.runner", version: client.welcome.version,
     kind: "lease_renew", ...identity,
     connectionId: client.welcome.connectionId,
     connectionLeaseId: client.welcome.connectionLeaseId,
@@ -2278,9 +2278,9 @@ function credentialMaterial(token: string): {
   authKey: Buffer;
 } {
   const bytes = Buffer.from(token);
-  const authKey = domainDigest("paperclip-runner-auth-key-v1", [bytes]);
+  const authKey = domainDigest("orchestrator-runner-auth-key-v1", [bytes]);
   return {
-    credentialId: `sha256:${domainDigest("paperclip-runner-credential-id-v1", [bytes]).toString("hex")}`,
+    credentialId: `sha256:${domainDigest("orchestrator-runner-credential-id-v1", [bytes]).toString("hex")}`,
     authKey,
   };
 }
@@ -2447,7 +2447,7 @@ function authHello(
   selectedIdentity: DurableRecoveryIdentity = identity,
 ): Record<string, unknown> {
   return {
-    protocol: "paperclip.runner",
+    protocol: "orchestrator.runner",
     version: 1,
     kind: "auth_hello",
     payload: {
@@ -2491,6 +2491,7 @@ async function authenticate(
   if (challenge === null) return null;
   const challengePayload = challenge.payload as Record<string, unknown>;
   const serverProof = challengePayload.serverProof;
+  expect(challengePayload.protocolName).toBe("orchestrator.runner");
   if (typeof serverProof !== "string") throw new Error("Missing server proof.");
   const canonicalPayload = { ...challengePayload };
   delete canonicalPayload.serverProof;
@@ -2507,7 +2508,7 @@ async function authenticate(
     [Buffer.from(canonicalChallenge), Buffer.from(serverProof)],
   ).toString("hex");
   sendMaskedJson(socket, {
-    protocol: "paperclip.runner",
+    protocol: "orchestrator.runner",
     version: challengePayload.selectedVersion,
     kind: "auth_response",
     payload: {
@@ -2517,7 +2518,7 @@ async function authenticate(
       clientProof,
     },
   });
-  const binding = domainDigest("paperclip-runner-session-binding-v1", [
+  const binding = domainDigest("orchestrator-runner-session-binding-v1", [
     Buffer.from(canonicalChallenge),
     Buffer.from(serverProof),
     Buffer.from(clientProof),
@@ -2642,7 +2643,7 @@ function secureAad(
   counter: bigint,
 ): Buffer {
   return Buffer.from(
-    `paperclip.runner.secure-frame.v1\0${client.sessionId}\0${direction}\0${counter}`,
+    `orchestrator.runner.secure-frame.v1\0${client.sessionId}\0${direction}\0${counter}`,
   );
 }
 
@@ -2730,7 +2731,7 @@ function sendSecure(
     cipher.getAuthTag(),
   ]);
   sendMaskedJson(client.socket, {
-    schema: "paperclip.runner.secure-frame.v1",
+    schema: "orchestrator.runner.secure-frame.v1",
     counter: Number(counter),
     ciphertext: encrypted.toString("hex"),
   });
@@ -2780,7 +2781,7 @@ function rawSemanticInputDigest(input: unknown): string {
 
 function semanticInputEvent(sourceSeq = 1, input: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    protocol: "paperclip.runner",
+    protocol: "orchestrator.runner",
     version: 1,
     kind: "event",
     runnerInstanceId: identity.runnerInstanceId,
@@ -2799,13 +2800,13 @@ function semanticInputEvent(sourceSeq = 1, input: Record<string, unknown> = {}):
       turnId: identity.turnId,
       itemId: identity.itemId,
       eventType: "semantic_tool.input",
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       schemaVersion: 1,
       priority: 0,
       emittedAt: "2026-08-25T18:00:00.000Z",
       payload: {
         semantic_tool: {
-          schema: "paperclip.prp.semantic_tool.v1",
+          schema: "orchestrator.prp.semantic_tool.v1",
           schemaVersion: 1,
           phase: "input",
           callId: "call-1",
@@ -3133,7 +3134,7 @@ describe("DurablePrpControlPlane", () => {
         ).semantic_tool as Record<string, unknown>;
         const commandId = `command_tool_${createHash("sha256").update(`${identity.runId}\0call-1`).digest("hex").slice(0, 32)}`;
         core.store.state.commands.push({
-          schema: "paperclip.prp.command.v1",
+          schema: "orchestrator.prp.command.v1",
           commandId,
           controllerSeq: 1,
           type: "semantic_tool.result",
@@ -3522,7 +3523,7 @@ describe("DurablePrpControlPlane", () => {
         ],
       });
       sendSecure(cleanup, {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "command_result",
         payload: {
@@ -4018,7 +4019,7 @@ describe("DurablePrpControlPlane", () => {
       expect(wire.payload.input).toBeUndefined();
       expect(wire.payload.inputDigest).toBe(rawSemanticInputDigest(args).slice("sha256:".length));
       expect(Buffer.byteLength(JSON.stringify(wire))).toBeLessThan(1024 * 1024);
-      sendSecure(client, { protocol: "paperclip.runner", version: 1, kind: "command_result", payload: {
+      sendSecure(client, { protocol: "orchestrator.runner", version: 1, kind: "command_result", payload: {
         commandId: wire.commandId, controllerSeq: wire.controllerSeq, commandType: wire.type,
         status: "completed", result: { status: "delivered", callId: "call-1" },
       } });
@@ -4246,7 +4247,7 @@ describe("DurablePrpControlPlane", () => {
       // command and confirming its effect. Its durable contract promotes such a
       // command to `indeterminate` so that it is never executed twice.
       const indeterminateResult = {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "command_result",
         payload: {
@@ -4334,7 +4335,7 @@ describe("DurablePrpControlPlane", () => {
       const command = controlPlane.queueCommand(
         "run.attach",
         {
-          paperclipNextAuthority: {
+          orchestratorNextAuthority: {
             identity: nextIdentity,
             connection: {
               mode: "connect",
@@ -4350,7 +4351,7 @@ describe("DurablePrpControlPlane", () => {
       });
       const leaseToken = client!.leaseToken!;
       const result = {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "command_result",
         payload: {
@@ -4452,7 +4453,7 @@ describe("DurablePrpControlPlane", () => {
         "run.attach",
         {
           provider: { kind: "mock", run: "next" },
-          paperclipNextAuthority: {
+          orchestratorNextAuthority: {
             identity: nextIdentity,
             connection: { mode: "connect", connectUrl: core.connectUrl },
           },
@@ -4472,7 +4473,7 @@ describe("DurablePrpControlPlane", () => {
         result: { attached: true },
       };
       sendSecure(peer!, {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: selectedProtocol,
         kind: "command_result",
         payload: result,
@@ -4493,7 +4494,7 @@ describe("DurablePrpControlPlane", () => {
           core.store.state.warmTransition!.credentialId
         ]!.revokedAt = new Date().toISOString();
         sendSecure(peer!, {
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: selectedProtocol,
           kind: "command_result",
           payload: result,
@@ -4543,7 +4544,7 @@ describe("DurablePrpControlPlane", () => {
           transitionId,
         );
         sendSecure(successor!, {
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: selectedProtocol,
           kind: "event",
           payload: { sourceSeq: 1 },
@@ -4554,7 +4555,7 @@ describe("DurablePrpControlPlane", () => {
       } else if (mode.includes("bootstrap")) {
         const { status: _status, result: _result, ...wire } = command;
         const runnerState = {
-          schema: "paperclip.runner.durable.state.warm-transition.v1",
+          schema: "orchestrator.runner.durable.state.warm-transition.v1",
           ...identity,
           ackedSourceSeq: receipt.oldAckedSourceSeq,
           nextSourceSeq: Number(receipt.oldAckedSourceSeq) + 1,
@@ -4694,7 +4695,7 @@ describe("DurablePrpControlPlane", () => {
                     if (
                       !dropped &&
                       (value as { schema?: string }).schema ===
-                        "paperclip.runner.secure-frame.v1"
+                        "orchestrator.runner.secure-frame.v1"
                     ) {
                       dropped = true;
                       wire.close();
@@ -4776,7 +4777,7 @@ describe("DurablePrpControlPlane", () => {
           if (mode === "bootstrap-before-result")
             expect(core.getCommand(command.commandId)?.status).toBe("pending");
           sendSecure(successor!, {
-            protocol: "paperclip.runner",
+            protocol: "orchestrator.runner",
             version: selectedProtocol,
             kind: "command_result",
             payload: result,
@@ -4825,7 +4826,7 @@ describe("DurablePrpControlPlane", () => {
           core.store.state.commandDeliveryCounts[next.commandId],
         ).toBeUndefined();
         sendSecure(successor!, {
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: selectedProtocol,
           kind: "warm_transition_activated",
           payload: { transitionId },
@@ -4841,7 +4842,7 @@ describe("DurablePrpControlPlane", () => {
           expect(core.store.state.checkpointEventPolicy).toBe("control-v1");
         }
         expect(core.store.state.schema).toBe(
-          "paperclip.runner.durable.control-plane-state.v2",
+          "orchestrator.runner.durable.control-plane-state.v2",
         );
         await expect(receiveSecure(successor!)).resolves.toMatchObject({
           kind: "command",
@@ -4883,7 +4884,7 @@ describe("DurablePrpControlPlane", () => {
             deliveriesBefore,
           );
           sendSecure(successor!, {
-            protocol: "paperclip.runner",
+            protocol: "orchestrator.runner",
             version: selectedProtocol,
             kind: "warm_transition_activated",
             payload: { transitionId },
@@ -4945,7 +4946,7 @@ describe("DurablePrpControlPlane", () => {
       const command = core.queueCommand(
         "run.attach",
         {
-          paperclipNextAuthority: {
+          orchestratorNextAuthority: {
             identity: {
               ...identity,
               runId: "fsync-next",
@@ -4960,7 +4961,7 @@ describe("DurablePrpControlPlane", () => {
       );
       await receiveSecure(client!);
       const result = {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "command_result",
         payload: {
@@ -5071,7 +5072,7 @@ describe("DurablePrpControlPlane", () => {
         const command = core.queueCommand(
           "run.attach",
           {
-            paperclipNextAuthority: {
+            orchestratorNextAuthority: {
               identity: {
                 ...identity,
                 runId: "held-next-run",
@@ -5096,7 +5097,7 @@ describe("DurablePrpControlPlane", () => {
         );
         await held;
         const result = {
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: 1,
           kind: "command_result",
           payload: {
@@ -5147,7 +5148,7 @@ describe("DurablePrpControlPlane", () => {
       const retry = controlPlane.queueCommand("runner.suspend", {}, "command-suspend-retry", true);
       expect(controlPlane.store.state.commandDeliveryCounts[retry.commandId]).toBeUndefined();
       sendSecure(client!, {
-        protocol: "paperclip.runner", version: 1, kind: "command_result",
+        protocol: "orchestrator.runner", version: 1, kind: "command_result",
         payload: {
           commandId: rejected.commandId, commandType: rejected.type, controllerSeq: rejected.controllerSeq,
           status: "failed",
@@ -5199,7 +5200,7 @@ describe("DurablePrpControlPlane", () => {
         controlPlane.store.state.commandDeliveryCounts[command.commandId],
       ).toBe(1);
       const terminalResult = {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "command_result",
         payload: {

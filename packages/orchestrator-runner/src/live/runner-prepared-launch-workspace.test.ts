@@ -21,7 +21,7 @@ function execution(): NativeExecutionInput {
   return {
     schema: "orchestrator.native-execution-input.v1",
     binding: { companyId: "company", runId: "run", issueId: "issue", agentId: "agent", executionWorkspaceId: "workspace" },
-    task: { identifier: "PAP-1", title: "Plugin-owned workspace", description: null, prompt: "Complete the task.", workMode: "standard" },
+    task: { identifier: "ORC-1", title: "Plugin-owned workspace", description: null, prompt: "Complete the task.", workMode: "standard" },
     workspace: { cwd: "/controller/workspace", repoUrl: null, repoRef: null, branchName: null },
     session: { normalizedSessionId: "session", driverKind: "codex_app_server", protocolVersion: 1,
       lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },

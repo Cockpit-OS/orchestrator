@@ -604,7 +604,7 @@ describe("Codex app-server Codex driver", () => {
         replayAllowed: false,
         requestType: "input",
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestKind: "runtime",
           requestId: "lost-input",
           type: "input",
@@ -692,7 +692,7 @@ describe("Codex app-server Codex driver", () => {
         replayAllowed: false,
         requestType: "input",
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestId: "handoff-input",
           type: "input",
         },

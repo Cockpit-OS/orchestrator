@@ -310,7 +310,7 @@ export function taskBridgeApiRequest(tool: string, input: Record<string, any>): 
 
 function hireAgentApiRequest(input: Record<string, unknown>, binding: Pick<Binding, "companyId" | "agentId" | "issueId">): RunnerApiCall {
   const body: Record<string, unknown> = {
-    name: requiredString(input.name), adapterType: "paperclip_runner", inheritRuntimeFrom: "caller",
+    name: requiredString(input.name), adapterType: "orchestrator_runner", inheritRuntimeFrom: "caller",
     reportsTo: binding.agentId, sourceIssueId: binding.issueId,
   };
   if (input.role !== undefined) body.role = input.role;
@@ -616,7 +616,7 @@ export class OrchestratorRunnerToolAuthority {
     if (Object.hasOwn(TASK_ATTACHMENT_SCHEMAS, call.tool)) {
       const authorize = async () => {
         const current = await this.#boundContext({ tool: call.tool });
-        if (!this.binding.taskAttachmentRead || current.actor.adapterType !== "paperclip_runner"
+        if (!this.binding.taskAttachmentRead || current.actor.adapterType !== "orchestrator_runner"
           || current.actor.adapterConfig?.provider !== "openai_dot" || current.actor.adapterConfig?.dotAttachmentAccess !== true)
           throw forbidden("Dot task attachment reading was not enabled or was disabled");
         await this.binding.assertBridgeAuthority?.();
@@ -694,7 +694,7 @@ export class OrchestratorRunnerToolAuthority {
       if (!(this.binding.connectorAssignments ?? []).some((assignment) => assignment.tools.some((tool) => tool.name === call.tool))) throw forbidden("Connector tool is not available to this run");
       const { run } = await this.#boundContext({ tool: call.tool, includeChatWake: call.tool.startsWith("agentmail_") });
       const snapshot = record(run.contextSnapshot);
-      if (call.tool.startsWith("agentmail_") && (isOrchestratorExternalChatContractTurn(snapshot.paperclipWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.orchestratorExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
+      if (call.tool.startsWith("agentmail_") && (isOrchestratorExternalChatContractTurn(snapshot.orchestratorWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.orchestratorExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
       return executeConnectorTool(this.db, this.binding, call.tool, call.arguments);
     }
     if (RUNTIME_CONNECTION_TOOL_DEFINITIONS.some((tool) => tool.name === call.tool)) {
@@ -1685,8 +1685,8 @@ export class OrchestratorRunnerToolAuthority {
       contextSnapshot: sql<Record<string, unknown> | null>`case when jsonb_typeof(${heartbeatRuns.contextSnapshot}) = 'object'
         then ${heartbeatRuns.contextSnapshot} - array['executionContinuation', 'orchestratorTaskMarkdown',
           'orchestratorTaskMarkdownCompact', 'orchestratorTaskMarkdownAssignment', 'orchestratorTaskMarkdownAssignmentCompact',
-          'paperclipWorkspace', 'orchestratorEnvironment', 'orchestratorContinuationSummary', 'orchestratorWakeComment']
-          ${options.includeChatWake ? sql`` : sql`- 'paperclipWake'`}
+          'orchestratorWorkspace', 'orchestratorEnvironment', 'orchestratorContinuationSummary', 'orchestratorWakeComment']
+          ${options.includeChatWake ? sql`` : sql`- 'orchestratorWake'`}
         else ${heartbeatRuns.contextSnapshot} end`,
       resultJson: heartbeatRuns.resultJson,
     } })
@@ -2158,7 +2158,7 @@ export class OrchestratorRunnerToolAuthority {
         requestedByActorId: this.binding.agentId,
         contextSnapshot: {
           issueId: childId,
-          source: "paperclip_runner.create_task",
+          source: "orchestrator_runner.create_task",
           parentIssueId: task.parentId ?? null,
         },
       });
@@ -2267,7 +2267,7 @@ export class OrchestratorRunnerToolAuthority {
           payload: { issueId: taskId, mutation: "reassign_task_rollback", interruptedRunId: prepared.executionRunId },
           idempotencyKey: `${durableKey}:restore:${prepared.executionRunId}:${current.statusVersion}`,
           requestedByActorType: "agent", requestedByActorId: this.binding.agentId,
-          contextSnapshot: { issueId: taskId, source: "paperclip_runner.reassign_task_rollback", forceFreshSession: true },
+          contextSnapshot: { issueId: taskId, source: "orchestrator_runner.reassign_task_rollback", forceFreshSession: true },
           issueStateGuard: { statuses: ["todo", "in_progress"], assigneeAgentId: current.assigneeAgentId, statusVersion: current.statusVersion },
         });
       } catch (restoreError) {
@@ -2338,7 +2338,7 @@ export class OrchestratorRunnerToolAuthority {
         source: "assignment", triggerDetail: "system", reason: "issue_assigned",
         payload: { issueId: taskId, mutation: "reassign_task", reason },
         idempotencyKey: result.scheduledWakeIds[0]!, requestedByActorType: "agent", requestedByActorId: this.binding.agentId,
-        contextSnapshot: { issueId: taskId, source: "paperclip_runner.reassign_task", reassignmentReason: reason },
+        contextSnapshot: { issueId: taskId, source: "orchestrator_runner.reassign_task", reassignmentReason: reason },
         issueStateGuard: { statuses: ["todo"], assigneeAgentId, statusVersion: result.stateRevision },
       });
     }
@@ -2965,7 +2965,7 @@ export class OrchestratorRunnerToolAuthority {
           operationId === "register_deliverable" ||
           operationId === REUSE_CHAT_ATTACHMENT_TOOL_NAME;
         const snapshot = record(context.run.contextSnapshot);
-        const wake = snapshot.paperclipWake;
+        const wake = snapshot.orchestratorWake;
         const normalized = normalizeOrchestratorWakePayload(wake);
         let provider =
           normalized?.issue?.id === this.binding.issueId &&

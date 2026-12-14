@@ -16,7 +16,7 @@ const now = new Date("2026-07-29T00:00:00.000Z");
 function issue(overrides = {}) {
   return {
     id: "issue-1",
-    identifier: "PAP-1",
+    identifier: "ORC-1",
     title: "Example",
     status: "done",
     updatedAt: "2025-01-01T00:00:00.000Z",
@@ -80,8 +80,8 @@ test("returns only accepted options from the originating scan", () => {
 test("unselected candidates start unchecked and are labelled as previously declined", () => {
   const scan = { scanId: "scan-1", staleDays: 60 };
   const candidates = [
-    { issueId: "issue-1", identifier: "PAP-1", title: "Kept before", bucket: "B", lastActivityAt: "2026-05-01T00:00:00.000Z", reason: { message: "Stale." } },
-    { issueId: "issue-2", identifier: "PAP-2", title: "New candidate", bucket: "B", lastActivityAt: "2026-05-01T00:00:00.000Z", reason: { message: "Stale." } },
+    { issueId: "issue-1", identifier: "ORC-1", title: "Kept before", bucket: "B", lastActivityAt: "2026-05-01T00:00:00.000Z", reason: { message: "Stale." } },
+    { issueId: "issue-2", identifier: "ORC-2", title: "New candidate", bucket: "B", lastActivityAt: "2026-05-01T00:00:00.000Z", reason: { message: "Stale." } },
   ];
   const body = confirmationBody(scan, candidates, 0, 1, new Set(["issue-1"]));
   assert.deepEqual(body.payload.defaultSelectedOptionIds, ["issue-2"]);

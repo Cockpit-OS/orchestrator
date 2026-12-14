@@ -18,29 +18,29 @@ describe("status card update engine", () => {
 
   it("retains non-terminal and terminal status transitions plus membership changes", () => {
     const changes = diffStatusCardFingerprint({
-      churn: { status: "todo", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "PAP-1", title: "Churn" },
-      done: { status: "in_progress", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "PAP-2", title: "Done" },
-      removed: { status: "blocked", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "PAP-3", title: "Removed" },
+      churn: { status: "todo", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "ORC-1", title: "Churn" },
+      done: { status: "in_progress", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "ORC-2", title: "Done" },
+      removed: { status: "blocked", updatedAt: "2026-07-23T10:00:00.000Z", identifier: "ORC-3", title: "Removed" },
     }, {
-      churn: { status: "in_progress", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "PAP-1", title: "Churn" },
-      done: { status: "done", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "PAP-2", title: "Done" },
-      added: { status: "todo", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "PAP-4", title: "Added" },
+      churn: { status: "in_progress", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "ORC-1", title: "Churn" },
+      done: { status: "done", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "ORC-2", title: "Done" },
+      added: { status: "todo", updatedAt: "2026-07-23T10:01:00.000Z", identifier: "ORC-4", title: "Added" },
     });
 
     expect(filterStatusCardChanges(changes, defaultPolicy).map((change) => [change.identifier, change.changeKind])).toEqual([
-      ["PAP-1", "status"],
-      ["PAP-2", "status"],
-      ["PAP-4", "new"],
-      ["PAP-3", "removed"],
+      ["ORC-1", "status"],
+      ["ORC-2", "status"],
+      ["ORC-4", "new"],
+      ["ORC-3", "removed"],
     ]);
   });
 
   it("tracks human comments independently from generic issue updates", () => {
     const previous = {
-      issue: { status: "in_progress", updatedAt: "2026-07-23T10:00:00.000Z", latestHumanCommentAt: null, identifier: "PAP-5", title: "Commented" },
+      issue: { status: "in_progress", updatedAt: "2026-07-23T10:00:00.000Z", latestHumanCommentAt: null, identifier: "ORC-5", title: "Commented" },
     };
     const current = {
-      issue: { status: "done", updatedAt: "2026-07-23T10:01:00.000Z", latestHumanCommentAt: "2026-07-23T10:01:00.000Z", identifier: "PAP-5", title: "Commented" },
+      issue: { status: "done", updatedAt: "2026-07-23T10:01:00.000Z", latestHumanCommentAt: "2026-07-23T10:01:00.000Z", identifier: "ORC-5", title: "Commented" },
     };
     const changes = diffStatusCardFingerprint(previous, current);
     expect(changes.map((change) => change.changeKind)).toEqual(["status", "human_comment"]);
@@ -49,12 +49,12 @@ describe("status card update engine", () => {
       intervalMinutes: 15,
       triggers: { statusTransitions: false, assigneeChanges: false, humanComments: true, membershipChanges: false, anyUpdate: false },
     });
-    expect(filterStatusCardChanges(changes, commentOnlyPolicy)).toMatchObject([{ identifier: "PAP-5", changeKind: "human_comment" }]);
+    expect(filterStatusCardChanges(changes, commentOnlyPolicy)).toMatchObject([{ identifier: "ORC-5", changeKind: "human_comment" }]);
   });
 
   it("changes the pending signature when equal-sized change sets are replaced", () => {
-    const first = [{ issueId: "one", identifier: "PAP-1", title: "One", from: "todo", to: "done", changeKind: "status" as const }];
-    const second = [{ issueId: "two", identifier: "PAP-2", title: "Two", from: "todo", to: "done", changeKind: "status" as const }];
+    const first = [{ issueId: "one", identifier: "ORC-1", title: "One", from: "todo", to: "done", changeKind: "status" as const }];
+    const second = [{ issueId: "two", identifier: "ORC-2", title: "Two", from: "todo", to: "done", changeKind: "status" as const }];
     expect(statusCardChangesHash(first)).not.toBe(statusCardChangesHash(second));
   });
 
@@ -236,12 +236,12 @@ describe("status card update engine", () => {
 
   it("extracts identifier and issue-link mentions from summary markdown", () => {
     const markdown = [
-      "**Decide:** [PAP-15357](/issues/PAP-15357) is blocked; PAP-15357 and pap-99 (lowercase) plus SC2-4 moved.",
+      "**Decide:** [ORC-15357](/issues/ORC-15357) is blocked; ORC-15357 and orc-99 (lowercase) plus SC2-4 moved.",
       "See [the launch issue](/issues/0F5A2C71-9F5C-4B6C-8A9E-1B2C3D4E5F60#comment-1) and /issues/not-a-uuid.",
     ].join("\n");
 
     expect(extractIssueMentions(markdown)).toEqual({
-      identifiers: ["PAP-15357", "SC2-4"],
+      identifiers: ["ORC-15357", "SC2-4"],
       issueIds: ["0f5a2c71-9f5c-4b6c-8a9e-1b2c3d4e5f60"],
     });
     expect(extractIssueMentions("No references here.")).toEqual({ identifiers: [], issueIds: [] });

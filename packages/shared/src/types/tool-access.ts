@@ -74,7 +74,7 @@ export type ToolConnectionAuthKind = "oauth" | "api_key" | "none";
 export type ToolConnectionOwnership =
   "platform_shared" | "platform_provisioned" | "customer" | "dcr";
 export type ToolConnectionCredentialSource =
-  "paperclip_vault" | "vercel_connect";
+  "orchestrator_vault" | "vercel_connect";
 export type ToolConnectionStatus = "draft" | "active" | "disabled" | "archived";
 export type ToolConnectionInstallTargetType = "company" | "agent";
 export type ConnectionGrantKind = "organization" | "user" | "agent";
@@ -1719,7 +1719,7 @@ export interface ToolConnectionTestCallResult {
   error?: { message: string; reasonCode: ToolAccessReasonCode | string | null };
   /** Present (with `decision: "ask_first"`) — the parked approval request. */
   actionRequestId?: string;
-  /** Provider handoff, distinct from a Orchestrator permission approval. */
+  /** Provider handoff, distinct from an Orchestrator permission approval. */
   upstreamPending?: ToolUpstreamPending;
 }
 

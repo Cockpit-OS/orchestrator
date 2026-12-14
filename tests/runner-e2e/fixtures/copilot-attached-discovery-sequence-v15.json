@@ -19,7 +19,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -84,7 +84,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-search_api",
@@ -137,7 +137,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -222,7 +222,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -311,7 +311,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-search_api",
@@ -364,7 +364,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -429,7 +429,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-search_api",
@@ -482,7 +482,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -567,7 +567,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -656,7 +656,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-search_api",
@@ -709,7 +709,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -778,7 +778,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-get_task_context",
@@ -831,7 +831,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -916,7 +916,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1009,7 +1009,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-get_task_context",
@@ -1062,7 +1062,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1143,7 +1143,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Run supplied settlement fixture command",
@@ -1196,7 +1196,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1289,7 +1289,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Run supplied settlement fixture command",
@@ -1342,7 +1342,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1407,7 +1407,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-orchestrator_finish",
@@ -1460,7 +1460,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": null,
@@ -1513,7 +1513,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "6",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "schema": "orchestrator.run_result.v1",
@@ -1569,7 +1569,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1654,7 +1654,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1743,7 +1743,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "orchestrator-orchestrator_finish",
@@ -1796,7 +1796,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -1869,7 +1869,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Reading shell output",
@@ -1922,7 +1922,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
@@ -2007,7 +2007,7 @@
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
           "itemId": "item-f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Reading shell output",
@@ -2059,7 +2059,7 @@
       "payload": {
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "error": null,
@@ -2097,7 +2097,7 @@
       "payload": {
         "prpEvent": {
           "runId": "f93aae13-d84e-496a-a986-717f4cf079cc",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "result": {

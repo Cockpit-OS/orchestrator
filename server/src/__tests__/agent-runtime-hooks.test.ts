@@ -317,11 +317,11 @@ describeDatabase("agent runtime synchronization hooks", () => {
 
   it("does not broadcast legacy lifecycle events to runtime listeners", async () => {
     const notifications: string[] = [];
-    const listener = await db.$client.listen("paperclip_plugin_lifecycle", payload => { notifications.push(payload); });
+    const listener = await db.$client.listen("orchestrator_plugin_lifecycle", payload => { notifications.push(payload); });
     try {
       await db.transaction(async tx => {
         await tx.insert(resourceLifecycleEvents).values({ companyId, resourceType: "project", resourceId: randomUUID(), action: "update" });
-        await tx.execute(sql`SELECT pg_notify('paperclip_plugin_lifecycle', 'barrier')`);
+        await tx.execute(sql`SELECT pg_notify('orchestrator_plugin_lifecycle', 'barrier')`);
       });
       await vi.waitFor(() => expect(notifications).toContain("barrier"));
       expect(notifications).toEqual(["barrier"]);
@@ -356,7 +356,7 @@ describeDatabase("agent runtime synchronization hooks", () => {
         expect(coordinator.nextWakeAt()).toBeNull();
       }, { timeout: 5000 });
       await waitForIdle();
-      await other.execute(sql`SELECT pg_notify('paperclip_plugin_lifecycle', 'startup-drained')`);
+      await other.execute(sql`SELECT pg_notify('orchestrator_plugin_lifecycle', 'startup-drained')`);
       await vi.waitFor(() => expect(notifications).toContain("startup-drained"), { timeout: 5000 });
       await waitForIdle();
       let committedEventId: string | undefined;

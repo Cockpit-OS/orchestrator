@@ -48,7 +48,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const sessionId = randomUUID();
     const failedAt = new Date(Date.now() - 5 * 60_000);
     await db.insert(companies).values({ id: companyId, name: "Scheduled resume", issuePrefix: companyId.slice(0, 8) });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "orchestrator_runner" });
     const lock = options.lockedBy === "none" ? null : runId;
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue after approval", status: "in_progress",
       assigneeAgentId: agentId });

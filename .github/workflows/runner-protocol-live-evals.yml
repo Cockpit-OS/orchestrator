@@ -10,7 +10,7 @@ on:
         type: string
         required: false
       evals_sha:
-        description: "Exact 40-character paperclipai/paperclip-evals commit to execute"
+        description: "Exact 40-character Cockpit-OS/orchestrator-evals commit to execute"
         type: string
         required: false
       rosters:
@@ -137,7 +137,7 @@ jobs:
         id: evals_token
         env:
           COMMITPERCLIP_KEY: ${{ secrets.COMMITPERCLIP_KEY }}
-          GH_REPO: paperclipai/paperclip-evals
+          GH_REPO: Cockpit-OS/orchestrator-evals
         run: |
           set -euo pipefail
           token="$(node .github/scripts/get-bot-token.mjs)"
@@ -155,7 +155,7 @@ jobs:
             echo "evals_sha (or RUNNER_PROTOCOL_EVALS_SHA for schedules) must be an exact 40-character commit." >&2
             exit 1
           fi
-          resolved="$(gh api -X GET "repos/paperclipai/paperclip-evals/commits/$EVALS_SHA" --jq .sha)"
+          resolved="$(gh api -X GET "repos/Cockpit-OS/orchestrator-evals/commits/$EVALS_SHA" --jq .sha)"
           test "$resolved" = "$EVALS_SHA"
           echo "sha=$resolved" >> "$GITHUB_OUTPUT"
 
@@ -346,7 +346,7 @@ jobs:
         id: evals_token
         env:
           COMMITPERCLIP_KEY: ${{ secrets.COMMITPERCLIP_KEY }}
-          GH_REPO: paperclipai/paperclip-evals
+          GH_REPO: Cockpit-OS/orchestrator-evals
         run: |
           set -euo pipefail
           token="$(node .github/scripts/get-bot-token.mjs)"
@@ -355,7 +355,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: paperclipai/paperclip-evals
+          repository: Cockpit-OS/orchestrator-evals
           ref: ${{ needs.authorize.outputs.evals_sha }}
           path: .orchestrator-evals
           token: ${{ steps.evals_token.outputs.value }}
@@ -640,7 +640,7 @@ jobs:
         id: evals_token
         env:
           COMMITPERCLIP_KEY: ${{ secrets.COMMITPERCLIP_KEY }}
-          GH_REPO: paperclipai/paperclip-evals
+          GH_REPO: Cockpit-OS/orchestrator-evals
         run: |
           set -euo pipefail
           token="$(node .github/scripts/get-bot-token.mjs)"
@@ -650,7 +650,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: needs.authorize.outputs.accounting_mode == 'controlled'
         with:
-          repository: paperclipai/paperclip-evals
+          repository: Cockpit-OS/orchestrator-evals
           ref: ${{ needs.authorize.outputs.evals_sha }}
           path: .orchestrator-evals
           token: ${{ steps.evals_token.outputs.value }}
@@ -794,7 +794,7 @@ jobs:
         id: evals_token
         env:
           COMMITPERCLIP_KEY: ${{ secrets.COMMITPERCLIP_KEY }}
-          GH_REPO: paperclipai/paperclip-evals
+          GH_REPO: Cockpit-OS/orchestrator-evals
         run: |
           set -euo pipefail
           token="$(node .github/scripts/get-bot-token.mjs)"
@@ -803,7 +803,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: paperclipai/paperclip-evals
+          repository: Cockpit-OS/orchestrator-evals
           ref: ${{ needs.authorize.outputs.evals_sha }}
           path: .orchestrator-evals
           token: ${{ steps.evals_token.outputs.value }}
@@ -1038,7 +1038,7 @@ jobs:
             }
           }
           writeFileSync("cell-output/cell.json", `${JSON.stringify({
-            schema: "paperclip.runner-protocol-eval.cell/v1",
+            schema: "orchestrator.runner-protocol-eval.cell/v1",
             cellId: process.env.CELL_ID,
             rosterFile: process.env.ROSTER_FILE,
             caseId: process.env.CASE_ID,
@@ -1114,7 +1114,7 @@ jobs:
         id: evals_token
         env:
           COMMITPERCLIP_KEY: ${{ secrets.COMMITPERCLIP_KEY }}
-          GH_REPO: paperclipai/paperclip-evals
+          GH_REPO: Cockpit-OS/orchestrator-evals
         run: |
           set -euo pipefail
           token="$(node .github/scripts/get-bot-token.mjs)"
@@ -1123,7 +1123,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: paperclipai/paperclip-evals
+          repository: Cockpit-OS/orchestrator-evals
           ref: ${{ needs.authorize.outputs.evals_sha }}
           path: .orchestrator-evals
           token: ${{ steps.evals_token.outputs.value }}

@@ -349,7 +349,7 @@ function buildInput(ctx: AdapterExecutionContext, orchestratorApiUrl: string | n
   });
   const wakePayloadJson = orchestratorWakeCommentsArePromptOwned(ctx.context)
     ? null
-    : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
+    : stringifyOrchestratorWakePayload(ctx.context.orchestratorWake, {
         omitIssueDescription: Boolean(taskMarkdown),
       });
   const sessionHandoff = nonEmpty(ctx.context.orchestratorSessionHandoffMarkdown);
@@ -364,7 +364,7 @@ function buildInput(ctx: AdapterExecutionContext, orchestratorApiUrl: string | n
     ...(orchestratorApiUrl ? [`- Orchestrator API URL: ${orchestratorApiUrl}`] : []),
     ...(issueWorkMode ? [`- Issue work mode: ${issueWorkMode}`] : []),
     "",
-    ...(ctx.context.conversationMode === true || isOrchestratorRecoveryWakePayload(ctx.context.paperclipWake)
+    ...(ctx.context.conversationMode === true || isOrchestratorRecoveryWakePayload(ctx.context.orchestratorWake)
       ? []
       : [
           "Execution contract:",

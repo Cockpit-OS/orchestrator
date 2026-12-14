@@ -32,7 +32,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
     await db.insert(authUsers).values({ id: userId, name: "Project reference owner", email: `${userId}@example.test`,
       createdAt: new Date(), updatedAt: new Date() });
     await db.insert(companies).values({ id: companyId, name: "Referenced project fixture", issuePrefix: companyId.slice(0, 8) });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Lead", status: "running", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Lead", status: "running", adapterType: "orchestrator_runner" });
     await db.insert(projects).values({ id: projectId, companyId, name: "Delegate work here" });
     if (repository) await db.insert(projectWorkspaces).values({ companyId, projectId,
       name: "Repository", sourceType: "git", repoUrl: "https://example.test/team/repository.git" });

@@ -135,28 +135,28 @@ const interactionData = {
   Slack: [
     ["Human", "Root: @maya investigate refund timeout", "Fresh root without @maya is ignored"],
     ["Ingress", "Verify signature · persist · ack < 3s", "Deduplicate event_id; resolve Ari + channel"],
-    ["Binding", "Reply under root; claim Slack thread_ts", "Create one PAP issue assigned to Maya"],
+    ["Binding", "Reply under root; claim Slack thread_ts", "Create one ORC issue assigned to Maya"],
     ["Turns", "Thread replies, files, buttons, modal", "Reauthorize every actor/action; queue overlap"],
     ["Output", "Native stream/edits + Stop → final", "Safe projection only; publication ID recorded"]
   ],
   GitHub: [
     ["Human", "@maya in issue, PR, or review comment", "Existing GitHub object supplies the thread"],
     ["Ingress", "Verify X-Hub-Signature-256 + delivery", "Resolve installation, repository, and actor"],
-    ["Binding", "Object/thread key ↔ one PAP issue", "PR conversation ≠ inline review thread"],
+    ["Binding", "Object/thread key ↔ one ORC issue", "PR conversation ≠ inline review thread"],
     ["Turns", "Comments continue; bot comments ignored", "No code access unless separate tool grant exists"],
     ["Output", "React + post/edit one GFM comment", "No token stream; links replace files/actions"]
   ],
   "Microsoft Teams": [
     ["Human", "Channel root @Maya · or DM/group message", "Conversation type selects the boundary"],
     ["Ingress", "Verify bot activity + tenant/member", "Persist, scope-check, resolve Orchestrator actor"],
-    ["Binding", "Channel post thread or active conversation", "Create one PAP issue; explicit New task in DM"],
+    ["Binding", "Channel post thread or active conversation", "Create one ORC issue; explicit New task in DM"],
     ["Turns", "Replies, files, Adaptive Card/task module", "Mention/RSC delivery and current permissions apply"],
     ["Output", "DM native stream; group/channel buffered", "Targeted → DM/text fallback; safe output only"]
   ],
   Telegram: [
     ["DM", "First message → active issue; /new resets", "New task inline button is equivalent"],
     ["Group", "@maya activates; reply-to-Maya continues", "Privacy-on unrelated traffic is not consumed"],
-    ["Forum", "message_thread_id ↔ one PAP issue", "Create/manage topics only with explicit admin grant"],
+    ["Forum", "message_thread_id ↔ one ORC issue", "Create/manage topics only with explicit admin grant"],
     ["Ingress", "Verify secret/poll claim; dedupe update_id", "Check chat/user scope; persist; typing/reaction"],
     ["Output", "Throttled post/edit + inline callbacks", "Opaque callback IDs; reply/DM + link fallback"]
   ]

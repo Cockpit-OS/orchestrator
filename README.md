@@ -3,6 +3,9 @@
 Cockpit Orchestrator supplies the backend, CLI, and native runner bundled with
 Cockpit. Cockpit provides the application UI.
 
+Use a new data directory and deploy the matching Cockpit clients, server and
+runner together. This release requires a fresh database.
+
 Build backend release packages from the checked-out revision using Node.js 24, the
 pinned pnpm version, and the Rust toolchain in `packages/orchestrator-runner`:
 

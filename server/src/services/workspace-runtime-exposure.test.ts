@@ -171,7 +171,7 @@ process.exit(1);
 `;
 
 beforeAll(async () => {
-  guestDir = await fs.mkdtemp(path.join(os.tmpdir(), "pap-17256-guest-"));
+  guestDir = await fs.mkdtemp(path.join(os.tmpdir(), "orc-17256-guest-"));
   await fs.writeFile(path.join(guestDir, "dev-runner.mjs"), PRE_MANAGED_EXPOSURE_GUEST);
   await fs.writeFile(path.join(guestDir, "dev-runner-legacy.mjs"), ALWAYS_WILDCARD_GUEST);
   await fs.writeFile(path.join(guestDir, "dev-runner-wildcard-hmr.mjs"), WILDCARD_HMR_GUEST);

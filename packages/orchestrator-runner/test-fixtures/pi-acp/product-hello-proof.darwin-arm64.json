@@ -68,7 +68,7 @@
     }
   ],
   "terminal": {
-    "schema": "paperclip.prp.terminal.v1",
+    "schema": "orchestrator.prp.terminal.v1",
     "runTerminalState": "succeeded",
     "turnTerminalState": "completed",
     "reportedWorkDisposition": "done"

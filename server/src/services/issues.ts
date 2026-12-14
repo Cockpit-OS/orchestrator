@@ -10421,7 +10421,7 @@ export function issueService(db: Db) {
             issueData.projectId = workspaceSource.projectId;
           }
           // Workspace linkage is only inheritable inside the source project. A
-          // cross-project child (for example, a Orchestrator ID issue created from
+          // cross-project child (for example, an Orchestrator ID issue created from
           // an Orchestrator App parent) must fall through to its own project's
           // default workspaces, otherwise the inherited ids fail the
           // project-match assertions below and the create is impossible without

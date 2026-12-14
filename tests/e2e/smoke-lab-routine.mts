@@ -41,7 +41,7 @@ import os from "node:os";
 import { pathToFileURL } from "node:url";
 
 const SMOKE_BASE = (process.env.SMOKE_BASE ?? "http://127.0.0.1:3251").replace(/\/$/, "");
-const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? path.join(os.tmpdir(), `pap13351-routine-${Date.now()}`);
+const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? path.join(os.tmpdir(), `orc13351-routine-${Date.now()}`);
 const BUDGET_MS = Number(process.env.SMOKE_BUDGET_MS ?? 600_000);
 const ONLY = process.env.SMOKE_ONLY ?? "";
 const DRY = process.env.SMOKE_DRY_RUN === "1";

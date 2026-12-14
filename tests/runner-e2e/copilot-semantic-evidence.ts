@@ -32,7 +32,7 @@ export function readCopilotSemanticCompletion(rows: readonly unknown[], expected
   function frame(r: Row, sourceKind: "runner" | "control_plane") {
     const e = rec(rec(r.payload).prpEvent);
     if (r.companyId !== expected.companyId || r.runId !== expected.runId || !Number.isSafeInteger(r.seq) || r.seq < 1
-      || e.schema !== "paperclip.prp.event.v1" || e.eventType !== r.eventType || e.sourceKind !== sourceKind
+      || e.schema !== "orchestrator.prp.event.v1" || e.eventType !== r.eventType || e.sourceKind !== sourceKind
       || e.runId !== expected.runId || e.turnId !== expected.turnId || e.normalizedSessionId !== base.normalizedSessionId
       || !id(e.sourceInstanceId) || r.sourceInstanceId !== e.sourceInstanceId || r.sourceSeq !== e.sourceSeq
       || !Number.isSafeInteger(e.sourceSeq) || e.sourceSeq < 1

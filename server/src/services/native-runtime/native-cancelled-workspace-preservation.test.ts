@@ -28,7 +28,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     const workspaceId = randomUUID(), leaseId = randomUUID(), environmentId = randomUUID();
     const providerLeaseId = `allocation-${randomUUID()}`, snapshotId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stopped native files", issuePrefix: companyId.slice(0, 8) });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped worker", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped worker", adapterType: "orchestrator_runner",
       status: "terminated", lifecycleState: "terminating" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Keep cancelled files", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(environments).values({ id: environmentId, name: `Preservation ${runId}`, driver: "sandbox" });
@@ -100,7 +100,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       await registerCancelledWorkspacePreservationWork(db, worker, () => true, async () => true).ready;
       const [retained] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       expect(retained.resultJson).toMatchObject({ workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.leaseId] },
+        workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.leaseId] },
         nativeCancellation: f.nativeCancellation });
       expect(retained).toMatchObject({ status: "cancelled", nativePhase: "observed" });
       expect(retained).toMatchObject({ costAccountingPending: true, costAccountedAt: null,
@@ -155,7 +155,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       else await registerCancelledWorkspacePreservationWork(db, worker, () => true, async () => true).ready;
       const [retained] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       expect(retained.resultJson).toMatchObject({ ...resultJson,
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
+        workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
       expect(retained).toMatchObject({ status: "cancelled", finishedAt: f.run.finishedAt,
         runnerProfileJson, costAccountingPending: true, usageJson: f.run.usageJson });
       expect(hasAcknowledgedNativeRunStopReceipt(retained)).toBe(false);
@@ -200,7 +200,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       else await registerCancelledWorkspacePreservationWork(db, worker, () => true, async () => true).ready;
       const [retained] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       expect(retained.resultJson).toMatchObject({ ...resultJson, workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
+        workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
       expect(retained).toMatchObject({ status: "cancelled", errorCode: "issue_reassigned", finishedAt: f.run.finishedAt });
       // The stop receipt and reusable policy stay exactly as the release left them.
       expect((await db.select().from(environmentLeases).where(eq(environmentLeases.id, f.leaseId)))[0]).toEqual(stopped);
@@ -293,7 +293,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     const [lease] = await db.select().from(environmentLeases).where(eq(environmentLeases.id, f.leaseId));
     const confirmedAt = new Date(lease.acquiredAt.getTime() + 1_000);
     const releasedAt = new Date(confirmedAt.getTime() + 1);
-    const termination = { schema: "paperclip.remote-termination.v1", companyId: f.companyId, runId: f.runId,
+    const termination = { schema: "orchestrator.remote-termination.v1", companyId: f.companyId, runId: f.runId,
       leaseId: f.leaseId, provider: "daytona", providerLeaseId: f.reference.providerLeaseId, state: "stopped",
       confirmedAt: confirmedAt.toISOString() };
     const receipt = { schema: "orchestrator.sandbox-stop-and-retain-receipt.v1", companyId: f.companyId, runId: f.runId,
@@ -321,7 +321,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       else await registerCancelledWorkspacePreservationWork(db, worker, () => true, async () => true).ready;
       const [retained] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       expect(retained.resultJson).toMatchObject({ nativeCancellation: f.nativeCancellation, workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
+        workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
       expect(retained).toMatchObject({ status: "cancelled", errorCode: "issue_reassigned", finishedAt: f.run.finishedAt });
       // The stopped allocation keeps its receipts. Preservation dispatches no
       // second stop and grants no execute right on the reusable sandbox.
@@ -374,7 +374,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       else await registerCancelledWorkspacePreservationWork(db, worker, () => true, async () => true).ready;
       const [retained] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       expect(retained.resultJson).toMatchObject({ nativeCancellation, workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
+        workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.leaseId] } });
       expect(retained).toMatchObject({ status: "cancelled", finishedAt: f.run.finishedAt });
       const actions = await db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.companyId, f.companyId));
       expect(actions).toHaveLength(1);

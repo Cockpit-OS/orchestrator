@@ -45,7 +45,7 @@ beforeEach(() => {
   state.plugin = { id: "original", pluginKey: "test.provider", status: "ready", manifestJson: { capabilities: ["environment.drivers.register"], environmentDrivers: [{ driverKey: "tasks", supportsTasks: true }] } };
 });
 describe("stopped Runner checkpoint settlement", () => {
-  const idle = () => ({ schema: "paperclip.runner.durable.state.v1", lifecycle: "ready", lastControllerCommandSeq: 7,
+  const idle = () => ({ schema: "orchestrator.runner.durable.state.v1", lifecycle: "ready", lastControllerCommandSeq: 7,
     ackedSourceSeq: 11, nextSourceSeq: 12, outbox: [] as unknown[], processedCommands: { done: { status: "completed" } } as Record<string, unknown>,
     pendingTerminalDelivery: null, pendingProviderCleanup: null, warmTransition: null } as Record<string, unknown>);
   it("treats only a ready journal at a fully settled cut as suspended", () => {
@@ -249,7 +249,7 @@ describe("plugin-provided Runner execution", () => {
       normalizedSessionId: "session", turnId: "turn", itemId: "item" };
     Object.assign(value.lease.metadata, { runnerTaskIdentity: { ...submit.runner, leaseId: identity.environmentLeaseId } });
     const operation = { kind: "read_state" as const, identity };
-    const result = { kind: "state", taskId: "attempt-1", state: { schema: "paperclip.runner.durable.state.v1", ...identity, lifecycle: "suspended" } };
+    const result = { kind: "state", taskId: "attempt-1", state: { schema: "orchestrator.runner.durable.state.v1", ...identity, lifecycle: "suspended" } };
     const workers = worker(result);
     await expect(executeEnvironmentTask(database(value).db, workers as never, { companyId: "company", leaseId, operation })).resolves.toEqual(result);
     expect(workers.call).toHaveBeenCalledOnce(); workers.call.mockClear();
@@ -272,7 +272,7 @@ describe("plugin-provided Runner execution", () => {
     Object.assign(value.lease.metadata, {runnerTaskDispatched:true,runnerTaskLifecyclePolicy:{mode:"warm",idleTimeoutMs:120000},runnerTaskIdentity:{...submit.runner}});
     const identity = {runnerInstanceId:"runner",environmentLeaseId:leaseId,runId:"run",normalizedSessionId:"session",turnId:"turn",itemId:"item"};
     const operation = {kind:"read_state" as const,identity};
-    const result = {kind:"state",taskId:"attempt-1",state:{schema:"paperclip.runner.durable.state.v1",...identity,lifecycle:"suspended"}};
+    const result = {kind:"state",taskId:"attempt-1",state:{schema:"orchestrator.runner.durable.state.v1",...identity,lifecycle:"suspended"}};
     const workers = worker(result);
     await expect(executeEnvironmentTask(database(value).db,workers as never,{companyId:"company",leaseId,operation})).resolves.toEqual(result);
     expect(workers.call).toHaveBeenCalledOnce();

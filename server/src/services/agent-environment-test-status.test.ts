@@ -8,7 +8,7 @@ import { environmentTaskErrorCodeData, JsonRpcCallError, PluginEnvironmentTaskEr
 const { runtimeProbe, claudeProbe, verifyKey, markAuthFailed } = vi.hoisted(() => ({
   runtimeProbe: vi.fn(), claudeProbe: vi.fn(), verifyKey: vi.fn(), markAuthFailed: vi.fn(),
 }));
-vi.mock("../adapters/index.js", () => ({ requireServerAdapter: (type: string) => ({ testEnvironment: type === "paperclip_runner" ? runtimeProbe : claudeProbe }) }));
+vi.mock("../adapters/index.js", () => ({ requireServerAdapter: (type: string) => ({ testEnvironment: type === "orchestrator_runner" ? runtimeProbe : claudeProbe }) }));
 vi.mock("./ai-api-key-test.js", () => ({ validateAiApiKey: verifyKey }));
 vi.mock("./ai-connections.js", async original => ({ ...await original<typeof import("./ai-connections.js")>(), aiConnectionService: () => ({ markAuthenticationFailed: markAuthFailed }) }));
 import { agentEnvironmentTestService } from "./agent-environment-test.js";
@@ -16,17 +16,17 @@ import { assertHarnessTestPassed } from "./agent-harness-verification.js";
 
 const checkedAt = new Date(0).toISOString();
 function readiness(): AdapterEnvironmentTestResult {
-  return { adapterType: "paperclip_runner", status: "warn", testedAt: checkedAt, checks: [{
+  return { adapterType: "orchestrator_runner", status: "warn", testedAt: checkedAt, checks: [{
     code: "acpx_remote_runtime_unverified", level: "warn", message: "The remote platform is supported. Runtime package integrity and readiness must still be verified by the remote runner before launch.",
   }] };
 }
-const context: AdapterEnvironmentTestContext = { companyId: "company-1", adapterType: "paperclip_runner", environmentName: "Orchestrator Sandbox",
+const context: AdapterEnvironmentTestContext = { companyId: "company-1", adapterType: "orchestrator_runner", environmentName: "Orchestrator Sandbox",
   config: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", env: { CLAUDE_CODE_OAUTH_TOKEN: "fixture-token" }, managedAiConnection: { method: "subscription" } },
   executionTarget: { kind: "remote" as const, transport: "sandbox" as const, providerKey: "daytona", leaseId: "lease-1", remoteCwd: "/workspace", runner: { execute: vi.fn().mockResolvedValue({ exitCode: 0, timedOut: false, stdout: "", stderr: "", signal: null }) } },
 };
 async function testConnection(overrides: Partial<AdapterEnvironmentTestContext> = {}) {
   const service = agentEnvironmentTestService({} as Db);
-  return service.testManagedEnvironment("paperclip_runner", { ...context, ...overrides },
+  return service.testManagedEnvironment("orchestrator_runner", { ...context, ...overrides },
     { provider: "anthropic", method: "subscription", mode: "responsible_user" },
     { identity: "fixture-identity", attribution: { provider: "anthropic", connectionId: "connection-1", grantId: "grant-1" } } as Parameters<typeof service.testManagedEnvironment>[3]);
 }
@@ -40,34 +40,34 @@ function verifiedClaude() {
 describe("managed Runner connection test status", () => {
   it("projects the selected Google home for background verification and rejects a conflicting explicit home", async () => {
     const service = agentEnvironmentTestService({} as Db);
-    const input = { companyId: "company-1", adapterType: "paperclip_runner", executionTarget: null,
+    const input = { companyId: "company-1", adapterType: "orchestrator_runner", executionTarget: null,
       config: { provider: "acpx", acpxAgent: "antigravity", model: "exact-google-model", env: {}, managedAiConnection: { method: "subscription" } } };
     const binding = { provider: "google", method: "subscription", mode: "responsible_user" } as const;
     const managed = { home: "/private/selected-google", identity: "fixture-identity",
       attribution: { provider: "google", connectionId: "connection-1", grantId: "grant-1" } } as Parameters<typeof service.testManagedEnvironment>[3];
-    runtimeProbe.mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", testedAt: checkedAt,
+    runtimeProbe.mockResolvedValue({ adapterType: "orchestrator_runner", status: "pass", testedAt: checkedAt,
       checks: [{ code: "antigravity_metadata_verified", level: "info", message: "Native account and model accepted." }] });
-    expect((await service.testManagedEnvironment("paperclip_runner", input, binding, managed)).status).toBe("pass");
+    expect((await service.testManagedEnvironment("orchestrator_runner", input, binding, managed)).status).toBe("pass");
     expect(runtimeProbe).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ managedAiCredentialHome: "/private/selected-google/provider" }));
     runtimeProbe.mockClear();
-    await expect(service.testManagedEnvironment("paperclip_runner", { ...input, managedAiCredentialHome: "/private/other-google/provider" }, binding, managed))
+    await expect(service.testManagedEnvironment("orchestrator_runner", { ...input, managedAiCredentialHome: "/private/other-google/provider" }, binding, managed))
       .rejects.toThrow("does not match the selected managed account");
     expect(runtimeProbe).not.toHaveBeenCalled();
     expect(claudeProbe).not.toHaveBeenCalled();
   });
   it("accepts only the Antigravity native admission receipt without invoking another provider", async () => {
     const service = agentEnvironmentTestService({} as Db);
-    const input = { companyId: "company-1", adapterType: "paperclip_runner", executionTarget: null,
+    const input = { companyId: "company-1", adapterType: "orchestrator_runner", executionTarget: null,
       config: { provider: "acpx", acpxAgent: "antigravity", model: "exact-google-model", env: {}, managedAiConnection: { method: "subscription" } } };
     const binding = { provider: "google", method: "subscription", mode: "responsible_user" } as const;
     const managed = { identity: "fixture-identity", attribution: { provider: "google", connectionId: "connection-1", grantId: "grant-1" } } as Parameters<typeof service.testManagedEnvironment>[3];
-    runtimeProbe.mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", testedAt: checkedAt,
+    runtimeProbe.mockResolvedValue({ adapterType: "orchestrator_runner", status: "pass", testedAt: checkedAt,
       checks: [{ code: "antigravity_metadata_verified", level: "info", message: "Native account and model accepted." }] });
-    expect((await service.testManagedEnvironment("paperclip_runner", input, binding, managed)).status).toBe("pass");
+    expect((await service.testManagedEnvironment("orchestrator_runner", input, binding, managed)).status).toBe("pass");
     expect(claudeProbe).not.toHaveBeenCalled();
     expect(verifyKey).not.toHaveBeenCalled();
-    runtimeProbe.mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", testedAt: checkedAt, checks: [] });
-    const missing = await service.testManagedEnvironment("paperclip_runner", input, binding, managed);
+    runtimeProbe.mockResolvedValue({ adapterType: "orchestrator_runner", status: "pass", testedAt: checkedAt, checks: [] });
+    const missing = await service.testManagedEnvironment("orchestrator_runner", input, binding, managed);
     expect(missing.status).toBe("fail");
     expect(missing.checks).toContainEqual(expect.objectContaining({ code: "ai_connection_validation_incomplete" }));
     expect(claudeProbe).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe("managed Runner connection test status", () => {
   });
   it("does not promote a runtime error before the provider probe", async () => {
     vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "managed-fixture"); verifiedClaude();
-    runtimeProbe.mockResolvedValue({ adapterType: "paperclip_runner", status: "fail", testedAt: checkedAt,
+    runtimeProbe.mockResolvedValue({ adapterType: "orchestrator_runner", status: "fail", testedAt: checkedAt,
       checks: [{ code: "acpx_runtime_package_missing", level: "error", message: "Runtime missing" }] });
     expect((await testConnection()).status).toBe("fail");
     expect(claudeProbe).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe("managed Runner connection test status", () => {
   });
   it("never promotes an unexplained warning without the exact deferred check", async () => {
     vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "managed-fixture"); verifiedClaude();
-    runtimeProbe.mockResolvedValue({ adapterType: "paperclip_runner", status: "warn", testedAt: checkedAt, checks: [] });
+    runtimeProbe.mockResolvedValue({ adapterType: "orchestrator_runner", status: "warn", testedAt: checkedAt, checks: [] });
     expect((await testConnection()).status).toBe("warn");
   });
   it("preserves an unexplained provider warning even with a hello receipt", async () => {

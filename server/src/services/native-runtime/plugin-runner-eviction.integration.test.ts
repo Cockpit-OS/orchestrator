@@ -263,7 +263,7 @@ describeEmbeddedPostgres("plugin Runner eviction through the Core execution entr
     const execute = async (current: typeof execution, leaseId: string) => {
       await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: current }, runnerInstanceId: native.runnerInstanceId, completionContractId: contract!.id, completionContractSha256: contract!.canonicalSha256, nativeSessionId: current.session.normalizedSessionId })
         .where(eq(heartbeatRuns.id, current.binding.runId));
-      const target = reusesLease ? await resolveEnvironmentExecutionTarget({ db, companyId, adapterType: "paperclip_runner",
+      const target = reusesLease ? await resolveEnvironmentExecutionTarget({ db, companyId, adapterType: "orchestrator_runner",
         environment: { id: environmentId, driver: "plugin", config: { pluginKey: pluginId, driverKey: "tasks" } }, leaseId,
         lease: await environmentService(db).getLeaseById(leaseId), leaseMetadata: metadata,
         environmentRuntime: environmentRuntimeService(db, { pluginWorkerManager: workers }) }) : {

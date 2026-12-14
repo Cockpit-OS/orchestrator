@@ -121,7 +121,7 @@ Orchestrator plays two roles in the MCP graph, and confusing them is the most co
 
 **Endpoint mode** — Orchestrator exposes its own MCP surface so external clients (Claude Code, IDEs, scripts) can manipulate Orchestrator tasks and agents. This is what `doc/TASKS-mcp.md` covers. Access control here is the standard Orchestrator auth model ([DEPLOYMENT-MODES.md](./DEPLOYMENT-MODES.md)): bearer keys, sessions, board API key.
 
-**Gateway mode** — Orchestrator proxies tool calls from a Orchestrator agent to an upstream MCP server (GitHub, Linear, a local stdio fixture, etc.). Every call goes through profile selection, policy evaluation, optional human approval, rate limiting, redaction, and audit. This is what the rest of this document covers.
+**Gateway mode** — Orchestrator proxies tool calls from an Orchestrator agent to an upstream MCP server (GitHub, Linear, a local stdio fixture, etc.). Every call goes through profile selection, policy evaluation, optional human approval, rate limiting, redaction, and audit. This is what the rest of this document covers.
 
 Operators usually mean *gateway* when they say "MCP access governance". For Orchestrator-managed local adapter runs, Orchestrator writes adapter MCP config that points at named gateway endpoints with short-lived scoped bearer tokens. Policies, approvals, and the audit log only exist for calls that enter gateway mode.
 

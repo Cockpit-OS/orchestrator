@@ -195,7 +195,7 @@
       "priority": 0,
       "payload": {
         "request": {
-          "schema": "paperclip.runtime_request.v2",
+          "schema": "orchestrator.runtime_request.v2",
           "requestKind": "runtime",
           "requestId": "question-boundary-1",
           "turnId": "turn-boundary-1",
@@ -263,7 +263,7 @@
       "eventType": "run.terminal",
       "priority": 0,
       "payload": {
-        "schema": "paperclip.prp.terminal.v1",
+        "schema": "orchestrator.prp.terminal.v1",
         "turnTerminalState": "completed",
         "runTerminalState": "succeeded",
         "reportedWorkDisposition": "done"

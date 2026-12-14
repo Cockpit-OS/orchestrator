@@ -373,7 +373,7 @@ describe("Chat SDK published adapter integration", () => {
             { status: 201 },
           );
         }
-        if (url.endsWith("/repos/cockpit-orchestrator/chat-e2e/issues/42/comments")) {
+        if (url.endsWith("/repos/Cockpit-OS/chat-e2e/issues/42/comments")) {
           commentAuthorizations.push(headers.get("authorization") ?? "");
           return Response.json(
             {
@@ -413,11 +413,11 @@ describe("Chat SDK published adapter integration", () => {
       ): Promise<{ id: string }>;
     };
     try {
-      await adapter.postMessage("github:cockpit-orchestrator/chat-e2e:issue:42", {
+      await adapter.postMessage("github:Cockpit-OS/chat-e2e:issue:42", {
         markdown: "first safe reply",
       });
       vi.setSystemTime(new Date(start.getTime() + 61 * 60_000));
-      await adapter.postMessage("github:cockpit-orchestrator/chat-e2e:issue:42", {
+      await adapter.postMessage("github:Cockpit-OS/chat-e2e:issue:42", {
         markdown: "delayed safe reply",
       });
 
@@ -2896,7 +2896,7 @@ describe("Chat SDK published adapter integration", () => {
       repository: {
         id: 202,
         name: "chat-e2e",
-        owner: { id: 303, login: "cockpit-orchestrator", type: "Organization" },
+        owner: { id: 303, login: "Cockpit-OS", type: "Organization" },
       },
       sender: { id: 101, login: "operator", type: "User" },
     };
@@ -2962,7 +2962,7 @@ describe("Chat SDK published adapter integration", () => {
         payload.comment,
         payload.repository,
         42,
-        "github:cockpit-orchestrator/chat-e2e:42:rc:4242",
+        "github:Cockpit-OS/chat-e2e:42:rc:4242",
       );
       expect(review.text).toContain(safeLink);
       expect(review.text).toContain(safeImage);

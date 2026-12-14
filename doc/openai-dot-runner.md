@@ -1,6 +1,6 @@
 # OpenAI Dot with Orchestrator Runner
 
-OpenAI Dot is an experimental provider of `paperclip_runner`. A dedicated
+OpenAI Dot is an experimental provider of `orchestrator_runner`. A dedicated
 agent OAuth connection and MCP Events wake an existing Dot. The Rust Runner
 owns the assignment lifecycle and durable tool receipts. Dot uses Orchestrator's
 existing agent permissions and task tools, including document writes and
@@ -302,7 +302,7 @@ fixes made it stale; it did not complete and is not a passing result. Fresh
 PR CI verifies the final branch. The review fixes cover reconnect wakeups,
 OAuth disconnect and refresh replay, binding-reference restoration, board-only
 OpenAPI coverage and prior protocol-version assumptions. Current results and
-remaining qualification are tracked in [PR #15402](https://github.com/paperclipai/paperclip/pull/15402).
+remaining qualification are tracked in PR #15402.
 
 After those fixes, full workspace typecheck and token gates passed again.
 Focused verification passed 89 gateway, Dot, OpenAPI, connection-instruction

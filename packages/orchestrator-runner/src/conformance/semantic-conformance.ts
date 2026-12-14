@@ -27,7 +27,7 @@ export interface SemanticConformanceObservation {
   readonly audit: readonly SemanticConformanceJsonValue[];
   /** Provider-neutral normalized view of the PRP semantic result receipt. */
   readonly receipt?: {
-    readonly schema: "paperclip.prp.semantic_tool.v1";
+    readonly schema: "orchestrator.prp.semantic_tool.v1";
     readonly schemaVersion: 1;
     readonly phase: "result";
     readonly operationId: string;

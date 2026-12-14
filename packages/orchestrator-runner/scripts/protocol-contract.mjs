@@ -177,15 +177,15 @@ function requireSupportedProtocolVersion(value) {
 }
 
 export function assertReplayFixtureCompatibility(fixture) {
-  requireSchema(fixture, "paperclip.prp.fixture.v1", "fixture");
+  requireSchema(fixture, "orchestrator.prp.fixture.v1", "fixture");
   requireVersion(fixture.fixtureVersion, SUPPORTED_FIXTURE_VERSION, "fixtureVersion");
   requireSupportedProtocolVersion(fixture.protocolVersion);
-  requireSchema(fixture.identity, "paperclip.prp.identity.v1", "identity");
+  requireSchema(fixture.identity, "orchestrator.prp.identity.v1", "identity");
   if (!/^orchestrator\.prp\.capabilities\.v[1-3]$/.test(fixture.capabilities?.schema)) throw contractError("unsupported_required_schema", "capabilities");
 
   if (!Array.isArray(fixture.commands)) throw contractError("invalid_fixture", "commands must be an array");
   for (const [index, command] of fixture.commands.entries()) {
-    if (command?.schema !== "paperclip.prp.command.v1" && command?.schema !== "paperclip.prp.command.v2" && command?.schema !== "paperclip.prp.command.v3") {
+    if (!/^orchestrator\.prp\.command\.v[1-3]$/.test(command?.schema)) {
       throw contractError("unsupported_required_schema", `commands[${index}] requires ${String(command?.schema)}`);
     }
   }
@@ -195,7 +195,7 @@ export function assertReplayFixtureCompatibility(fixture) {
   }
   for (const [index, event] of fixture.events.entries()) {
     if (![1, 2, 3].includes(event.schemaVersion) || event.schemaVersion > fixture.protocolVersion) throw contractError("unsupported_required_version", `events[${index}].schemaVersion`);
-    requireSchema(event, `paperclip.prp.event.v${event.schemaVersion}`, `events[${index}]`);
+    requireSchema(event, `orchestrator.prp.event.v${event.schemaVersion}`, `events[${index}]`);
     const semanticToolVersion = event.payload?.semantic_tool?.schemaVersion;
     if (semanticToolVersion !== undefined) {
       requireVersion(semanticToolVersion, 1, `events[${index}].payload.semantic_tool.schemaVersion`);

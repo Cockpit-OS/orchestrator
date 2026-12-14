@@ -181,7 +181,7 @@ export interface HostNavigationLinkProps
  * @see PLUGIN_SPEC.md §19 — UI Extension Model
  */
 export interface HostLocation {
-  /** Current pathname, e.g. `/PAP/wiki`. */
+  /** Current pathname, e.g. `/ORC/wiki`. */
   pathname: string;
   /** Current search string, e.g. `?tab=config` (includes the leading `?`). */
   search: string;
@@ -196,10 +196,10 @@ export interface HostLocation {
  */
 export interface HostNavigation {
   /**
-   * Resolve a Orchestrator-internal path using the active company prefix.
+   * Resolve an Orchestrator-internal path using the active company prefix.
    *
-   * For example, in company `PAP`, `resolveHref("/wiki")` returns
-   * `"/PAP/wiki"`, while `resolveHref("/PAP/wiki")` stays unchanged.
+   * For example, in company `ORC`, `resolveHref("/wiki")` returns
+   * `"/ORC/wiki"`, while `resolveHref("/ORC/wiki")` stays unchanged.
    */
   resolveHref(to: string): string;
   /** Navigate through the host router without reloading the document. */

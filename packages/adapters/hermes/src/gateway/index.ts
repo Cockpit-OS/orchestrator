@@ -29,7 +29,7 @@ Use when:
 Don't use when:
 - Hermes should run as a local child process on the Orchestrator host; use hermes_local instead.
 - The Hermes API server is not enabled or is only reachable over an unsafe public HTTP endpoint.
-- You need Hermes-originated Orchestrator task creation only; that is a Orchestrator skill/API bridge, not this wake adapter.
+- You need Hermes-originated Orchestrator task creation only; that is an Orchestrator skill/API bridge, not this wake adapter.
 
 Required fields:
 - apiBaseUrl (string): Hermes API server base URL, for example http://127.0.0.1:8642.

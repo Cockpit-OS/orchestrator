@@ -448,11 +448,11 @@ describe("gemini execute", () => {
           taskId: "issue-1",
           wakeReason: "issue_commented",
           wakeCommentId: "comment-2",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
             issue: {
               id: "issue-1",
-              identifier: "PAP-874",
+              identifier: "ORC-874",
               title: "chat-speed issues",
               status: "in_progress",
               priority: "medium",

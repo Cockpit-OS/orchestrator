@@ -126,7 +126,7 @@ import type { TrustPresetResolution } from "../trust-preset-resolver.js";
 
 const EXTERNAL_ATTACHMENT_OMISSIONS_KEY = "externalAttachmentOmissions";
 
-export const ORCHESTRATOR_WAKE_PAYLOAD_KEY = "paperclipWake";
+export const ORCHESTRATOR_WAKE_PAYLOAD_KEY = "orchestratorWake";
 
 const ORCHESTRATOR_AGENT_MESSAGE_KEY = "orchestratorAgentMessage";
 
@@ -1080,7 +1080,7 @@ export async function buildOrchestratorRuntimeMcpServers(input: {
         status: "active",
         defaultAction: "deny",
         metadata: {
-          source: "paperclip_runner",
+          source: "orchestrator_runner",
           agentId: input.agent.id,
           assignmentDigest,
         },
@@ -1106,7 +1106,7 @@ export async function buildOrchestratorRuntimeMcpServers(input: {
     }
   }
 
-  if (profile!.metadata?.source !== "paperclip_runner" || profile!.metadata?.agentId !== input.agent.id ||
+  if (profile!.metadata?.source !== "orchestrator_runner" || profile!.metadata?.agentId !== input.agent.id ||
       profile!.metadata?.assignmentDigest !== assignmentDigest) {
     throw new Error("Invalid native runtime profile provenance");
   }
@@ -1412,7 +1412,7 @@ export async function createManagedMcpRunConfig(input: {
           where ${toolProfiles.id} = ${toolMcpGateways.profileId}
             and ${toolProfiles.companyId} = ${toolMcpGateways.companyId}
             and (${toolProfiles.profileKey} like 'native:%'
-              or ${toolProfiles.metadata}->>'source' = 'paperclip_runner')
+              or ${toolProfiles.metadata}->>'source' = 'orchestrator_runner')
         )`,
       ),
     )

@@ -3,7 +3,7 @@ import type { PluginEnvironmentTaskParams, PluginEnvironmentTaskResult } from ".
 import type { AgentLifecycleRequest, AgentLifecycleResult } from "@cockpit-orchestrator/shared";
 import type { AiConnectionRouterRequest, AiConnectionRouterResult } from "@cockpit-orchestrator/shared";
 /**
- * `definePlugin` — the top-level helper for authoring a Orchestrator plugin.
+ * `definePlugin` — the top-level helper for authoring an Orchestrator plugin.
  *
  * Plugin authors call `definePlugin()` and export the result as the default
  * export from their worker entrypoint. The host imports the worker module,
@@ -587,7 +587,7 @@ export interface OrchestratorPlugin {
 // ---------------------------------------------------------------------------
 
 /**
- * Define a Orchestrator plugin.
+ * Define an Orchestrator plugin.
  *
  * Call this function in your worker entrypoint and export the result as the
  * default export. The host will import the module and call lifecycle methods

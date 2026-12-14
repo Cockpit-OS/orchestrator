@@ -19,7 +19,7 @@ const caller = readActiveStopCaller({ deploymentMode: "local_trusted" }, { sessi
 const cancellationRequestId = "11111111-2222-4333-8444-555555555555";
 function row(seq: number, eventType: string, p: Row): Row {
   return { companyId: "company", runId: "run", seq, eventType, protocolSchemaVersion: 1, sourceInstanceId: "source", sourceSeq: seq,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn",
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn",
       normalizedSessionId: "session", sourceInstanceId: "source", sourceSeq: seq, sourceEventId: `source:run:${seq}`, emittedAt: "2026-10-03T00:00:00Z", payload: p } } };
 }
 function notice(seq: number, toolCallId: string, stage: string, fields: Row) {
@@ -45,7 +45,7 @@ function fixture() {
     row(7, context[2].eventType, payload(context[2])), row(8, context[3].eventType, payload(context[3])), row(9, context[4].eventType, payload(context[4])),
     notice(10, "edit-tool", "tool", { status: "pending", operation: "edit", target: "target.txt" }),
     row(11, "tool.execution.started", { schema: "orchestrator.tool.execution.v1", executionId: "edit-tool", transport: "builtin", status: "running", operation: "edit", target: "target.txt" }),
-    row(12, "runtime_request.created", { request: { schema: "paperclip.runtime_request.v2", requestKind: "permission_approval", type: "permission", status: "pending",
+    row(12, "runtime_request.created", { request: { schema: "orchestrator.runtime_request.v2", requestKind: "permission_approval", type: "permission", status: "pending",
       requestId: "edit-request", turnId: "turn", itemId: "edit-item", details: { toolCallId: "edit-tool" }, origin: { adapter: "acpx-runtime-sidecar", provider: "copilot", method: "session/request_permission" } } }),
     notice(13, "edit-tool", "permission_requested", { requestId: "edit-request", declineOffered: true, operation: "edit", target: "target.txt" })];
   const run: Row = { id: "run", companyId: "company", nativeIssueId: "issue", runtimeMode: "native", status: "running", resultJson: {} };

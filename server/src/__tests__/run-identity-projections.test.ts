@@ -62,17 +62,17 @@ const scopes = ["identity", "task_authorization", "token_broker"] as const;
     const f = await seedIdentityProjection(db);
     for (const value of [null, true, 42, " padded ", [], {}, { retained: true }]) {
       const snapshot = { issueId: f.issueId, projectId: value, routineId: value, responsibleUserId: value,
-        responsible_user_id: value, paperclipIssue: { id: value, projectId: value, responsibleUserId: value,
+        responsible_user_id: value, orchestratorIssue: { id: value, projectId: value, responsibleUserId: value,
           responsible_user_id: value, savedDocument: f.payloads.contextSnapshot.savedInput } };
       await db.update(heartbeatRuns).set({ contextSnapshot: snapshot }).where(eq(heartbeatRuns.id, f.runId));
       const narrow = await captureRunIdentity(db, f, { readScope: "token_broker" });
       expect(narrow.run.invocationSource).toBe("automation");
-      expect(narrow.run.contextSnapshot).toEqual({ ...snapshot, paperclipIssue: { id: value,
+      expect(narrow.run.contextSnapshot).toEqual({ ...snapshot, orchestratorIssue: { id: value,
         projectId: value, responsibleUserId: value, responsible_user_id: value } });
     }
     for (const orchestratorIssue of [null, true, 42, "legacy", []]) {
-      await db.update(heartbeatRuns).set({ contextSnapshot: { paperclipIssue: orchestratorIssue } }).where(eq(heartbeatRuns.id, f.runId));
-      expect((await captureRunIdentity(db, f, { readScope: "token_broker" })).run.contextSnapshot?.paperclipIssue).toBeNull();
+      await db.update(heartbeatRuns).set({ contextSnapshot: { orchestratorIssue: orchestratorIssue } }).where(eq(heartbeatRuns.id, f.runId));
+      expect((await captureRunIdentity(db, f, { readScope: "token_broker" })).run.contextSnapshot?.orchestratorIssue).toBeNull();
     }
   });
 

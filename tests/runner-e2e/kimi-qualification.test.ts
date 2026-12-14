@@ -55,7 +55,7 @@ describe("Kimi Code explicit Product qualification", () => {
       expect(cell.requiredCredentials).toEqual(cell.environment.id === "local" ? ["KIMI_API_KEY"] : ["KIMI_API_KEY", "DAYTONA_API_KEY"]);
       expect(cell.profile.buildAgent({ executionId: cell.id, environmentId: "env", environmentFixtureId: cell.environment.id,
         workspacePath: "/workspace", secretRefs: { KIMI_API_KEY: ref } })).toMatchObject({
-        adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "kimi", model: "kimi-for-coding",
+        adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "kimi", model: "kimi-for-coding",
           lifecycleMode: "per_turn", timeoutSec: 120, env: { KIMI_API_KEY: ref } },
       });
     }

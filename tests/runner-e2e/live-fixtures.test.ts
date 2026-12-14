@@ -307,7 +307,7 @@ describe("live runner fixtures", () => {
         DAYTONA_API_KEY: "daytona-test-value",
       },
       daytonaImage:
-        "ghcr.io/orchestrator/image@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     });
 
     expect(calls.indexOf("POST /api/plugins/install")).toBeLessThan(
@@ -324,7 +324,7 @@ describe("live runner fixtures", () => {
     const original = runnerMatrix.find(row => row.id === "core-compatibility.runner-codex.daytona.message-marker")!;
     const execution = { ...original, profile: { ...original.profile, buildAgent(input: Parameters<typeof original.profile.buildAgent>[0]) {
       const payload = original.profile.buildAgent(input);
-      return { ...payload, adapterType: mode === "auto" ? "codex_local" : "paperclip_runner",
+      return { ...payload, adapterType: mode === "auto" ? "codex_local" : "orchestrator_runner",
         runner: mode === "auto" ? "auto" : "orchestrator" };
     } } };
     const calls: string[] = [];
@@ -344,7 +344,7 @@ describe("live runner fixtures", () => {
         }
         if (path.endsWith("/agents")) {
           expect(calls).toContain("POST /api/environments/environment/probe?companyId=company");
-          expect(data.adapterType).toBe(mode === "auto" ? "codex_local" : "paperclip_runner");
+          expect(data.adapterType).toBe(mode === "auto" ? "codex_local" : "orchestrator_runner");
           expect(data.runner).toBe(mode === "auto" ? "auto" : "orchestrator");
           if (mode === "auto") expect(calls).toContain("GET /api/adapters?companyId=company&environmentId=environment");
           return { id: "agent", companyId: "company", ...data };
@@ -476,7 +476,7 @@ describe("live runner fixtures", () => {
         DAYTONA_API_KEY: "daytona-test-value",
       },
       daytonaImage:
-        "ghcr.io/orchestrator/image@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     });
 
     expect(fixtures.project?.primaryWorkspace?.id).toBe("project-workspace-1");

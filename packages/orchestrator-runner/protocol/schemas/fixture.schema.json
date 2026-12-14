@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.fixture.v1"
+      "const": "orchestrator.prp.fixture.v1"
     },
     "fixtureVersion": {
       "const": 1

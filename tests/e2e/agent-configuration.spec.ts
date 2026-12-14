@@ -306,7 +306,7 @@ test("a lost creation response requires reload and cannot blindly replay command
   // text as well as the YAML header. The read helper must reacquire a clean
   // editor copy instead of accepting the header and parsing the whole page.
   await page.evaluate(() => window.document.addEventListener("copy", event => {
-    event.clipboardData?.setData("text/plain", "Skip to Main Content\napiVersion: paperclip/v1\nCopied surrounding page text");
+    event.clipboardData?.setData("text/plain", "Skip to Main Content\napiVersion: orchestrator/v1\nCopied surrounding page text");
     event.preventDefault();
   }, { capture: true, once: true }));
   expect((await document(page)).spec.apiKeys!.create).toHaveLength(2);

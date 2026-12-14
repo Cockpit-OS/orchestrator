@@ -134,12 +134,12 @@ async function createRemoteMcpToolFixture(db: ReturnType<typeof createDb>, compa
   it("persists a non-memory paragraph and captures it in actual process input and both prompt composers", async () => {
     const f = await fixture();
     expect((await f.service.getConnection(f.connection.id)).agentInstructions).toEqual({ enabled: true, text: paragraph });
-    const context: Record<string, unknown> = { connectionInstructions: { text: "forged" }, paperclipWake: { connectionInstructions: { text: "forged wake" } } };
+    const context: Record<string, unknown> = { connectionInstructions: { text: "forged" }, orchestratorWake: { connectionInstructions: { text: "forged wake" } } };
     const config = await prepareConnectionInstructionDelivery({ resolve: f.resolve, context, config: { orchestratorConnectionInstructions: { text: "forged config" } }, native: false });
     const snapshot = config.orchestratorConnectionInstructions as { text: string; digest: string };
     expect(snapshot.text).toContain(paragraph);
     expect(snapshot.text).not.toContain("forged");
-    expect(renderOrchestratorWakePrompt(context.paperclipWake)).toContain(paragraph);
+    expect(renderOrchestratorWakePrompt(context.orchestratorWake)).toContain(paragraph);
     const runtimeContext = { ...nativeRuntimeContextFixture(), connectionInstructions: snapshot };
     runtimeContext.aggregateDigest = canonicalNativeRuntimeContextDigest(runtimeContext);
     const parsed = parseNativeRuntimeContext(runtimeContext);
@@ -185,10 +185,10 @@ async function createRemoteMcpToolFixture(db: ReturnType<typeof createDb>, compa
     expect(await f.resolve()).toBeNull();
     const session = await f.gateway.createSession(f.binding);
     expect((await f.gateway.listToolsForSession(session.token)).some(tool => tool.connectionId === f.connection.id)).toBe(true);
-    const context: Record<string, unknown> = { connectionInstructions: first, paperclipWake: { connectionInstructions: first } };
+    const context: Record<string, unknown> = { connectionInstructions: first, orchestratorWake: { connectionInstructions: first } };
     const config = await prepareConnectionInstructionDelivery({ resolve: f.resolve, context, config: { orchestratorConnectionInstructions: first }, native: false });
     expect(config.orchestratorConnectionInstructions).toBeNull();
-    expect(renderOrchestratorWakePrompt(context.paperclipWake)).not.toContain(paragraph);
+    expect(renderOrchestratorWakePrompt(context.orchestratorWake)).not.toContain(paragraph);
   });
 
   it("follows assignment, action policy, grant revocation, and company boundaries", async () => {

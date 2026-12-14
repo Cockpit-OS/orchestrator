@@ -683,7 +683,7 @@ describe("company skill mutation permissions", () => {
     mockIssueService.create.mockResolvedValue({
       id: "44444444-4444-4444-8444-444444444444",
       companyId: "company-1",
-      identifier: "PAP-999",
+      identifier: "ORC-999",
       title: "Skill test: Review",
     });
     mockIssueService.getById.mockResolvedValue({

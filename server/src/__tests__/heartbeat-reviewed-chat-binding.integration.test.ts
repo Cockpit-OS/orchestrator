@@ -88,7 +88,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
         id: agentId,
         companyId,
         name: "Chat runner",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex" },
         status: "active",
       });
@@ -781,7 +781,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
         contextSnapshot: {
           ...context,
           orchestratorExternalChatExecutionBound: true,
-          paperclipWake: { ...wake, fallbackFetchNeeded: true },
+          orchestratorWake: { ...wake, fallbackFetchNeeded: true },
         },
       })
       .where(eq(heartbeatRuns.id, runId));

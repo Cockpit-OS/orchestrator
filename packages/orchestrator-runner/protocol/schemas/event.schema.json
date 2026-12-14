@@ -17,7 +17,7 @@
     "payload"
   ],
   "properties": {
-    "schema": { "const": "paperclip.prp.event.v1" },
+    "schema": { "const": "orchestrator.prp.event.v1" },
     "sourceEventId": { "type": "string", "minLength": 1, "maxLength": 160 },
     "sourceSeq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
     "sourceInstanceId": { "type": "string", "minLength": 1, "maxLength": 160 },

@@ -103,7 +103,7 @@ const settingsData = {
       ["Credential health", "Signing secret, token rotation, scopes, and events.", "Healthy"]
     ]},
     { title: "Fallbacks", intro: "Degrade one feature without breaking the endpoint.", rows: [
-      ["Missing membership or scope", "Offer Invite in Slack or Reinstall with scope; otherwise use text plus a Orchestrator link.", "Explain"]
+      ["Missing membership or scope", "Offer Invite in Slack or Reinstall with scope; otherwise use text plus an Orchestrator link.", "Explain"]
     ]}
   ],
   GitHub: [
@@ -132,7 +132,7 @@ const settingsData = {
       ["Installation health", "Track suspension, permission drift, and rate limits.", "Healthy"]
     ]},
     { title: "Fallbacks", intro: "GitHub is asynchronous and comment-shaped.", rows: [
-      ["Unsupported chat features", "No native stream, DM, ephemeral, modal, or SDK button: use GFM text plus a Orchestrator link.", "Explain"]
+      ["Unsupported chat features", "No native stream, DM, ephemeral, modal, or SDK button: use GFM text plus an Orchestrator link.", "Explain"]
     ]}
   ],
   "Microsoft Teams": [
@@ -190,7 +190,7 @@ const settingsData = {
       ["Flood and bot routes", "Rate-safe cadence; bot-to-bot routes remain off.", "Guarded"]
     ]},
     { title: "Fallbacks", intro: "Privacy and platform limits are visible behavior, not silent failure.", rows: [
-      ["Unaddressed or governed action", "Ignore unrelated group traffic; use a normal reply or DM plus a Orchestrator link.", "Explain"]
+      ["Unaddressed or governed action", "Ignore unrelated group traffic; use a normal reply or DM plus an Orchestrator link.", "Explain"]
     ]}
   ]
 };
@@ -200,12 +200,12 @@ const interactionData = {
     surface: "Slack · #customer-support",
     messages: [
       ["Ari", "@maya investigate the refund timeout", "Root channel mention starts work"],
-      ["Maya", "I’m on it. I opened a thread for this task.", "Thread reply · PAP-1842"],
+      ["Maya", "I’m on it. I opened a thread for this task.", "Thread reply · ORC-1842"],
       ["Ari", "It started after yesterday’s deploy.", "Reply in thread · no new mention"],
       ["Maya", "The retry boundary is fixed. Patch and analysis attached.", "Final thread publication"]
     ],
-    task: ["PAP-1842 · Refund timeout", "Assigned to Maya · locked", "Source · Slack thread", "Ari · linked external user", "Status · Done", "Publication · Delivered"],
-    rules: ["Fresh roots without @maya are ignored.", "Thread replies, files, and actions continue PAP-1842.", "Internal notes and tool traces stay in Orchestrator."]
+    task: ["ORC-1842 · Refund timeout", "Assigned to Maya · locked", "Source · Slack thread", "Ari · linked external user", "Status · Done", "Publication · Delivered"],
+    rules: ["Fresh roots without @maya are ignored.", "Thread replies, files, and actions continue ORC-1842.", "Internal notes and tool traces stay in Orchestrator."]
   },
   GitHub: {
     surface: "GitHub · acme/api · Issue #418",
@@ -215,7 +215,7 @@ const interactionData = {
       ["Ari", "The failing trace is linked above.", "Later issue comment"],
       ["Maya", "Cause found in the backoff boundary. See the Orchestrator artifact.", "Edited final comment"]
     ],
-    task: ["PAP-1848 · Retry regression", "Assigned to Maya · locked", "Source · Issue #418", "Thread · Issue conversation", "Status · Done", "Publication · Comment edited"],
+    task: ["ORC-1848 · Retry regression", "Assigned to Maya · locked", "Source · Issue #418", "Thread · Issue conversation", "Status · Done", "Publication · Comment edited"],
     rules: ["An inline review thread would create a different binding.", "Bot-authored comments and duplicate deliveries are ignored.", "Code access requires Maya’s separate GitHub tool grant."]
   },
   "Microsoft Teams": {
@@ -224,9 +224,9 @@ const interactionData = {
       ["Ari", "@Maya investigate the refund timeout", "New channel post"],
       ["Maya", "I’m working on it in this post’s replies.", "Reply under the root post"],
       ["Ari", "It started after yesterday’s deploy.", "Thread reply · mention if required"],
-      ["Maya", "The fix is ready. Open PAP-1851 for details.", "Buffered final + Adaptive Card"]
+      ["Maya", "The fix is ready. Open ORC-1851 for details.", "Buffered final + Adaptive Card"]
     ],
-    task: ["PAP-1851 · Refund timeout", "Assigned to Maya · locked", "Tenant · Acme", "Source · General post thread", "Status · Done", "Publication · Delivered"],
+    task: ["ORC-1851 · Refund timeout", "Assigned to Maya · locked", "Tenant · Acme", "Source · General post thread", "Status · Done", "Publication · Delivered"],
     rules: ["The installed manifest/RSC decides whether unmentioned replies arrive.", "DM/group chat uses one active task with New task.", "DM streams natively; channel/group output buffers."]
   },
   Telegram: {
@@ -237,7 +237,7 @@ const interactionData = {
       ["Forum", "Topic 381 → one Orchestrator issue", "Uses stable message_thread_id"],
       ["Maya", "Working… then one rate-safe final response", "Post/edit + inline buttons"]
     ],
-    task: ["PAP-1854 · Active Telegram task", "Assigned to Maya · locked", "Source · DM, group, or topic", "Boundary · Explicit and visible", "Status · Working", "Publication · Editing"],
+    task: ["ORC-1854 · Active Telegram task", "Assigned to Maya · locked", "Source · DM, group, or topic", "Boundary · Explicit and visible", "Status · Working", "Publication · Editing"],
     rules: ["The UI always names the active task in linear chats.", "Callback IDs are opaque; Orchestrator reauthorizes actions.", "Unsupported/governed actions use reply or DM + link."]
   }
 };

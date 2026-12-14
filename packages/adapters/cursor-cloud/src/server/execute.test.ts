@@ -154,7 +154,7 @@ describe("cursor_cloud execute", () => {
       ...ctx.context,
       conversationMode: true,
       orchestratorTaskMarkdown: directive,
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
         issue: { id: "issue-1", workMode: "planning", status: "in_progress" },
         interactionKind: "request_confirmation",
@@ -192,7 +192,7 @@ describe("cursor_cloud execute", () => {
     const ctx = createContext();
     const description = "start " + "context ".repeat(25_000) + " end";
     ctx.config.env = { CURSOR_API_KEY: "cursor-secret", ORCHESTRATOR_WAKE_PAYLOAD_JSON: description };
-    ctx.context.paperclipWake = {
+    ctx.context.orchestratorWake = {
       reason: "issue_assigned",
       issue: { id: "issue-1", description },
     };

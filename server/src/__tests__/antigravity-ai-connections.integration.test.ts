@@ -69,9 +69,9 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
       { companyId: otherCompanyId, principalId: owner, principalType: "user", status: "active", membershipRole: "member" },
     ]);
     await db.insert(agents).values([
-      { id: agentId, companyId, name: "Selected Google agent", adapterType: "paperclip_runner" },
-      { id: peerAgentId, companyId, name: "Uninstalled peer", adapterType: "paperclip_runner" },
-      { id: foreignAgentId, companyId: otherCompanyId, name: "Foreign agent", adapterType: "paperclip_runner" },
+      { id: agentId, companyId, name: "Selected Google agent", adapterType: "orchestrator_runner" },
+      { id: peerAgentId, companyId, name: "Uninstalled peer", adapterType: "orchestrator_runner" },
+      { id: foreignAgentId, companyId: otherCompanyId, name: "Foreign agent", adapterType: "orchestrator_runner" },
     ]);
     const service = aiConnectionService(db);
     const credential = method === "api_key" ? "fixture-selected-google-api-key" : googleCredential();
@@ -85,8 +85,8 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
       GEMINI_API_KEY: "fixture-ambient-key", GOOGLE_API_KEY: "fixture-other-key", GEMINI_HOME: "/ambient/home",
       GOOGLE_APPLICATION_CREDENTIALS: "/ambient/google.json", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-forged-inline",
     } };
-    const select = { companyId, userId: owner, agentId, adapterType: "paperclip_runner", runnerProvider: "acpx", acpxAgent: "antigravity", model: config.model, binding };
-    const runtime = { companyId, responsibleUserId: owner, agentId, adapterType: "paperclip_runner", config, binding };
+    const select = { companyId, userId: owner, agentId, adapterType: "orchestrator_runner", runnerProvider: "acpx", acpxAgent: "antigravity", model: config.model, binding };
+    const runtime = { companyId, responsibleUserId: owner, agentId, adapterType: "orchestrator_runner", config, binding };
     const selection = await service.select(select);
     const secretId = selection.grant.credentialSecretRefs.find(ref => ref.configPath === "ai.credential")!.secretId;
     return { companyId, otherCompanyId, agentId, peerAgentId, foreignAgentId, owner, otherUser, saved, service, select, runtime, selection, secretId, credential, intent };

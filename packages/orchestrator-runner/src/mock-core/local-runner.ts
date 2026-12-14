@@ -70,7 +70,7 @@ type RunnerStreamMessage =
   | RunnerDiagnosticMessage;
 
 interface RunnerStreamEnvelope {
-  schema: "paperclip.runner.stream.v1";
+  schema: "orchestrator.runner.stream.v1";
   message: RunnerStreamMessage;
 }
 
@@ -132,7 +132,7 @@ function metadata(scenario: LocalRunnerScenario): LocalRunnerRunMetadata {
     scenario,
     fixtureName: `Local runner ${scenario}`,
     identity: {
-      schema: "paperclip.prp.identity.v1",
+      schema: "orchestrator.prp.identity.v1",
       companyId: "company_local_runner",
       issueId: `issue_local_runner_${suffix}`,
       runId: `run_local_runner_${suffix}`,
@@ -142,7 +142,7 @@ function metadata(scenario: LocalRunnerScenario): LocalRunnerRunMetadata {
       driverSessionId: "driver_local_runner_fake",
     },
     capabilities: {
-      schema: "paperclip.prp.capabilities.v1",
+      schema: "orchestrator.prp.capabilities.v1",
       sessionReusePolicy: "new_per_run",
       driver: { kind: "fake", version: "1.0.0" },
       steer: false,
@@ -316,7 +316,7 @@ class LocalRunnerController implements LocalRunnerRunHandle {
     const controllerSeq = this.#nextControllerSeq;
     this.#nextControllerSeq += 1;
     return {
-      schema: "paperclip.prp.command.v1",
+      schema: "orchestrator.prp.command.v1",
       commandId: `command_${this.metadata.scenario.replaceAll("-", "_")}_${controllerSeq}`,
       controllerSeq,
       type,
@@ -376,7 +376,7 @@ class LocalRunnerController implements LocalRunnerRunHandle {
       this.#fail(new Error(`Runner emitted invalid JSONL: ${String(error)}`));
       return;
     }
-    if (envelope.schema !== "paperclip.runner.stream.v1") {
+    if (envelope.schema !== "orchestrator.runner.stream.v1") {
       this.#fail(new Error("Runner emitted an unsupported stream envelope"));
       return;
     }
@@ -545,7 +545,7 @@ export function localRunnerTraceAsFixture(trace: LocalRunnerRunTrace): PrpFixtur
     throw new Error("A replay fixture requires a structured semantic result");
   }
   const fixture: PrpFixture = {
-    schema: "paperclip.prp.fixture.v1",
+    schema: "orchestrator.prp.fixture.v1",
     fixtureVersion: 1,
     protocolVersion: 1,
     name: trace.fixtureName,

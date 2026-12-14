@@ -310,7 +310,7 @@ export async function recoverRetainedWorkspace(input: Source & { db: Db; environ
             throw new SystemRecoveryFailure("agent_stop_unconfirmed", "recheck_evidence");
           stoppedLease = settled;
         }
-        const target = await resolveEnvironmentExecutionTarget({ db, companyId: input.companyId, adapterType: "paperclip_runner",
+        const target = await resolveEnvironmentExecutionTarget({ db, companyId: input.companyId, adapterType: "orchestrator_runner",
           environment, leaseId: lease.id, leaseMetadata: stoppedLease.metadata,
           lease: stoppedLease as EnvironmentLease, environmentRuntime: input.environmentRuntime });
         if (target?.kind !== "remote" || target.transport !== "sandbox" || !target.runner || target.remoteCwd !== remoteCwd)
@@ -597,7 +597,7 @@ export function retainedWorkspaceCandidates(db: Db, cursor?: string, unfinishedO
       and ${heartbeatRuns.resultJson}#>>'{executionRecovery,kind}' = 'bootstrap'
       and ${heartbeatRuns.resultJson}#>'{executionRecovery,providerWorkStarted}' = 'false'::jsonb))
     and ${heartbeatRuns.runtimeModeResolvedAt} is null and ${heartbeatRuns.executionStage} = 'preparing'
-    and ${heartbeatRuns.runnerProfileJson}#>>'{adapterDispatch,adapterType}' = 'paperclip_runner'
+    and ${heartbeatRuns.runnerProfileJson}#>>'{adapterDispatch,adapterType}' = 'orchestrator_runner'
     and (${issueRecoveryActions.evidence}#>>'{automaticRecovery,replay}' = 'blocked'
       or (${issueRecoveryActions.evidence}#>>'{automaticRecovery,replay}' = 'allowed'
         and ${issueRecoveryActions.evidence}->>'bootstrapPreparationSettledAt' is not null

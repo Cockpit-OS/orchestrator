@@ -22,7 +22,7 @@ function event(seq: number, eventType: string, payload: Row, itemId = correlatio
   return { ...binding, seq, eventType, protocolSchemaVersion: 1, sourceSeq: seq,
     sourceInstanceId: "runner-instance", sourceEventId: `event-${seq}`,
     payload: redactEventPayload({ prpEvent: {
-      schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", ...correlation, itemId,
+      schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", ...correlation, itemId,
       priority: 0, emittedAt: "2026-11-03T12:00:00.000Z",
       sourceSeq: seq, sourceInstanceId: "runner-instance", sourceEventId: `event-${seq}`,
       eventType, payload,

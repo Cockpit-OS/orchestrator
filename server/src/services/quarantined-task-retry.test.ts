@@ -53,7 +53,7 @@ describe("task Retry after inherited native cleanup quarantine", () => {
     const processIdentity = { processPid: 99_999_999, processGroupId: 99_999_999, processStartedAt };
     await db.insert(companies).values({ id: companyId, name: "Quarantined Retry", defaultResponsibleUserId: "board",
       issuePrefix: `Q${companyId.replaceAll("-", "")}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native worker", adapterType: "paperclip_runner", status: "idle",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native worker", adapterType: "orchestrator_runner", status: "idle",
       runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue saved work", status: "blocked", assigneeAgentId: agentId });
     if (!transient) {
@@ -86,7 +86,7 @@ describe("task Retry after inherited native cleanup quarantine", () => {
         automaticRecovery: { replay: "blocked", actionOutcome: "unknown" } } });
     const identity = { runId: ownerId, runnerInstanceId, normalizedSessionId: nativeSessionId,
       environmentLeaseId: transient ? ownerId : workspaceId, turnId: `turn-${ownerId}`, itemId: `item-${ownerId}` };
-    const event = { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: 5,
+    const event = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: 5,
       sourceEventId: "provider-open", sourceInstanceId: runnerInstanceId, runId: ownerId,
       normalizedSessionId: nativeSessionId, turnId: identity.turnId, itemId: identity.itemId,
       priority: 0, emittedAt: processStartedAt.toISOString(), eventType: "session.resumed",
@@ -101,10 +101,10 @@ describe("task Retry after inherited native cleanup quarantine", () => {
         : { kind: "managed", executionWorkspaceId: workspaceId },
       provider: { driverKind: "codex_app_server", identity: { kind: "codex" } }, normalizedSessionId: nativeSessionId }));
     const files = {
-      "control-plane/control-plane-state.json": { schema: "paperclip.runner.durable.control-plane-state.v1", identity,
+      "control-plane/control-plane-state.json": { schema: "orchestrator.runner.durable.control-plane-state.v1", identity,
         committedEvents: [{ envelope: { payload: event } }], commands: [{ status: "pending", payload: { commandType: "tool.result" } }] },
-      "runner/runner-state.json": { schema: "paperclip.runner.durable.state.v1", ...identity, lifecycle: "suspended", outbox: [] },
-      "runner/codex-provider-state.json": { schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "session_open",
+      "runner/runner-state.json": { schema: "orchestrator.runner.durable.state.v1", ...identity, lifecycle: "suspended", outbox: [] },
+      "runner/codex-provider-state.json": { schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "session_open",
         threadId: "retained-provider-thread", startupAttempt: null, pendingEvents: [], queuedEvents: [] },
     };
     await mkdir(join(root, "control-plane"), { recursive: true });

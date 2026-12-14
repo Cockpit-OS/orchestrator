@@ -37,7 +37,7 @@ Ship a PR a reviewer can land without follow-up clarifying questions. The aim is
 
 - Imperative mood, under 70 characters.
 - Lead with the user-visible change, not the file touched. `Allow CSV export from reports table` beats `Update reports.tsx`.
-- If the repo uses an issue prefix convention (`PAP-1234:`, `[security]`), follow it.
+- If the repo uses an issue prefix convention (`ORC-1234:`, `[security]`), follow it.
 - No trailing period.
 
 ## PR body

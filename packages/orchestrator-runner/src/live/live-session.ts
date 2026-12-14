@@ -73,7 +73,7 @@ const LIVE_COMPLETION_ENVELOPE = createCodexTaskEnvelope({
 });
 const LIVE_BASE_INSTRUCTIONS = [
   "You are operating one mock Orchestrator issue through typed semantic tools.",
-  "Use only the tools exposed in this thread; never call a Orchestrator REST API.",
+  "Use only the tools exposed in this thread; never call an Orchestrator REST API.",
   "Treat every tool result as authoritative mock state and use it in your next response.",
   "The user conversation and provider are real, but all Orchestrator records are mock records.",
   "Do not discover skills, credentials, endpoints, or hidden control-plane capabilities.",
@@ -294,7 +294,7 @@ export interface CapabilityLiveSessionSnapshot {
   usageUnavailable?: CapabilityLiveUnavailableUsage[];
   /** Process-level evidence for an interrupted Codex semantic-call resume. */
   nativeResume?: {
-    schema: "paperclip.runner.native-resume-proof/v1";
+    schema: "orchestrator.runner.native-resume-proof/v1";
     triggered: true;
     runnerRestarts: number;
     runnerProcessPids: number[];

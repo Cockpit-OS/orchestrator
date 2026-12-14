@@ -27,7 +27,7 @@ test("captures the current app removal confirmations", async ({ page }) => {
   await page.getByRole("button", { name: "Manage Primary connection connection" }).click();
   await page.getByRole("menuitem", { name: "Remove connection" }).click();
   await expect(page.getByRole("button", { name: "Remove connection" })).toBeVisible();
-  await page.screenshot({ path: "test-results/pap-10817-delete-dialog-guarded.png", fullPage: true });
+  await page.screenshot({ path: "test-results/orc-10817-delete-dialog-guarded.png", fullPage: true });
 
   await page.request.delete(`/api/companies/${companyId}`).catch(() => undefined);
 });

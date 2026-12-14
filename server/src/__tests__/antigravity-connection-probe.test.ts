@@ -19,7 +19,7 @@ import { NativeEnvironmentProbeCleanupError, resolveAcpxRuntimeRoot } from "../v
 const model = "exact-google-model";
 const admission = { agent: "antigravity", model, companyId: "company-1" };
 const roots: string[] = [];
-const context: AdapterEnvironmentTestContext = { companyId: "company-1", adapterType: "paperclip_runner",
+const context: AdapterEnvironmentTestContext = { companyId: "company-1", adapterType: "orchestrator_runner",
   config: { provider: "acpx", acpxAgent: "antigravity", model, env: { GEMINI_HOME: "/selected/provider", PATH: "/selected/bin" } },
   managedAiCredentialHome: "/selected/provider", executionTarget: null,
 };

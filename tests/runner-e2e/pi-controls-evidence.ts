@@ -43,7 +43,7 @@ function origin(events: readonly unknown[], scope: PiControlScope, bootstrapAppr
   const created = rows.filter(x => x.event.eventType === "runtime_request.created");
   requireProof(created.length === 1, "one native permission required");
   const card = created[0]!, request = rec(rec(card.event.payload).request);
-  requireProof(request.schema === "paperclip.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval" && request.status === "pending"
+  requireProof(request.schema === "orchestrator.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval" && request.status === "pending"
     && id(request.requestId) && id(request.itemId) && id(request.details?.toolCallId) && request.turnId === card.event.turnId && id(card.event.turnId)
     && id(card.event.normalizedSessionId) && hasAcpxNativeOrigin(request.origin, "pi", "session/request_permission")
     && Array.isArray(request.choices) && request.choices.some((c: Row) => c.key === "decline"), "native permission identity missing");
@@ -58,7 +58,7 @@ function origin(events: readonly unknown[], scope: PiControlScope, bootstrapAppr
       && x.event.turnId === card.event.turnId && x.event.normalizedSessionId === card.event.normalizedSessionId
       && (x.event.eventType === "run.result.accepted"
         ? rec(rec(x.event.payload).result).schema === "orchestrator.run_result.v1"
-        : rec(x.event.payload).schema === "paperclip.prp.terminal.v1"))
+        : rec(x.event.payload).schema === "orchestrator.prp.terminal.v1"))
     && (control.length !== 2 || (control[0]!.event.eventType === "run.result.accepted" && control[1]!.event.eventType === "run.terminal")),
   "foreign, duplicate or premature control-plane settlement");
   const executionId = bootstrapReadExecutionId(request.details.toolCallId);

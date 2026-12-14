@@ -10,7 +10,7 @@ const playwright = require(path.join(
 ));
 
 const STORYBOOK_BASE = process.env.STORYBOOK_URL ?? "http://localhost:6006";
-const OUT_DIR = path.resolve(repoRoot, "tmp/pap-9134-recovery-screens");
+const OUT_DIR = path.resolve(repoRoot, "tmp/orc-9134-recovery-screens");
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },

@@ -21,7 +21,7 @@ export async function hasLocalNativeHarnessObligations(db: Db): Promise<boolean>
     join heartbeat_runs r on r.id = s.last_run_id and r.company_id = s.company_id and r.agent_id = s.agent_id
     join environment_leases e on e.company_id = r.company_id and e.issue_id = r.native_issue_id
       and e.metadata->'nativeHarnessBackup'->>'normalizedSessionId' = r.native_session_id::text
-    where s.adapter_type = 'paperclip_runner'
+    where s.adapter_type = 'orchestrator_runner'
       and e.metadata->'nativeHarnessBackup'->>'schema' = 'orchestrator.native-harness-backup-stamp.v2'
       and not exists (select 1 from native_harness_backups b where b.company_id = r.company_id
         and b.scope_digest = e.metadata->'nativeHarnessBackup'->>'sessionScopeSha256' and b.status = 'current')

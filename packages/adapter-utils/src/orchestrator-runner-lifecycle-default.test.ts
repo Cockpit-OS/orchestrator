@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { orchestratorRunnerTransitionConfig } from "./orchestrator-runner-permissions.js";
 import { normalizeOrchestratorRunnerAdapterConfig } from "./server-utils.js";
 
-const normalize = (config: Record<string, unknown>) => normalizeOrchestratorRunnerAdapterConfig("paperclip_runner", config);
+const normalize = (config: Record<string, unknown>) => normalizeOrchestratorRunnerAdapterConfig("orchestrator_runner", config);
 
 describe("native runner lifecycle default on configuration writes", () => {
   it("stores no lifecycle for providers that follow the product default", () => {

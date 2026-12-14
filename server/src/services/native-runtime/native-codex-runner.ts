@@ -556,7 +556,7 @@ export async function executeNativeCodexRunner(input: {
           companyId: input.companyId,
           issueId: input.issueId,
           agentId: input.agentId,
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
         },
         goalControl.requestId,
         error instanceof Error ? error.message : "native_goal_control_failed",

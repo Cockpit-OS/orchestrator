@@ -197,7 +197,7 @@ targets retain Legacy. Darwin SSH also defaults to Legacy; native execution
 requires an explicit runner choice and matching remote assets. The native Claude profile is
 `provider: acpx`, `acpxAgent: claude`, with ordinary model `claude-opus-5-5`.
 Explicit models and existing saved runners remain intact. The saved response
-may therefore have `adapterType: paperclip_runner` and a resolved provider;
+may therefore have `adapterType: orchestrator_runner` and a resolved provider;
 use that returned configuration for later reads and edits.
 
 The optional creation field `runner` accepts `auto`, `orchestrator`, or `legacy`.

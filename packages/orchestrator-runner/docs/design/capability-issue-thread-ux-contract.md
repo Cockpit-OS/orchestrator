@@ -60,7 +60,7 @@ what runs it, what control plane it talks to, and whether this session is live.
    evidence eligibility).
 3. **Mock identifier scheme**: mock issues use a reserved prefix that cannot be confused with
    a real company (fixture default: `MCK-<n>`, e.g. `MCK-31`). The UI never renders a
-   `/PAP/...`-style link to a real control plane; mock entity links navigate inside the
+   `/ORC/...`-style link to a real control plane; mock entity links navigate inside the
    explorer only.
 4. **No credential surface**: no header, panel, tooltip, error, or diff may contain a token,
    key, or `Authorization` value. Redacted fields render as `••• redacted` with the redaction

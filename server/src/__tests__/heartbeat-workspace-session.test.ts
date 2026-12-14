@@ -81,7 +81,7 @@ function buildWorkspaceValidationInput(
     agentId: "agent-1",
     issue: {
       id: "issue-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       projectId: "project-1",
       projectWorkspaceId: "workspace-1",
     },
@@ -256,7 +256,7 @@ function buildIssueAncestryDb(rows: Array<{ id: string; companyId: string; paren
 describe("assertGitSensitiveAdapterWorkspaceValid", () => {
   it("accepts a projectless issue using an authorized persisted source workspace", async () => {
     await expect(assertGitSensitiveAdapterWorkspaceValid(buildWorkspaceValidationInput({
-      issue: { id: "issue-1", identifier: "PAP-1", projectId: null, projectWorkspaceId: "workspace-1" },
+      issue: { id: "issue-1", identifier: "ORC-1", projectId: null, projectWorkspaceId: "workspace-1" },
       resolvedWorkspace: buildResolvedWorkspace({ localPathOnlyWorkspace: true }),
     }))).resolves.toBeUndefined();
   });
@@ -264,7 +264,7 @@ describe("assertGitSensitiveAdapterWorkspaceValid", () => {
   it("rejects a configured source without source-project evidence", async () => {
     const input = buildWorkspaceValidationInput();
     await expectWorkspaceValidationFailure(buildWorkspaceValidationInput({
-      issue: { id: "issue-1", identifier: "PAP-1", projectId: null, projectWorkspaceId: "workspace-1" },
+      issue: { id: "issue-1", identifier: "ORC-1", projectId: null, projectWorkspaceId: "workspace-1" },
       persistedExecutionWorkspace: { ...input.persistedExecutionWorkspace!, projectId: null },
     }), "missing_project_id", "linked to a project workspace but has no project id");
   });
@@ -385,8 +385,8 @@ describe("assertGitSensitiveAdapterWorkspaceValid", () => {
     const repoRoot = await createGitCheckout({ withRemote: false });
     const worktreeParent = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-branch-worktree-"));
     const worktreePath = path.join(worktreeParent, "workspace");
-    const recordedBranch = "PAP-1-recorded-branch";
-    const actualBranch = "PAP-1-push-pr-head";
+    const recordedBranch = "ORC-1-recorded-branch";
+    const actualBranch = "ORC-1-push-pr-head";
     try {
       await runGit(repoRoot, ["config", "user.email", "test@example.com"]);
       await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
@@ -497,7 +497,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
       config: { workspaceStrategy: { type: "git_worktree" } },
       issue: {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         projectId: null,
         projectWorkspaceId: null,
         executionWorkspaceId: null,
@@ -534,7 +534,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
       config: { workspaceStrategy: { type: "git_worktree" } },
       issue: {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         projectId: null,
         projectWorkspaceId: null,
       },
@@ -565,7 +565,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -710,7 +710,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -760,7 +760,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -795,7 +795,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -832,7 +832,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -859,7 +859,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -885,7 +885,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
         config: { workspaceStrategy: { type: "git_worktree" } },
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           projectId: "project-1",
           projectWorkspaceId: "workspace-1",
         },
@@ -912,7 +912,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
       config: {},
       issue: {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         projectId: null,
         projectWorkspaceId: null,
       },
@@ -934,7 +934,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
       config: {},
       issue: {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         projectId: null,
         projectWorkspaceId: null,
       },
@@ -1032,7 +1032,7 @@ describe("assertPushCapabilityCheckoutValid", () => {
         enabled: true,
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
         },
         cwd,
       })).rejects.toMatchObject({
@@ -1058,7 +1058,7 @@ describe("assertPushCapabilityCheckoutValid", () => {
         enabled: true,
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
         },
         cwd,
       })).resolves.toBeUndefined();
@@ -1798,7 +1798,7 @@ describe("effective run execution workspace config freshness", () => {
     await expect(provisionExecutionWorkspaceForFreshnessDecision({
       requestedShouldReuseExisting: true,
       existingExecutionWorkspaceId: "workspace-old",
-      issueRef: { id: "issue-1", identifier: "PAP-42" },
+      issueRef: { id: "issue-1", identifier: "ORC-42" },
       runId: "run-1",
       workspaceConfigFreshness: decision,
       restoreExistingWorkspace: async () => {
@@ -1837,7 +1837,7 @@ describe("effective run execution workspace config freshness", () => {
     await expect(provisionExecutionWorkspaceForFreshnessDecision({
       requestedShouldReuseExisting: reuseRequest.requestedShouldReuseExisting,
       existingExecutionWorkspaceId: reuseRequest.requestedExecutionWorkspaceId,
-      issueRef: { id: "issue-1", identifier: "PAP-42" },
+      issueRef: { id: "issue-1", identifier: "ORC-42" },
       runId: "run-1",
       workspaceConfigFreshness: decision,
       restoreExistingWorkspace: reuseRequest.existingExecutionWorkspaceAvailable
@@ -1860,7 +1860,7 @@ describe("effective run execution workspace config freshness", () => {
   });
 
   it.each([
-    { name: "a different branch", branchName: "PAP-9001-derived-child-branch" },
+    { name: "a different branch", branchName: "ORC-9001-derived-child-branch" },
     { name: "no recorded branch", branchName: null },
   ])(
     "realizes the pinned existing branch instead of reusing an inherited workspace on $name",
@@ -1869,7 +1869,7 @@ describe("effective run execution workspace config freshness", () => {
         issueExecutionWorkspaceId: "workspace-old",
         issueExecutionWorkspacePreference: "reuse_existing",
         existingExecutionWorkspaceStatus: "active",
-        requestedExistingBranch: "PAP-14380-salvage-pap-9514",
+        requestedExistingBranch: "ORC-14380-salvage-orc-9514",
         existingExecutionWorkspaceBranchName: branchName,
       });
 
@@ -1891,7 +1891,7 @@ describe("effective run execution workspace config freshness", () => {
       const result = await provisionExecutionWorkspaceForFreshnessDecision({
         requestedShouldReuseExisting: reuseRequest.requestedShouldReuseExisting,
         existingExecutionWorkspaceId: reuseRequest.requestedExecutionWorkspaceId,
-        issueRef: { id: "issue-1", identifier: "PAP-42" },
+        issueRef: { id: "issue-1", identifier: "ORC-42" },
         runId: "run-1",
         workspaceConfigFreshness: decision,
         restoreExistingWorkspace,
@@ -1909,8 +1909,8 @@ describe("effective run execution workspace config freshness", () => {
       issueExecutionWorkspaceId: "workspace-old",
       issueExecutionWorkspacePreference: "reuse_existing",
       existingExecutionWorkspaceStatus: "active",
-      requestedExistingBranch: "PAP-14380-salvage-pap-9514",
-      existingExecutionWorkspaceBranchName: "PAP-14380-salvage-pap-9514",
+      requestedExistingBranch: "ORC-14380-salvage-orc-9514",
+      existingExecutionWorkspaceBranchName: "ORC-14380-salvage-orc-9514",
     })).toEqual({
       requestedExecutionWorkspaceId: "workspace-old",
       requestedShouldReuseExisting: true,
@@ -1930,7 +1930,7 @@ describe("effective run execution workspace config freshness", () => {
     await expect(provisionExecutionWorkspaceForFreshnessDecision({
       requestedShouldReuseExisting: true,
       existingExecutionWorkspaceId: "workspace-old",
-      issueRef: { id: "issue-1", identifier: "PAP-42" },
+      issueRef: { id: "issue-1", identifier: "ORC-42" },
       runId: "run-1",
       workspaceConfigFreshness: decision,
       restoreExistingWorkspace: async () => null,
@@ -2729,7 +2729,7 @@ describe("effective run session config freshness", () => {
       const runtimeSkills = [{ key: "orchestrator", runtimeName: "orchestrator", versionId,
         currentVersionId: versionId, source: `${home}/packages/skill`, sourceStatus: "available" }];
       return buildSessionConfigMetadata({
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         effectiveAdapterConfig: { model: "gpt-5.4-mini", instructionsBundleMode: "managed",
           instructionsRootPath: `${home}/instructions`, instructionsFilePath: `${home}/instructions/AGENTS.md`,
           instructionsEntryFile: "AGENTS.md", orchestratorRuntimeSkills: runtimeSkills },
@@ -2755,11 +2755,11 @@ describe("effective run session config freshness", () => {
     await fs.writeFile(path.join(root, "AGENTS.md"), body);
     const config = { model: "gpt-5.4-mini", instructionsBundleMode: "managed", instructionsRootPath: root,
       instructionsFilePath: path.join(root, "AGENTS.md"), instructionsEntryFile: "AGENTS.md" };
-    const before = await buildSessionConfigMetadata({ adapterType: "paperclip_runner", effectiveAdapterConfig: config });
+    const before = await buildSessionConfigMetadata({ adapterType: "orchestrator_runner", effectiveAdapterConfig: config });
     await fs.rm(root, { recursive: true });
     const managedInstructions = { entryFile: "AGENTS.md", contentHash: "sha256:" + createHash("sha256").update(body).digest("hex") };
     const metadata = (contentHash = managedInstructions.contentHash, model = config.model, retainManagedInstructionPaths = false) =>
-      buildSessionConfigMetadata({ adapterType: "paperclip_runner", effectiveAdapterConfig: { ...config, model },
+      buildSessionConfigMetadata({ adapterType: "orchestrator_runner", effectiveAdapterConfig: { ...config, model },
         managedInstructions: { ...managedInstructions, contentHash }, retainManagedInstructionPaths });
     const after = await metadata();
     const decide = (current: SessionConfigMetadata, compatible: SessionConfigMetadata[] = []) => resolveTaskSessionConfigFreshness({
@@ -2842,7 +2842,7 @@ describe("stripOrchestratorSessionMetadataFromSessionParams", () => {
       stripOrchestratorSessionMetadataFromSessionParams({
         sessionId: "thread-1",
         cwd: "/tmp/project",
-        paperclipAiCredentialIdentity: "grant:user:generation",
+        orchestratorAiCredentialIdentity: "grant:user:generation",
         __orchestratorConfiguredModel: "gpt-5.4-mini",
         __orchestratorConfigFingerprint: "v1:sha256:abc",
         __orchestratorConfigFingerprintVersion: 1,
@@ -2858,7 +2858,7 @@ describe("stripOrchestratorSessionMetadataFromSessionParams", () => {
 
 describe("isTaskSessionCredentialCompatible", () => {
   it("retains the server-owned identity even when the Codex codec drops it", () => {
-    const saved = { sessionId: "thread-1", paperclipAiCredentialIdentity: "grant:user:generation" };
+    const saved = { sessionId: "thread-1", orchestratorAiCredentialIdentity: "grant:user:generation" };
     const decoded = codexSessionCodec.deserialize(saved);
     expect(decoded).toEqual({ sessionId: "thread-1" });
     expect(isTaskSessionCredentialCompatible(saved, "grant:user:generation")).toBe(true);
@@ -2868,9 +2868,9 @@ describe("isTaskSessionCredentialCompatible", () => {
     undefined,
     null,
     {},
-    { paperclipAiCredentialIdentity: "other-grant:user:generation" },
-    { paperclipAiCredentialIdentity: "grant:other-user:generation" },
-    { paperclipAiCredentialIdentity: "grant:user:new-generation" },
+    { orchestratorAiCredentialIdentity: "other-grant:user:generation" },
+    { orchestratorAiCredentialIdentity: "grant:other-user:generation" },
+    { orchestratorAiCredentialIdentity: "grant:user:new-generation" },
   ])("requires the same saved grant, responsible user, and credential generation: %j", (saved) => {
     expect(isTaskSessionCredentialCompatible(saved, "grant:user:generation")).toBe(false);
   });
@@ -2932,7 +2932,7 @@ describe("comment wake batching", () => {
         wakeReason: "issue_commented",
         wakeCommentId: "comment-1",
         wakeCommentIds: ["comment-1"],
-        paperclipWake: {
+        orchestratorWake: {
           latestCommentId: "comment-1",
         },
       },
@@ -2946,7 +2946,7 @@ describe("comment wake batching", () => {
     expect(merged.wakeCommentIds).toEqual(["comment-1", "comment-2"]);
     expect(merged.commentId).toBe("comment-2");
     expect(merged.wakeCommentId).toBe("comment-2");
-    expect(merged.paperclipWake).toBeUndefined();
+    expect(merged.orchestratorWake).toBeUndefined();
   });
 
   it("keeps forceFreshSession sticky once any coalesced wake requests it", () => {
@@ -3406,7 +3406,7 @@ describe("isWorkspaceSyncConflictFailure", () => {
 
 describe("native lifecycle default and saved task sessions", () => {
   const native = (lifecycle: Record<string, unknown>) => buildSessionConfigMetadata({
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
     effectiveAdapterConfig: { provider: "codex", model: "gpt-6.1-sol", codexPermissionMode: "never", ...lifecycle },
   });
 

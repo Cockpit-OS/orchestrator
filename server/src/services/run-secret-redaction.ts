@@ -88,7 +88,7 @@ export function createRunSecretRedactionRegistry(db: Db) {
         eq(heartbeatRuns.companyId, companyId),
         or(
           sql`${heartbeatRuns.contextSnapshot} ->> 'issueId' = ${issueId}`,
-          sql`${heartbeatRuns.contextSnapshot} -> 'paperclipIssue' ->> 'id' = ${issueId}`,
+          sql`${heartbeatRuns.contextSnapshot} -> 'orchestratorIssue' ->> 'id' = ${issueId}`,
         ),
       ));
     return valuesForRuns(rows);

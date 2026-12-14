@@ -73,7 +73,7 @@ function webLeaseBinding(lease: typeof environmentLeases.$inferSelect) {
 
 async function databaseFacts(db: Db, input: Scope, lock: boolean, webOnly = false) {
   const [selection] = await db.select().from(agentTaskSessions).where(and(eq(agentTaskSessions.companyId, input.companyId),
-    eq(agentTaskSessions.id, input.selectedSessionId), eq(agentTaskSessions.adapterType, "paperclip_runner")));
+    eq(agentTaskSessions.id, input.selectedSessionId), eq(agentTaskSessions.adapterType, "orchestrator_runner")));
   if (!selection?.lastRunId || !/^[a-f0-9]{64}$/.test(input.scopeDigest)) fail();
   const [anchor] = await db.select().from(heartbeatRuns).where(and(eq(heartbeatRuns.companyId, input.companyId),
     eq(heartbeatRuns.agentId, selection.agentId), eq(heartbeatRuns.id, selection.lastRunId)));
@@ -335,7 +335,7 @@ async function captureAuthorityHistory(db: Db, facts: Awaited<ReturnType<typeof 
     if (runner) {
       if (runner.type !== "file") fail();
       const state = JSON.parse(runner.content);
-      if (state.schema !== "paperclip.runner.durable.state.v1" || state.lifecycle !== "suspended"
+      if ((state.schema !== "orchestrator.runner.durable.state.v1") || state.lifecycle !== "suspended"
         || Object.entries(identity).some(([key, value]) => state[key] !== value)) fail();
     }
     epochs.push(epoch);

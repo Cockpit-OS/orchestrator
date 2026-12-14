@@ -72,10 +72,10 @@ export interface CodexModelContextSnapshot {
 }
 
 export interface CodexRunMetadata {
-  schema: "paperclip.runner.codex.metadata.v1";
+  schema: "orchestrator.runner.codex.metadata.v1";
   fixtureName: string;
   identity: {
-    schema: "paperclip.prp.identity.v1";
+    schema: "orchestrator.prp.identity.v1";
     companyId: string;
     issueId: string;
     runId: string;
@@ -89,7 +89,7 @@ export interface CodexRunMetadata {
 }
 
 export interface CodexRunTrace {
-  schema: "paperclip.runner.codex.trace.v1";
+  schema: "orchestrator.runner.codex.trace.v1";
   metadata: CodexRunMetadata;
   context: CodexModelContextSnapshot;
   events: PrpEvent[];

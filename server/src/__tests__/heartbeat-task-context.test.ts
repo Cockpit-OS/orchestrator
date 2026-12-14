@@ -106,7 +106,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     expect(context.orchestratorTaskMarkdownCompact).toContain("Wake comment canary");
     expect(context.orchestratorTaskMarkdownAssignmentCompact).not.toContain("Assignment description canary");
     expect(context.orchestratorTaskMarkdownAssignmentCompact).not.toContain("Wake comment canary");
-    for (const key of ["paperclipIssue", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownAssignment", "orchestratorTaskMarkdownCompact", "orchestratorTaskMarkdownAssignmentCompact"]) {
+    for (const key of ["orchestratorIssue", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownAssignment", "orchestratorTaskMarkdownCompact", "orchestratorTaskMarkdownAssignmentCompact"]) {
       expect(JSON.stringify(context[key])).not.toContain(secret);
     }
     expect(context.orchestratorTaskCommunicationGuidance).toBe(FAST_RESPONSE_AGENT_GUIDANCE);
@@ -137,7 +137,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     try {
       const { context } = await execute(f, { wakeCommentId: commentId, wakeCommentIds: [commentId] });
       expect(context.orchestratorWakeComment).toMatchObject({ id: commentId, body: "selected wake canary" });
-      expect(context.paperclipWake).toMatchObject({ comments: [{ id: commentId, body: "selected wake canary" }] });
+      expect(context.orchestratorWake).toMatchObject({ comments: [{ id: commentId, body: "selected wake canary" }] });
     } finally {
       inspectPreparation.delete(f.agentId);
       select.mockRestore();
@@ -174,7 +174,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       services: { issuesSvc: { getAncestors: async () => [] }, getPinnedSkillTestContext: async () => null },
     });
     expect(context.orchestratorWakeComment).toMatchObject({ id: commentId, body: "", presentation: null, metadata: null });
-    expect(context.paperclipWake).toMatchObject({ comments: [{ id: commentId, body: "", presentation: null, metadata: null }] });
+    expect(context.orchestratorWake).toMatchObject({ comments: [{ id: commentId, body: "", presentation: null, metadata: null }] });
     expect(context.orchestratorTaskMarkdown).not.toContain("deleted wake canary");
   });
 
@@ -212,7 +212,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       policy: { trustPreset: { kind: "standard" }, experimentalInstanceSettings: {} },
       services: { issuesSvc: { getAncestors: async () => [] }, getPinnedSkillTestContext: async () => null },
     });
-    expect(JSON.stringify(context.paperclipWake)).not.toContain("other issue canary");
+    expect(JSON.stringify(context.orchestratorWake)).not.toContain("other issue canary");
     expect(context.orchestratorWakeComment).toBeUndefined();
   });
 

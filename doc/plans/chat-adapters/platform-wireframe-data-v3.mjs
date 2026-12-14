@@ -6,7 +6,7 @@ const interactionAnnotations = {
     "Maya acknowledges inside a Slack thread, making the thread—not the channel—the visible conversation boundary.",
     "Orchestrator creates exactly one assigned issue and shows its Slack source, external participant, and publication state.",
     "Ari continues by replying in the same thread without another mention; files and actions remain in that context.",
-    "Maya's safe progress and final answer publish in the thread; failures offer retry or a Orchestrator link."
+    "Maya's safe progress and final answer publish in the thread; failures offer retry or an Orchestrator link."
   ],
   "18": [
     "Ari mentions the bot in an existing GitHub issue, PR conversation, or inline review thread.",
@@ -27,7 +27,7 @@ const interactionAnnotations = {
     "In a privacy-on group, @maya starts work and replying to Maya continues; unrelated group traffic is not consumed.",
     "A forum topic can bind one issue through message_thread_id when the bot is present and allowed.",
     "Orchestrator shows the active issue and makes the linear-chat boundary explicit instead of implying a Slack-style native thread.",
-    "Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with a Orchestrator link."
+    "Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with an Orchestrator link."
   ]
 };
 

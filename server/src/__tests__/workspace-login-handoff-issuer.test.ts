@@ -13,7 +13,7 @@ import { resolveManagedWorkspaceIdentity } from "../services/managed-workspace-i
 import { WORKSPACE_HANDOFF_TICKET_QUERY_PARAM } from "../auth/workspace-login-handoff.js";
 import type { probeManagedWorkspaceReadiness } from "../services/managed-workspace-identity.js";
 
-const INSTANCE_ID = "pap-17572-live-workspace-aa11bb22cc33";
+const INSTANCE_ID = "orc-17572-live-workspace-aa11bb22cc33";
 const EXECUTION_WORKSPACE_ID = "ews-live-1";
 const COMPANY_ID = "company-1";
 const RUNTIME_URL = "https://workspace.example.ts.net:42013/";
@@ -97,7 +97,7 @@ describe("issueWorkspaceLoginHandoff", () => {
       companyId: COMPANY_ID,
       executionWorkspace: { id: EXECUTION_WORKSPACE_ID, cwd },
       actor: { userId: "user-1", userEmail: "operator@example.com", source: "session" },
-      next: "/PAP/issues/PAP-17572",
+      next: "/ORC/issues/ORC-17572",
       probe,
     });
 
@@ -128,7 +128,7 @@ describe("issueWorkspaceLoginHandoff", () => {
     expect(verification.ok && verification.payload).toMatchObject({
       sub: "user-1",
       email: "operator@example.com",
-      next: "/PAP/issues/PAP-17572",
+      next: "/ORC/issues/ORC-17572",
     });
     // Readiness is probed against the origin the user will be sent to, not a
     // separately configured address.

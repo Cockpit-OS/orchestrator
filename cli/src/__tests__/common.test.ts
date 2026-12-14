@@ -188,8 +188,8 @@ describe("inferContentTypeFromPath", () => {
 
 describe("apiPath", () => {
   it("encodes dynamic path segments", () => {
-    expect(apiPath`/api/issues/${"PAP-1/child"}/comments/${"needs review?"}`)
-      .toBe("/api/issues/PAP-1%2Fchild/comments/needs%20review%3F");
+    expect(apiPath`/api/issues/${"ORC-1/child"}/comments/${"needs review?"}`)
+      .toBe("/api/issues/ORC-1%2Fchild/comments/needs%20review%3F");
   });
 
   it("rejects empty dynamic path segments", () => {

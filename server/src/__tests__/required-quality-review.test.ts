@@ -32,7 +32,7 @@ const support = await getEmbeddedPostgresTestSupport();
   async function fixture(required = true) {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), userId = "local-board";
     await db.insert(companies).values({ id: companyId, name: "Quality", issuePrefix: `Q${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Writer", status: "idle", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Writer", status: "idle", adapterType: "orchestrator_runner" });
     const [task] = await db.insert(issues).values({ id: issueId, companyId, title: "Review outputs", status: "in_progress", assigneeAgentId: agentId,
       createdByUserId: userId, reviewPolicy: null,
       executionPolicy: required ? executionPolicyRecord({ requiredQualityReview: requirement }) : null }).returning();

@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import type { Db } from "@cockpit-orchestrator/db";
 import { activityLog, agents, agentWakeupRequests, caseEvents, caseHandoffs, cases, companies, environmentLeases, heartbeatRunEvents, heartbeatRuns, issueComments, issues, nativeRunFinalizations } from "@cockpit-orchestrator/db";
@@ -626,10 +627,10 @@ describe.skipIf(!runControlPostgresSupport.supported)("heartbeat run-control dat
           scope: "run", reasonCode: "cancellation_run_only", dispatchState: proof === "unacknowledged" ? "pending" : "acknowledged", dispatched: true,
           intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
         }, workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-          schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId],
+          schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId],
         } },
     }).returning();
-    const receipt = { schema: "paperclip.remote-termination.v1", companyId: company.id, runId, leaseId,
+    const receipt = { schema: "orchestrator.remote-termination.v1", companyId: company.id, runId, leaseId,
       provider: "daytona", providerLeaseId: proof === "wrong_allocation" ? randomUUID() : providerLeaseId,
       state: "stopped", confirmedAt: new Date().toISOString() };
     await db.insert(environmentLeases).values({ id: leaseId, companyId: company.id, issueId: issue.id, heartbeatRunId: runId,
@@ -704,7 +705,7 @@ describe.skipIf(!runControlPostgresSupport.supported)("heartbeat run-control dat
       const terminalError = terminalProof === "natural_error" ? { code: "cursor_cloud_error", message: "Cursor Cloud run failed" }
         : terminalProof === "natural_expired" ? { code: "cursor_cloud_expired", message: "Cursor Cloud run expired" }
         : terminalProof === "local_failure" ? { code: "process_lost", message: "Synthetic local process loss" } : null;
-      const event = { schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: terminalType,
+      const event = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType: terminalType,
         sourceKind: "runner", sourceInstanceId: runnerId, sourceEventId: `${runnerId}:${runId}:1`, sourceSeq: 1,
         runId, turnId: "api-stop-turn", normalizedSessionId: proof === "foreign_terminal" ? randomUUID() : sessionId,
         emittedAt: terminalAt.toISOString(), priority: 1,

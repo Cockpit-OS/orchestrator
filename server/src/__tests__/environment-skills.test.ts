@@ -51,15 +51,15 @@ describeDatabase("environment managed skills", () => {
     environment = { driver: "plugin", config: { pluginKey: manifest.id, driverKey: "desktop", driverConfig: {} } };
   });
   it("installs the company skill and delivers its versioned files through runtime sync and the native snapshot", async () => {
-    const config = { paperclipSkillSync: { desiredSkills: [] } };
+    const config = { orchestratorSkillSync: { desiredSkills: [] } };
     const [selection, concurrent] = await Promise.all([environmentSkillConfig(db, companyId, environment, config), environmentSkillConfig(db, companyId, environment, config)]);
     expect(concurrent).toEqual(selection);
     const selected = selection.config;
     const [skill] = await db.select().from(companySkills).where(and(eq(companySkills.companyId, companyId), eq(companySkills.key, `plugin/fixture-${pluginId}/computer-use`)));
-    expect(selected).toMatchObject({ paperclipSkillSync: { desiredSkills: [skill.key] } });
-    expect(config.paperclipSkillSync.desiredSkills).toEqual([]);
+    expect(selected).toMatchObject({ orchestratorSkillSync: { desiredSkills: [skill.key] } });
+    expect(config.orchestratorSkillSync.desiredSkills).toEqual([]);
     const [env] = await db.insert(environments).values({ name: "Desktop", ...environment }).returning();
-    const [agent] = await db.insert(agents).values({ companyId, name: "Worker", adapterType: "paperclip_runner", defaultEnvironmentId: env.id,
+    const [agent] = await db.insert(agents).values({ companyId, name: "Worker", adapterType: "orchestrator_runner", defaultEnvironmentId: env.id,
       lifecycleRequiredPluginIds: [pluginId], adapterConfig: config }).returning();
     const state = await pluginAgentRuntimeState(db, pluginId, companyId, agent.id);
     expect(state!.skills).toEqual([expect.objectContaining({ key: skill.key, runtimeName: expect.stringMatching(/^plugin-.*-computer-use--/), versionId: expect.any(String) })]);
@@ -83,7 +83,7 @@ describeDatabase("environment managed skills", () => {
     expect((await pluginAgentRuntimeState(db, pluginId, companyId, agent.id, env.id))!.skills).toEqual(state!.skills);
     await expect(environmentSkillConfig(db, companyId, environment, config)).rejects.toThrow(/pinned Git commit/);
     await db.update(plugins).set({ manifestJson: manifest }).where(eq(plugins.id, pluginId));
-    const pinned = { paperclipSkillSync: { desiredSkills: [{ key: skill.key, versionId: state!.skills[0].versionId }] } };
+    const pinned = { orchestratorSkillSync: { desiredSkills: [{ key: skill.key, versionId: state!.skills[0].versionId }] } };
     expect((await environmentSkillConfig(db, companyId, environment, pinned)).config).toEqual(pinned);
     await db.update(companySkills).set({ markdown: "Agent customization" }).where(eq(companySkills.id, skill.id));
     await environmentSkillConfig(db, companyId, environment, config);
@@ -91,8 +91,8 @@ describeDatabase("environment managed skills", () => {
   });
   it("installs and refreshes environment skills through lifecycle reconciliation before any run", async () => {
     const [env] = await db.insert(environments).values({ name: randomUUID(), ...environment }).returning();
-    const [agent] = await db.insert(agents).values({ companyId, name: "Background worker", adapterType: "paperclip_runner", defaultEnvironmentId: env.id,
-      lifecycleRequiredPluginIds: [pluginId], adapterConfig: { paperclipSkillSync: { desiredSkills: [] } } }).returning();
+    const [agent] = await db.insert(agents).values({ companyId, name: "Background worker", adapterType: "orchestrator_runner", defaultEnvironmentId: env.id,
+      lifecycleRequiredPluginIds: [pluginId], adapterConfig: { orchestratorSkillSync: { desiredSkills: [] } } }).returning();
     expect((await pluginAgentRuntimeState(db, pluginId, companyId, agent.id))!.skills).toEqual([]);
     const states = await Promise.all([1, 2].map(() => pluginAgentRuntimeState(db, pluginId, companyId, agent.id, undefined, true)));
     expect(states[0]!.skills).toEqual(states[1]!.skills);
@@ -123,7 +123,7 @@ describeDatabase("environment managed skills", () => {
   });
   it("queues background delivery for inherited defaults and changed environment requirements", async () => {
     const [env] = await db.insert(environments).values({ name: randomUUID(), ...environment }).returning();
-    const [agent] = await db.insert(agents).values({ companyId, name: "Inherited worker", adapterType: "paperclip_runner", lifecycleRequiredPluginIds: [pluginId] }).returning();
+    const [agent] = await db.insert(agents).values({ companyId, name: "Inherited worker", adapterType: "orchestrator_runner", lifecycleRequiredPluginIds: [pluginId] }).returning();
     const events = () => db.select().from(resourceLifecycleEvents).where(and(eq(resourceLifecycleEvents.companyId, companyId), eq(resourceLifecycleEvents.resourceType, "agent_runtime")));
     let before = (await events()).length;
     await instanceSettingsService(db).update({ defaultEnvironmentId: env.id });
@@ -157,17 +157,17 @@ describeDatabase("environment managed skills", () => {
   it("delivers the required plugin skill and reports a same-name company assignment as shadowed", async () => {
     const name = `plugin-${pluginId}-computer-use`;
     const original = await companySkillService(db).createLocalSkill(companyId, { name, markdown: `---\nname: ${name}\n---\nCompany instructions.\n` });
-    const config = { paperclipSkillSync: { desiredSkills: [original.key] } };
+    const config = { orchestratorSkillSync: { desiredSkills: [original.key] } };
     const [env] = await db.insert(environments).values({ name: randomUUID(), ...environment }).returning();
-    const [agent] = await db.insert(agents).values({ companyId, name: "Conflicting worker", adapterType: "paperclip_runner", defaultEnvironmentId: env.id,
+    const [agent] = await db.insert(agents).values({ companyId, name: "Conflicting worker", adapterType: "orchestrator_runner", defaultEnvironmentId: env.id,
       lifecycleRequiredPluginIds: [pluginId], adapterConfig: config }).returning();
     const state = await pluginAgentRuntimeState(db, pluginId, companyId, agent.id, undefined, true);
     const key = `plugin/fixture-${pluginId}/computer-use`;
     expect(state!.skills.map(skill => skill.key)).toEqual([key]);
     expect(state!.shadowedSkills).toEqual([{ key: original.key, shadowedBy: key }]);
     for (const reference of [name, original.key.toUpperCase(), `${name}--${createHash("sha256").update(original.key).digest("hex").slice(0, 10)}`]) {
-      const aliased = await environmentSkillConfig(db, companyId, environment, { paperclipSkillSync: { desiredSkills: [reference] } });
-      expect(aliased.config).toMatchObject({ paperclipSkillSync: { desiredSkills: [key] } });
+      const aliased = await environmentSkillConfig(db, companyId, environment, { orchestratorSkillSync: { desiredSkills: [reference] } });
+      expect(aliased.config).toMatchObject({ orchestratorSkillSync: { desiredSkills: [key] } });
       expect(aliased.shadowedSkills).toEqual(state!.shadowedSkills);
     }
     expect((await db.select().from(companySkills).where(eq(companySkills.id, original.id)))[0]).toMatchObject({ markdown: original.markdown, slug: original.slug });

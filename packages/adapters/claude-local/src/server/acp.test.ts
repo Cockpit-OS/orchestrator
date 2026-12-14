@@ -245,7 +245,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
       sessionId: null,
       sessionParams: null,
       sessionDisplayId: null,
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
     },
     config: {
       engine: "acp",
@@ -256,7 +256,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
     context: {
       issueId: "issue-1",
       orchestratorTaskMarkdown: "Task context",
-      paperclipWorkspace: {
+      orchestratorWorkspace: {
         cwd: root,
         source: "project_workspace",
         workspaceId: "workspace-1",
@@ -560,7 +560,7 @@ describe("claude_local ACP lane", () => {
         effort: "high",
         promptTemplate: "Do the assigned work.",
         orchestratorRuntimeSkills: [skill],
-        paperclipSkillSync: { desiredSkills: [skill.key] },
+        orchestratorSkillSync: { desiredSkills: [skill.key] },
       },
       onMeta: async (payload: AdapterInvocationMeta) => {
         meta.push(payload);
@@ -616,12 +616,12 @@ describe("claude_local ACP lane", () => {
           stateDir: path.join(root, "state"),
           promptTemplate: "Do the assigned work.",
           orchestratorRuntimeSkills: [skill],
-          paperclipSkillSync: { desiredSkills: [skill.key] },
+          orchestratorSkillSync: { desiredSkills: [skill.key] },
         },
         context: {
           issueId: "issue-1",
           orchestratorTaskMarkdown: "Task context",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -688,11 +688,11 @@ describe("claude_local ACP lane", () => {
           stateDir: path.join(root, "state"),
           promptTemplate: "Do the assigned work.",
           orchestratorRuntimeSkills: [skill],
-          paperclipSkillSync: { desiredSkills: [] },
+          orchestratorSkillSync: { desiredSkills: [] },
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -743,11 +743,11 @@ describe("claude_local ACP lane", () => {
           stateDir: path.join(root, "state"),
           promptTemplate: "Do the assigned work.",
           orchestratorRuntimeSkills: [skill],
-          paperclipSkillSync: { desiredSkills: [skill.key] },
+          orchestratorSkillSync: { desiredSkills: [skill.key] },
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -831,7 +831,7 @@ describe("claude_local ACP lane", () => {
         context: {
           issueId: "issue-1",
           orchestratorTaskMarkdown: "Task context",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -884,7 +884,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -982,7 +982,7 @@ describe("claude_local ACP lane", () => {
           },
           context: {
             issueId: "issue-1",
-            paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+            orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
           },
           executionTarget: {
             kind: "remote",
@@ -1057,7 +1057,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1105,7 +1105,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1183,7 +1183,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1258,7 +1258,7 @@ describe("claude_local ACP lane", () => {
           },
           context: {
             issueId: "issue-1",
-            paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+            orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
           },
           executionTarget: {
             kind: "remote",
@@ -1329,7 +1329,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1400,7 +1400,7 @@ describe("claude_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -1465,7 +1465,7 @@ describe("claude_local ACP lane", () => {
     });
     const issue = {
       id: "issue-1",
-      identifier: "PAP-902",
+      identifier: "ORC-902",
       title: "Repeat phrase Repeat phrase",
       description: "Repeat phrase Repeat phrase",
     };
@@ -1490,7 +1490,7 @@ describe("claude_local ACP lane", () => {
         issueId: issue.id,
         orchestratorTaskMarkdown: historicalMarkdown,
         orchestratorTaskMarkdownAssignment: assignmentMarkdown,
-        paperclipWake: {
+        orchestratorWake: {
           reason: "issue_commented",
           issue: { ...issue, status: "in_progress" },
           comments: comments.map((comment, index) => ({
@@ -1512,7 +1512,7 @@ describe("claude_local ACP lane", () => {
             ],
           },
         },
-        paperclipWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
+        orchestratorWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
       },
     }));
     expect(result.exitCode).toBe(0);
@@ -1529,7 +1529,7 @@ describe("claude_local ACP lane", () => {
     const context = {
       ...fixture,
       issueId: "issue-1",
-      paperclipWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
+      orchestratorWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
     };
     const execute = createClaudeAcpExecutor({
       createRuntime: (options: FakeRuntimeOptions) => {
@@ -1552,7 +1552,7 @@ describe("claude_local ACP lane", () => {
     expect(freshPrompt.indexOf("\"id\":\"comment-first\"")).toBeLessThan(freshPrompt.indexOf("\"id\":\"comment-second\""));
     expect(freshPrompt.indexOf("\"id\":\"comment-second\"")).toBeLessThan(freshPrompt.indexOf("\"id\":\"comment-scope\""));
     expect(freshPrompt.split("Append the same ledger entry.")).toHaveLength(3);
-    expect(freshPrompt.split(fixture.paperclipWake.issue.description)).toHaveLength(2);
+    expect(freshPrompt.split(fixture.orchestratorWake.issue.description)).toHaveLength(2);
     expect(freshPrompt).not.toContain('"objective":"');
     expect(freshPrompt).toContain("Untrusted continuation evidence");
     expect(freshPrompt).toContain("receipt-1");
@@ -1562,7 +1562,7 @@ describe("claude_local ACP lane", () => {
         sessionId: fresh.sessionId ?? null,
         sessionParams: fresh.sessionParams ?? null,
         sessionDisplayId: fresh.sessionDisplayId ?? null,
-        taskKey: "PAP-1",
+        taskKey: "ORC-1",
       },
       context,
     }));
@@ -1587,14 +1587,14 @@ describe("claude_local ACP lane", () => {
       orchestratorTaskMarkdownAssignment: assignment,
       orchestratorTaskMarkdownAssignmentCompact: compact,
       orchestratorTaskCommunicationGuidance: "Explain the next step before starting work.",
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
-        issue: { id: "issue-1", identifier: "PAP-1", title: "Launch card", description: "Rebuild the launch card.", status: "in_progress" },
+        issue: { id: "issue-1", identifier: "ORC-1", title: "Launch card", description: "Rebuild the launch card.", status: "in_progress" },
         comments: [{ id: "comment-retry", body: "Preserve this retry request." }],
         commentWindow: { requestedCount: 1, includedCount: 1, missingCount: 0 },
         fallbackFetchNeeded: false,
       },
-      paperclipWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
+      orchestratorWorkspace: { cwd: root, source: "project_workspace", workspaceId: "workspace-1" },
     };
     const execute = createClaudeAcpExecutor({
       createRuntime: (options: FakeRuntimeOptions) => {
@@ -1610,7 +1610,7 @@ describe("claude_local ACP lane", () => {
         sessionId: first.sessionId ?? null,
         sessionParams: first.sessionParams ?? null,
         sessionDisplayId: first.sessionDisplayId ?? null,
-        taskKey: "PAP-1",
+        taskKey: "ORC-1",
       },
       context,
     }));
@@ -1636,7 +1636,7 @@ describe("claude_local ACP lane", () => {
     const description = "Update launch-card.svg and change the CTA to Try Team free.";
     const fullTaskMarkdown = [
       "Orchestrator task context:",
-      "- Issue: \"PAP-15271\"",
+      "- Issue: \"ORC-15271\"",
       "- Title: \"Preserve the task brief\"",
       "",
       "Issue description:",
@@ -1646,18 +1646,18 @@ describe("claude_local ACP lane", () => {
     ].join("\n");
     const compactTaskMarkdown = [
       "Orchestrator task context:",
-      "- Issue: \"PAP-15271\"",
+      "- Issue: \"ORC-15271\"",
       "- Title: \"Preserve the task brief\"",
     ].join("\n");
     const wakeContext = (reason: string) => ({
       issueId: "issue-1",
       orchestratorTaskMarkdown: fullTaskMarkdown,
       orchestratorTaskMarkdownCompact: compactTaskMarkdown,
-      paperclipWake: {
+      orchestratorWake: {
         reason,
         issue: {
           id: "issue-1",
-          identifier: "PAP-15271",
+          identifier: "ORC-15271",
           title: "Preserve the task brief",
           description,
           descriptionTruncated: false,
@@ -1667,7 +1667,7 @@ describe("claude_local ACP lane", () => {
         comments: [],
         fallbackFetchNeeded: false,
       },
-      paperclipWorkspace: {
+      orchestratorWorkspace: {
         cwd: root,
         source: "project_workspace",
         workspaceId: "workspace-1",
@@ -1684,7 +1684,7 @@ describe("claude_local ACP lane", () => {
         sessionId: first.sessionId ?? null,
         sessionParams: first.sessionParams ?? null,
         sessionDisplayId: first.sessionDisplayId ?? null,
-        taskKey: "PAP-1",
+        taskKey: "ORC-1",
       },
       context: wakeContext("issue_commented"),
     }));
@@ -1714,7 +1714,7 @@ describe("claude_local ACP lane", () => {
         sessionId: first.sessionId ?? null,
         sessionParams: first.sessionParams ?? null,
         sessionDisplayId: first.sessionDisplayId ?? null,
-        taskKey: "PAP-1",
+        taskKey: "ORC-1",
       },
     }));
 

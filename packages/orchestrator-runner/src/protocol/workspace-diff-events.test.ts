@@ -4,7 +4,7 @@ import { validatePrpEvent, type PrpEvent } from "./replay-contract.js";
 
 function workspaceEvent(eventType: "workspace.change.updated" | "workspace.diff.recorded"): PrpEvent {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `workspace:${eventType}`,
     sourceSeq: eventType === "workspace.change.updated" ? 1 : 2,
     sourceInstanceId: "runner-1",
@@ -54,7 +54,7 @@ describe("PRP workspace change events", () => {
 
   it("validates a canonical individual workspace-file reference", () => {
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "workspace:file:1",
       sourceSeq: 1,
       sourceInstanceId: "runner-1",

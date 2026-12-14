@@ -2100,7 +2100,7 @@ class CodexAcpxSession implements HarnessSession {
     }
     const sourceSeq = this.#sourceSequence + 1;
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `${this.#sourceInstanceId}:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: this.#sourceInstanceId,
@@ -2491,7 +2491,7 @@ function reportRetainedAcpxCleanupFailure(
   const errorName = input.error instanceof Error ? input.error.name : "Error";
   process.emitWarning(
     JSON.stringify({
-      schema: "paperclip.runner.retained_cleanup_failure.v1",
+      schema: "orchestrator.runner.retained_cleanup_failure.v1",
       resource: input.resource,
       attempt: input.attempt,
       errorName,

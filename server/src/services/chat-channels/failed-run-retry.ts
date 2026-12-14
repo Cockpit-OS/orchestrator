@@ -253,7 +253,7 @@ export function createChatFailedRunRetry(db: Db, options: ChatFailedRunRetryOpti
       (!failedRetry && !workspacePreparation && run.errorCode !== "setup_failed") ||
       run.status !== "failed" || !run.finishedAt ||
       (failedRetry && run.sessionIdBefore !== null) ||
-      (dispatchOnlyProfile && JSON.stringify(run.runnerProfileJson) !== JSON.stringify({ adapterDispatch: { adapterType: "paperclip_runner" } })) ||
+      (dispatchOnlyProfile && JSON.stringify(run.runnerProfileJson) !== JSON.stringify({ adapterDispatch: { adapterType: "orchestrator_runner" } })) ||
       !diagnostic || run.error !== diagnostic ||
       (workspacePreparation && run.usageJson !== null &&
         Object.keys(run.usageJson).some(key => key !== "ledgerScope")) ||
@@ -938,7 +938,7 @@ export function createChatFailedRunRetry(db: Db, options: ChatFailedRunRetryOpti
         !Array.isArray(result.attentionRequests) ||
         result.attentionRequests.length !== 0 ||
         continuation?.kind !== "response_wake" ||
-        terminal?.schema !== "paperclip.prp.terminal.v1" ||
+        (terminal?.schema !== "orchestrator.prp.terminal.v1") ||
         terminal.turnTerminalState !== "completed" ||
         terminal.runTerminalState !== "succeeded" ||
         terminal.reportedWorkDisposition !== "yielded"

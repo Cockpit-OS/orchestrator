@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../services/workspace-restore-recovery-state.js";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
@@ -55,7 +56,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
     await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "IPH",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
-      adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });
+      adapterType: "orchestrator_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });
     await db.insert(environments).values({ id: environmentId, name: "Sandbox", driver: "sandbox", status: "active",
       config: { provider: "fake" } });
     await db.insert(authUsers).values({ id: "local-board", name: "Local operator", email: "local-board@example.invalid",
@@ -97,7 +98,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
       controllerBootId: controller.bootId, controllerProcess: controller.process,
       scheduledRetryAttempt: 1, scheduledRetryReason: "transient_failure",
       contextSnapshot: { issueId },
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { stopReason: "interrupted", cancellation: { reason: "Server shutdown interrupted execution",
         source: "shutdown", expected: true, initiator: { type: "system" }, recordedAt: finishedAt.toISOString() } } });
     const released = options.leaseReleased !== false;
@@ -105,7 +106,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
       status: released ? "released" : "pending_cleanup", cleanupStatus: released ? "success" : "failed",
       leasePolicy: "reuse_by_environment", provider: "fake", providerLeaseId,
       releasedAt: released ? new Date(finishedAt.getTime() + 2_000) : null,
-      metadata: released ? { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId, runId,
+      metadata: released ? { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId, runId,
         leaseId, provider: "fake", providerLeaseId, state: "stopped", confirmedAt: finishedAt.toISOString() } } : {} });
     const [hold] = await db.insert(issueRecoveryActions).values({ companyId, sourceIssueId: issueId,
       kind: "execution_reconciliation", cause: "legacy_execution_requires_reconciliation",
@@ -163,7 +164,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
       interruptedPreparation({ holdEvidence: { explicitUserContinuation: { actorId: "board-user" } } })],
     ["it is a workspace-restore hold owned by restore recovery", async () =>
       interruptedPreparation({ holdEvidence: { workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] } } })],
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [] } } })],
   ] as const)("keeps the hold when %s", async (_label, arrange) => {
     const f = await arrange();
     const before = await hold(f.holdId);

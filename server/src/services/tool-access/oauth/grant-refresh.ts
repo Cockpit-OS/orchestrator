@@ -58,7 +58,7 @@ export function createOAuthGrantRefresh(db: Db, { now, store, leases, currentClo
       typeof oauth.tokenUrl === "string" ? oauth.tokenUrl : null;
     if (
       connection.authKind === "oauth" &&
-      connection.credentialSource === "paperclip_vault" &&
+      connection.credentialSource === "orchestrator_vault" &&
       isOrchestratorCloudConnectorStrategy(oauth.strategy)
     ) {
       const grantOauth = oauthGrantConfig(initialGrant);
@@ -249,7 +249,7 @@ export function createOAuthGrantRefresh(db: Db, { now, store, leases, currentClo
     }
     if (
       connection.authKind !== "oauth" ||
-      connection.credentialSource !== "paperclip_vault" ||
+      connection.credentialSource !== "orchestrator_vault" ||
       !oauthTokenUrl ||
       !oauthProvider
     ) {

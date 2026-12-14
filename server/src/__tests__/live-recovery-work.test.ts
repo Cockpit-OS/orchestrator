@@ -407,7 +407,7 @@ describe("residual recovery production matrix", () => {
       await persistHeartbeatRunProcessMetadata(db, runId, { pid: child.pid!, processGroupId: child.pid!, startedAt: recordedAt, targetKind: "local" });
       await db.insert(nativeRunFinalizations).values({ companyId: f.companyId, issueId: f.issue.id, runId, phase: "committed" });
       const appendTerminal = async (target: typeof db = db) => {
-        const terminal = { schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: "turn.interrupted",
+        const terminal = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType: "turn.interrupted",
           sourceKind: "runner", sourceInstanceId: runnerId, sourceEventId: `${runnerId}:${runId}:1`, sourceSeq: 1,
           runId, turnId: "stopped-turn", normalizedSessionId: sessionId, emittedAt: new Date().toISOString(), priority: 1,
           payload: { status: "interrupted", error: null, ...(mode === "unproven_terminal" ? { providerTerminalObserved: false } : {}) } };
@@ -704,7 +704,7 @@ describe("residual recovery production matrix", () => {
     expect((await getLease(lease.id)).leasePolicy).toBe("retain_on_failure");
     expect((await getLease(lease.id)).metadata?.workspaceRestoreRecovery).toBeTruthy();
     expect((await getLease(lease.id)).providerLeaseId).toBe(lease.providerLeaseId);
-    expect((await getLease(lease.id)).metadata).toMatchObject({ workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", runId: run.id } });
+    expect((await getLease(lease.id)).metadata).toMatchObject({ workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", runId: run.id } });
     await quiet();
   });
   it("settles stranded agent status at its saved grace", async () => {

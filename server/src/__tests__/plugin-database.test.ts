@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import llmWikiManifest from "../../../packages/plugins/plugin-llm-wiki/src/manifest.js";
 import {
   companies,
   createDb,
@@ -400,47 +402,27 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
     await tempDb?.cleanup();
   });
 
-  async function createPluginPackage(manifest: OrchestratorPluginManifestV1, migrationSql: string) {
+  async function createPluginPackage(manifest: OrchestratorPluginManifestV1, migrationSql?: string) {
     const packageRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-package-"));
     packageRoots.push(packageRoot);
     const migrationsDir = path.join(packageRoot, manifest.database!.migrationsDir);
     await mkdir(migrationsDir, { recursive: true });
-    await writeFile(path.join(migrationsDir, "001_init.sql"), migrationSql, "utf8");
+    if (migrationSql !== undefined) {
+      await writeFile(path.join(migrationsDir, "001_init.sql"), migrationSql, "utf8");
+    }
     return packageRoot;
-  }
-
-  function llmWikiManifest(): OrchestratorPluginManifestV1 {
-    return {
-      id: llmWikiPluginKey,
-      apiVersion: 1,
-      version: "0.1.0",
-      displayName: "LLM Wiki",
-      description: "Local-file LLM Wiki plugin.",
-      author: "Orchestrator",
-      categories: ["automation", "ui"],
-      capabilities: [
-        "database.namespace.migrate",
-        "database.namespace.read",
-        "database.namespace.write",
-      ],
-      entrypoints: { worker: "./dist/worker.js" },
-      database: {
-        namespaceSlug: "llm_wiki",
-        migrationsDir: "migrations",
-        coreReadTables: ["companies", "issues", "projects", "agents"],
-      },
-    };
   }
 
   async function createInstallablePluginPackage(
     pluginManifest: OrchestratorPluginManifestV1,
-    migrationSql: string,
+    migrationSql?: string,
+    packageName = pluginManifest.id,
   ) {
     const packageRoot = await createPluginPackage(pluginManifest, migrationSql);
     await writeFile(
       path.join(packageRoot, "package.json"),
       JSON.stringify({
-        name: pluginManifest.id,
+        name: packageName,
         version: pluginManifest.version,
         type: "module",
         orchestratorPlugin: { manifest: "./manifest.js" },
@@ -520,24 +502,131 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
     expect(migrations).toHaveLength(2);
   });
 
-  it("applies the bundled LLM Wiki migrations through the production validator", async () => {
-    const pluginManifest = llmWikiManifest();
-    const repoRoot = path.basename(process.cwd()) === "server" ? path.resolve(process.cwd(), "..") : process.cwd();
-    const packageRoot = path.join(repoRoot, "packages", "plugins", "plugin-llm-wiki");
-    const namespace = derivePluginDatabaseNamespace(pluginManifest.id, pluginManifest.database?.namespaceSlug);
-    const pluginId = await installPluginRecord(pluginManifest);
+  it("installs the branded LLM Wiki package into an empty database", async () => {
+    const packageName = "@cockpit-orchestrator/plugin-llm-wiki";
+    const packageRoot = await createInstallablePluginPackage(llmWikiManifest, undefined, packageName);
+    const migrations = fileURLToPath(new URL("../../../packages/plugins/plugin-llm-wiki/migrations/", import.meta.url));
+    await cp(migrations, path.join(packageRoot, "migrations"), { recursive: true });
+    const loader = pluginLoader(db, { enableLocalFilesystem: false, enableNpmDiscovery: false });
 
-    await pluginDatabaseService(db).applyMigrations(pluginId, pluginManifest, packageRoot);
+    await loader.installPlugin({ localPath: packageRoot });
 
-    const migrations = await db
-      .select()
-      .from(pluginMigrations)
-      .where(and(eq(pluginMigrations.pluginId, pluginId), eq(pluginMigrations.status, "applied")));
-    expect(migrations.map((migration) => migration.migrationKey)).toEqual([
-      "001_llm_wiki.sql",
-      "002_orchestrator_distillation.sql",
-      "003_spaces.sql",
+    const [installed] = await db.select().from(plugins).where(eq(plugins.pluginKey, llmWikiPluginKey));
+    expect(installed?.packageName).toBe(packageName);
+    expect(await pluginDatabaseService(db).getRuntimeNamespace(installed!.id)).toBe("plugin_llm_wiki_e0b02831b6");
+    const applied = await db.select({ key: pluginMigrations.migrationKey, status: pluginMigrations.status })
+      .from(pluginMigrations).where(eq(pluginMigrations.pluginId, installed!.id)).orderBy(pluginMigrations.migrationKey);
+    expect(applied).toEqual([
+      { key: "001_llm_wiki.sql", status: "applied" },
+      { key: "002_orchestrator_distillation.sql", status: "applied" },
+      { key: "003_spaces.sql", status: "applied" },
     ]);
+  });
+
+  it("preserves Wiki spaces and cursors across Orchestrator plugin updates and rollback", async () => {
+    const pluginManifest = llmWikiManifest;
+    expect(pluginManifest.id).toBe(llmWikiPluginKey);
+    const bundledMigrations = fileURLToPath(new URL("../../../packages/plugins/plugin-llm-wiki/migrations/", import.meta.url));
+    const packageName = "@cockpit-orchestrator/plugin-llm-wiki";
+    const initialRoot = await createInstallablePluginPackage(pluginManifest, undefined, packageName);
+    const nextVersion = "0.2.0";
+    const updatedRoot = await createInstallablePluginPackage(
+      { ...pluginManifest, version: nextVersion },
+      undefined,
+      packageName,
+    );
+    await cp(bundledMigrations, path.join(initialRoot, "migrations"), { recursive: true });
+    await cp(bundledMigrations, path.join(updatedRoot, "migrations"), { recursive: true });
+
+    const loader = pluginLoader(db, { enableLocalFilesystem: false, enableNpmDiscovery: false });
+    await loader.installPlugin({ localPath: initialRoot });
+    const [installed] = await db.select().from(plugins).where(eq(plugins.pluginKey, llmWikiPluginKey));
+    expect(installed).toMatchObject({ packageName, version: pluginManifest.version });
+    const pluginId = installed.id;
+    const pluginDb = pluginDatabaseService(db);
+    const namespace = "plugin_llm_wiki_e0b02831b6";
+    expect(await pluginDb.getRuntimeNamespace(pluginId)).toBe(namespace);
+
+    const readMigrationHistory = () =>
+      db
+        .select({
+          migrationKey: pluginMigrations.migrationKey,
+          checksum: pluginMigrations.checksum,
+          status: pluginMigrations.status,
+        })
+        .from(pluginMigrations)
+        .where(eq(pluginMigrations.pluginId, pluginId))
+        .orderBy(pluginMigrations.migrationKey);
+    const history = await readMigrationHistory();
+    expect(history).toEqual([
+      {
+        migrationKey: "001_llm_wiki.sql",
+        checksum: "5e488236b77e3ea1afaa7e76c874ae154a6e24bd8e0f04bdfc57f6033268ecde",
+        status: "applied",
+      },
+      {
+        migrationKey: "002_orchestrator_distillation.sql",
+        checksum: "6a7c3c0e899c38425868aa1884615d03b1d305089533447bddabab407f8d08a4",
+        status: "applied",
+      },
+      {
+        migrationKey: "003_spaces.sql",
+        checksum: "24d0894045668de6cbd4b7dcce1b28af5c8d7a79a0c02b07b899f8bc21c5c099",
+        status: "applied",
+      },
+    ]);
+
+    const companyId = randomUUID();
+    const spaceId = randomUUID();
+    const cursorId = randomUUID();
+    const settings = { orchestratorIngestion: { enabled: true } };
+    await db.insert(companies).values({
+      id: companyId,
+      name: "Retained Wiki",
+      issuePrefix: "WIK",
+      requireBoardApprovalForNewAgents: false,
+    });
+    await pluginDb.execute(
+      pluginId,
+      `INSERT INTO ${namespace}.wiki_spaces (id, company_id, slug, display_name, settings) VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [spaceId, companyId, "retained", "Existing Wiki Space", JSON.stringify(settings)],
+    );
+    await pluginDb.execute(
+      pluginId,
+      `INSERT INTO ${namespace}.orchestrator_distillation_cursors (id, company_id, wiki_id, space_id, source_scope, scope_key, pending_event_count) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [cursorId, companyId, "default", spaceId, "company", "retained", 17],
+    );
+    const expectRetainedWiki = async (version: string, pendingEventCount: number) => {
+      const [record] = await db.select().from(plugins).where(eq(plugins.pluginKey, llmWikiPluginKey));
+      expect(record).toMatchObject({ id: pluginId, packageName, version });
+      expect(await pluginDb.getRuntimeNamespace(pluginId)).toBe(namespace);
+      expect(await readMigrationHistory()).toEqual(history);
+      const spaces = await pluginDb.query(
+        pluginId,
+        `SELECT display_name, settings FROM ${namespace}.wiki_spaces WHERE id = $1`,
+        [spaceId],
+      );
+      expect(spaces).toEqual([{ display_name: "Existing Wiki Space", settings }]);
+      const cursors = await pluginDb.query(
+        pluginId,
+        `SELECT source_kind, pending_event_count FROM ${namespace}.orchestrator_distillation_cursors WHERE id = $1`,
+        [cursorId],
+      );
+      expect(cursors).toEqual([{ source_kind: "orchestrator_issue_history", pending_event_count: pendingEventCount }]);
+    };
+
+    const upgraded = await loader.upgradePlugin(pluginId, { localPath: updatedRoot });
+    await pluginDb.applyMigrations(pluginId, upgraded.newManifest, upgraded.discovered.packagePath);
+    await expectRetainedWiki(nextVersion, 17);
+    await pluginDb.execute(
+      pluginId,
+      `UPDATE ${namespace}.orchestrator_distillation_cursors SET pending_event_count = $1 WHERE id = $2`,
+      [18, cursorId],
+    );
+
+    const rolledBack = await loader.upgradePlugin(pluginId, { localPath: initialRoot });
+    await pluginDb.applyMigrations(pluginId, rolledBack.newManifest, rolledBack.discovered.packagePath);
+    await expectRetainedWiki(pluginManifest.version, 18);
 
     const constraintRows = Array.from(
       await db.execute(
@@ -566,9 +655,6 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
       ]),
     );
     expect(constraints).not.toContain("wiki_pages_company_id_wiki_id_path_key");
-    expect(constraints).not.toContain("paperclip_distillation_cursor_company_id_wiki_id_source_sco_key");
-    expect(constraints).not.toContain("paperclip_distillation_work_i_company_id_wiki_id_idempotenc_key");
-    expect(constraints).not.toContain("paperclip_page_bindings_company_id_wiki_id_page_path_key");
     expect(uniqueColumnSets).not.toContain("wiki_pages:company_id,wiki_id,path");
     expect(uniqueColumnSets).not.toContain("orchestrator_distillation_cursors:company_id,wiki_id,source_scope,scope_key,source_kind");
     expect(uniqueColumnSets).not.toContain("orchestrator_distillation_work_items:company_id,wiki_id,idempotency_key");

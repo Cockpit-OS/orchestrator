@@ -51,7 +51,7 @@ export function antigravityNoLaunchReceipt(run: Row, lease: Row, resources: Anti
     || !instant(requestedAt) || !instant(settledAt) || Date.parse(requestedAt) > Date.parse(settledAt)
     || ["processPid", "processGroupId", "processStartedAt", "runnerInstanceId", "nativeSessionId", "driverKind", "completionContractId"].some(key => run[key] !== null)
     || !profile || Object.keys(profile).length !== 1 || !profile.adapterDispatch || Object.keys(profile.adapterDispatch).length !== 1
-    || profile.adapterDispatch.adapterType !== "paperclip_runner" || prior?.captured || prior?.identityChanged || (prior?.journal.length ?? 0) > 0
+    || profile.adapterDispatch.adapterType !== "orchestrator_runner" || prior?.captured || prior?.identityChanged || (prior?.journal.length ?? 0) > 0
     || environment?.id !== resources.environmentId || environment.driver !== "local" || !uuid(environment.leaseId)
     || lease.id !== environment.leaseId || lease.companyId !== resources.companyId || lease.heartbeatRunId !== run.id
     || lease.environmentId !== resources.environmentId || !["released", "expired"].includes(lease.status)
@@ -135,7 +135,7 @@ export async function prepareAntigravityJourney(api: ConnectionApi, config: Anti
     || policy.remainingAmount <= 0 || policy.pendingRunCount > 0 || (policy.unpricedUsagePolicy !== "allow" && policy.unpricedEventCount > 0))))
     throw new ConnectionBlock("blocked_target", "company_budget_admission_blocked");
   const adapters = await api.get<Row[]>(`/api/adapters?${new URLSearchParams({ companyId: company.id, environmentId: environment.id })}`);
-  const runner = adapters.find(adapter => adapter.type === "paperclip_runner");
+  const runner = adapters.find(adapter => adapter.type === "orchestrator_runner");
   if (!runner?.loaded || runner.disabled || !runner.candidateHarnesses?.some((candidate: Row) => candidate.agent === "antigravity" && candidate.model === ANTIGRAVITY_JOURNEY_MODEL))
     throw new ConnectionBlock("blocked_target", "trusted_antigravity_candidate_admission_required");
   const accounting = companyPolicies.map((policy: Row) => ({ scopeType: "company", amount: policy.amount, remainingAmount: policy.remainingAmount,
@@ -330,7 +330,7 @@ export async function cleanupAntigravityJourney(input: {
             || (run.controllerLeaseExpiresAt !== null && !instant(run.controllerLeaseExpiresAt))
             || ["processPid", "processGroupId", "processStartedAt", "runnerInstanceId", "nativeSessionId", "driverKind", "completionContractId"].some(key => run[key] !== null)
             || !profile || Object.keys(profile).length !== 1 || !profile.adapterDispatch || Object.keys(profile.adapterDispatch).length !== 1
-            || profile.adapterDispatch.adapterType !== "paperclip_runner" || receipt?.captured || receipt?.identityChanged || (receipt?.journal.length ?? 0) > 0
+            || profile.adapterDispatch.adapterType !== "orchestrator_runner" || receipt?.captured || receipt?.identityChanged || (receipt?.journal.length ?? 0) > 0
             || environment?.id !== resources.environmentId || environment.driver !== "local") throw new ConnectionFailure("cleanup_no_launch_receipt_unconfirmed");
           const leaseId = environment.leaseId;
           if (typeof leaseId !== "string") throw new ConnectionFailure("cleanup_lease_identity_missing");

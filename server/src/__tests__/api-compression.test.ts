@@ -24,7 +24,7 @@ function issueListFixture(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     id: `issue-${index}`,
     companyId: "company-1",
-    identifier: `PAP-${index + 1}`,
+    identifier: `ORC-${index + 1}`,
     title: `Synthetic issue list row ${index}`,
     description: "repeatable payload used to prove API compression on the hot issue-list response",
     status: index % 2 === 0 ? "in_progress" : "todo",

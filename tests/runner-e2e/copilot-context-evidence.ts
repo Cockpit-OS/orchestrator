@@ -68,7 +68,7 @@ function readSemanticBootstrap(rows: readonly unknown[], origin: CopilotToolNoti
   const frame = (r: Row) => {
     const e = rec(rec(r.payload).prpEvent);
     if (r.companyId !== root.companyId || r.runId !== origin.runId || !Number.isSafeInteger(r.seq) || r.seq < 1
-      || e.schema !== "paperclip.prp.event.v1" || e.sourceKind !== "runner" || e.eventType !== r.eventType
+      || e.schema !== "orchestrator.prp.event.v1" || e.sourceKind !== "runner" || e.eventType !== r.eventType
       || e.runId !== origin.runId || e.turnId !== origin.turnId || e.normalizedSessionId !== base.normalizedSessionId
       || typeof base.normalizedSessionId !== "string" || !base.normalizedSessionId || e.sourceInstanceId !== base.sourceInstanceId
       || typeof base.sourceInstanceId !== "string" || !base.sourceInstanceId || r.sourceInstanceId !== e.sourceInstanceId
@@ -112,7 +112,7 @@ function readSemanticBootstrap(rows: readonly unknown[], origin: CopilotToolNoti
     // The current sidecar emits its native notice before the durable card.
     // Both origins must precede the exact closure; neither can borrow a later decision.
     const request = rec(rec(frame(requests[0]!).payload).request), resolution = rec(frame(closures[0]!).payload);
-    if (request.schema !== "paperclip.runtime_request.v2" || request.type !== "permission" || request.requestKind !== "permission_approval"
+    if (request.schema !== "orchestrator.runtime_request.v2" || request.type !== "permission" || request.requestKind !== "permission_approval"
       || request.prompt !== operationId || request.turnId !== origin.turnId || request.status !== "pending"
       || !(hasAcpxNativeOrigin(request.origin, "copilot", "session/request_permission") || hasAcpxNativeOrigin(request.origin, "acpx", "session/request_permission")) || resolution.action !== "accept"
       || resolution.requestKind !== "permission_approval" || resolution.turnId !== origin.turnId || closures[0]!.eventType !== "runtime_request.resolved"

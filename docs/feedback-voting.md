@@ -98,11 +98,11 @@ Creates a timestamped directory with:
 feedback-export-20260331T120000Z/
   index.json                    # manifest with summary stats
   votes/
-    PAP-123-a1b2c3d4.json      # vote metadata (one per vote)
+    ORC-123-a1b2c3d4.json      # vote metadata (one per vote)
   traces/
-    PAP-123-e5f6g7h8.json      # Orchestrator feedback envelope (one per trace)
+    ORC-123-e5f6g7h8.json      # Orchestrator feedback envelope (one per trace)
   full-traces/
-    PAP-123-e5f6g7h8/
+    ORC-123-e5f6g7h8/
       bundle.json              # full export manifest for the trace
       ...raw adapter files     # codex / claude / opencode session artifacts when available
 feedback-export-20260331T120000Z.zip
@@ -131,7 +131,7 @@ Open any file in `traces/` to see:
 {
   "id": "trace-uuid",
   "vote": "down",
-  "issueIdentifier": "PAP-123",
+  "issueIdentifier": "ORC-123",
   "issueTitle": "Fix login timeout",
   "targetType": "issue_comment",
   "targetSummary": {
@@ -147,7 +147,7 @@ Open any file in `traces/` to see:
       "body": "Full text of the agent comment..."
     },
     "issue": {
-      "identifier": "PAP-123",
+      "identifier": "ORC-123",
       "title": "Fix login timeout"
     }
   }
@@ -191,7 +191,7 @@ Votes you choose to share are sent to the Telemetry Backend immediately from the
 - App server responsibility: build the bundle, POST it to Telemetry Backend, update trace status
 - Telemetry Backend responsibility: authenticate the request, validate payload shape, compress/store the bundle, return the final object key
 - Retry behavior: failed uploads move to `failed` with an error message in `failureReason`, and the worker retries them on later ticks
-- Default endpoint: when no feedback export backend URL is configured, Orchestrator falls back to `https://telemetry.paperclip.ing`
+- Set `ORCHESTRATOR_FEEDBACK_EXPORT_BACKEND_URL` to the export endpoint. If unset, Orchestrator uses `ORCHESTRATOR_TELEMETRY_BACKEND_URL`. With neither URL configured, shared traces stay local until an endpoint is available.
 - Important nuance: the uploaded object is a snapshot of the full bundle at vote time. If you fetch a local bundle later and the underlying adapter session file has continued to grow, the local regenerated bundle may be larger than the already-uploaded snapshot for that same trace.
 
 Exported objects use a deterministic key pattern so they are easy to inspect:

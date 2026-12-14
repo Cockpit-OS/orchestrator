@@ -1,3 +1,4 @@
+import { BUILT_IN_AGENT_METADATA_KEY } from "../lib/built-in-agent-metadata.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
@@ -261,7 +262,7 @@ describe("company portability", () => {
       id: "company-1",
       name: "Orchestrator",
       description: null,
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       logoAssetId: null,
       logoUrl: null,
       requireBoardApprovalForNewAgents: false,
@@ -284,7 +285,7 @@ describe("company portability", () => {
         adapterType: "claude_local",
         adapterConfig: {
           promptTemplate: "You are ClaudeCoder.",
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: [orchestratorKey],
           },
           instructionsFilePath: "/tmp/ignored.md",
@@ -613,11 +614,11 @@ describe("company portability", () => {
     expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain("metadata:");
     expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain('kind: "github-dir"');
     expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/references/api.md"]).toBeUndefined();
-    expect(asTextFile(exported.files["skills/company/PAP/company-playbook/SKILL.md"])).toContain("# Company Playbook");
-    expect(asTextFile(exported.files["skills/company/PAP/company-playbook/references/checklist.md"])).toContain("# Checklist");
+    expect(asTextFile(exported.files["skills/company/ORC/company-playbook/SKILL.md"])).toContain("# Company Playbook");
+    expect(asTextFile(exported.files["skills/company/ORC/company-playbook/references/checklist.md"])).toContain("# Checklist");
 
     const extension = asTextFile(exported.files[".orchestrator.yaml"]);
-    expect(extension).toContain('schema: "paperclip/v1"');
+    expect(extension).toContain('schema: "orchestrator/v1"');
     expect(extension).not.toContain("promptTemplate");
     expect(extension).not.toContain("instructionsFilePath");
     expect(extension).not.toContain("command:");
@@ -627,7 +628,7 @@ describe("company portability", () => {
     expect(extension).toContain("ANTHROPIC_API_KEY:");
     expect(extension).toContain('requirement: "optional"');
     expect(extension).toContain('default: ""');
-    expect(extension).not.toContain("paperclipSkillSync");
+    expect(extension).not.toContain("orchestratorSkillSync");
     expect(extension).not.toContain("PATH:");
     expect(extension).not.toContain("requireBoardApprovalForNewAgents: true");
     expect(extension).not.toContain("budgetMonthlyCents: 0");
@@ -768,7 +769,7 @@ describe("company portability", () => {
       id: "company-1",
       name: "Orchestrator",
       description: null,
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       logoAssetId: null,
       logoUrl: null,
       requireBoardApprovalForNewAgents: true,
@@ -1062,8 +1063,8 @@ describe("company portability", () => {
       skills: ["company-playbook"],
     });
 
-    expect(exported.files["skills/company/PAP/company-playbook/SKILL.md"]).toBeDefined();
-    expect(asTextFile(exported.files["skills/company/PAP/company-playbook/SKILL.md"])).toContain("# Company Playbook");
+    expect(exported.files["skills/company/ORC/company-playbook/SKILL.md"]).toBeDefined();
+    expect(asTextFile(exported.files["skills/company/ORC/company-playbook/SKILL.md"])).toContain("# Company Playbook");
     expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"]).toBeUndefined();
   });
 
@@ -1081,13 +1082,13 @@ describe("company portability", () => {
     });
 
     expect(exported.warnings).toContainEqual(expect.stringContaining("nonexistent-skill"));
-    expect(exported.files["skills/company/PAP/company-playbook/SKILL.md"]).toBeDefined();
+    expect(exported.files["skills/company/ORC/company-playbook/SKILL.md"]).toBeDefined();
     expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"]).toBeDefined();
   });
 
   it.each(["namespace", "reservation"])("excludes a private API snapshot used as a company logo (%s)", async kind => {
     const storage = { getObject: vi.fn() };
-    companySvc.getById.mockResolvedValue({ id: "company-1", name: "Orchestrator", issuePrefix: "PAP", logoAssetId: "private-logo" });
+    companySvc.getById.mockResolvedValue({ id: "company-1", name: "Orchestrator", issuePrefix: "ORC", logoAssetId: "private-logo" });
     assetSvc.getById.mockResolvedValue({ id: "private-logo", companyId: "company-1",
       objectKey: kind === "namespace" ? "company-1/runner-api/run/private.json" : "assets/companies/private-logo", contentType: "image/png" });
     const db = responseAssetDb(kind === "reservation" ? [{ id: "capture-reservation" }] : []);
@@ -1109,7 +1110,7 @@ describe("company portability", () => {
       id: "company-1",
       name: "Orchestrator",
       description: null,
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       logoAssetId: "logo-1",
       logoUrl: "/api/assets/logo-1/content",
       requireBoardApprovalForNewAgents: true,
@@ -1203,7 +1204,7 @@ describe("company portability", () => {
         compatibility: "compatible",
         fileInventory: [{ path: "SKILL.md", kind: "skill" }],
         metadata: {
-          sourceKind: "paperclip_bundled",
+          sourceKind: "orchestrator_bundled",
           owner: "cockpit-os",
           repo: "orchestrator",
           ref: "0123456789abcdef0123456789abcdef01234567",
@@ -1248,7 +1249,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Write launch task",
         description: "Task body",
         projectId: "project-1",
@@ -1292,7 +1293,7 @@ describe("company portability", () => {
     const portability = companyPortabilityService({} as any);
     const issues = ["issue-1", "issue-2", "issue-3"].map((id, index) => ({
       id,
-      identifier: `PAP-${index + 1}`,
+      identifier: `ORC-${index + 1}`,
       title: `Task ${index + 1}`,
       description: null,
       projectId: null,
@@ -1421,7 +1422,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Write launch task",
         description: "Task body",
         projectId: "project-1",
@@ -1579,7 +1580,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         "projects:",
         "  launch:",
         '    icon: "not-a-project-icon"',
@@ -1653,7 +1654,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Task one",
         description: "Task body",
         projectId: "project-1",
@@ -1727,7 +1728,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Task one",
         description: null,
         projectId: "project-1",
@@ -1742,7 +1743,7 @@ describe("company portability", () => {
       },
       {
         id: "issue-2",
-        identifier: "PAP-2",
+        identifier: "ORC-2",
         title: "Task two",
         description: null,
         projectId: "project-1",
@@ -1757,7 +1758,7 @@ describe("company portability", () => {
       },
       {
         id: "issue-3",
-        identifier: "PAP-3",
+        identifier: "ORC-3",
         title: "Task three",
         description: null,
         projectId: "project-1",
@@ -1782,7 +1783,7 @@ describe("company portability", () => {
     });
 
     expect(exported.warnings).toContain("Project launch workspace Local Scratch was omitted from export because it does not have a portable repoUrl.");
-    expect(exported.warnings).toContain("Tasks pap-1, pap-2, pap-3 reference workspace workspace-1, but that workspace could not be exported portably.");
+    expect(exported.warnings).toContain("Tasks orc-1, orc-2, orc-3 reference workspace workspace-1, but that workspace could not be exported portably.");
     expect(exported.warnings.filter((warning) => warning.includes("workspace reference workspace-1 was omitted from export"))).toHaveLength(0);
     expect(exported.warnings.filter((warning) => warning.includes("could not be exported portably"))).toHaveLength(1);
   });
@@ -1955,7 +1956,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "agents:",
             "  coder:",
             "    adapter:",
@@ -2006,7 +2007,7 @@ describe("company portability", () => {
           },
         },
       }),
-      { strictMode: false, adapterType: "paperclip_runner" },
+      { strictMode: false, adapterType: "orchestrator_runner" },
     );
     expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({
       adapterConfig: expect.objectContaining({
@@ -2063,7 +2064,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "agents:",
             "  coder:",
             "    adapter:",
@@ -2141,7 +2142,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "agents:",
             "  coder:",
             "    adapter:",
@@ -2206,7 +2207,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "agents:",
             "  coder:",
             "    adapter:",
@@ -2259,7 +2260,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        "schema: paperclip/v1",
+        "schema: orchestrator/v1",
         "agents:",
         "  coder:",
         "    adapter:",
@@ -2342,7 +2343,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            'schema: "paperclip/v1"',
+            'schema: "orchestrator/v1"',
             "agents:",
             "  cto:",
             '    reportsToExistingAgentId: "existing-ceo"',
@@ -2652,7 +2653,7 @@ describe("company portability", () => {
         budgetMonthlyCents: 0,
         permissions: {},
         metadata: {
-          paperclipBuiltInAgent: {
+          [BUILT_IN_AGENT_METADATA_KEY]: {
             key: "reflection-coach",
             featureKeys: ["recent-agent-reflection"],
           },
@@ -2788,7 +2789,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         "routines:",
         "  monday-review:",
         '    status: "paused"',
@@ -2985,7 +2986,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         "routines:",
         "  monday-review:",
         "    triggers:",
@@ -3056,7 +3057,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         "routines:",
         "  monday-review:",
         "    triggers:",
@@ -3486,7 +3487,7 @@ describe("company portability", () => {
     }]);
     expect(agentSvc.create).toHaveBeenCalledWith("company-imported", expect.objectContaining({
       adapterConfig: expect.objectContaining({
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [orchestratorKey],
         },
       }),
@@ -3948,7 +3949,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Labelled task",
         description: "Has labels",
         projectId: "project-1",
@@ -4026,7 +4027,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Labelled task",
         description: null,
         projectId: null,
@@ -4108,7 +4109,7 @@ describe("company portability", () => {
             "",
           ].join("\n"),
           ".orchestrator.yaml": [
-            'schema: "paperclip/v1"',
+            'schema: "orchestrator/v1"',
             "tasks:",
             "  kickoff:",
             '    status: "todo"',
@@ -4143,7 +4144,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Alpha task",
         description: "Carries documents, work products, and a monitor",
         projectId: null,
@@ -4161,7 +4162,7 @@ describe("company portability", () => {
       },
       {
         id: "issue-2",
-        identifier: "PAP-2",
+        identifier: "ORC-2",
         title: "Beta task",
         description: "Blocked by Alpha",
         projectId: null,
@@ -4187,13 +4188,13 @@ describe("company portability", () => {
     issueSvc.getRelationSummaries.mockImplementation(async (issueId: string) => {
       if (issueId === "issue-1") {
         return {
-          blockedBy: [relationSummary("issue-outside", "PAP-9", "Outside task")],
-          blocks: [relationSummary("issue-2", "PAP-2", "Beta task")],
+          blockedBy: [relationSummary("issue-outside", "ORC-9", "Outside task")],
+          blocks: [relationSummary("issue-2", "ORC-2", "Beta task")],
         };
       }
       if (issueId === "issue-2") {
         return {
-          blockedBy: [relationSummary("issue-1", "PAP-1", "Alpha task")],
+          blockedBy: [relationSummary("issue-1", "ORC-1", "Alpha task")],
           blocks: [],
         };
       }
@@ -4277,10 +4278,10 @@ describe("company portability", () => {
       include: { company: true, agents: false, projects: false, issues: true },
     });
 
-    expect(asTextFile(exported.files["tasks/pap-1/documents/spec.md"])).toBe("# Spec\n\nDetails.");
+    expect(asTextFile(exported.files["tasks/orc-1/documents/spec.md"])).toBe("# Spec\n\nDetails.");
     const extension = asTextFile(exported.files[".orchestrator.yaml"]);
     expect(extension).toContain("blockedBy:");
-    expect(extension).toContain('"pap-1"');
+    expect(extension).toContain('"orc-1"');
     expect(extension).toContain("workProducts:");
     expect(extension).toContain("monitor:");
     expect(extension).toContain('"Check deploy daily"');
@@ -4292,10 +4293,10 @@ describe("company portability", () => {
     expect(exported.warnings).toContain(
       "1 work product references execution workspaces or runs that are not portable; those references were omitted from the export.",
     );
-    const alphaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-1");
-    const betaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-2");
+    const alphaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-1");
+    const betaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-2");
     expect(alphaEntry?.documents).toEqual([
-      { key: "spec", title: "Spec", format: "markdown", path: "tasks/pap-1/documents/spec.md" },
+      { key: "spec", title: "Spec", format: "markdown", path: "tasks/orc-1/documents/spec.md" },
     ]);
     expect(alphaEntry?.workProducts).toEqual([
       expect.objectContaining({
@@ -4315,7 +4316,7 @@ describe("company portability", () => {
       hadSchedule: true,
     });
     expect(alphaEntry?.blockedBy).toEqual([]);
-    expect(betaEntry?.blockedBy).toEqual(["pap-1"]);
+    expect(betaEntry?.blockedBy).toEqual(["orc-1"]);
 
     companySvc.create.mockResolvedValue({ id: "company-imported", name: "Imported" });
     accessSvc.ensureMembership.mockResolvedValue(undefined);
@@ -4415,7 +4416,7 @@ describe("company portability", () => {
       target: { mode: "new_company", newCompanyName: "Imported" },
       agents: "all",
       collisionStrategy: "rename",
-      selectedFiles: ["COMPANY.md", ".orchestrator.yaml", "tasks/pap-2/TASK.md"],
+      selectedFiles: ["COMPANY.md", ".orchestrator.yaml", "tasks/orc-2/TASK.md"],
     }, "user-1");
 
     expect(issueSvc.importIssues.mock.calls[0]![1]).toHaveLength(1);
@@ -4429,7 +4430,7 @@ describe("company portability", () => {
     expect(workProductSvc.createManyForImport).not.toHaveBeenCalled();
     expect(insertedRelationValues).toEqual([]);
     expect(result.warnings).toContain(
-      "Task pap-2 blocker pap-1 was skipped because that task was not imported.",
+      "Task orc-2 blocker orc-1 was skipped because that task was not imported.",
     );
   });
 
@@ -4451,7 +4452,7 @@ describe("company portability", () => {
       {
         ...baseIssue,
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Alpha task",
         status: "done",
         parentId: null,
@@ -4463,7 +4464,7 @@ describe("company portability", () => {
       {
         ...baseIssue,
         id: "issue-2",
-        identifier: "PAP-2",
+        identifier: "ORC-2",
         title: "Beta task",
         status: "todo",
         parentId: "issue-1",
@@ -4473,7 +4474,7 @@ describe("company portability", () => {
       {
         ...baseIssue,
         id: "issue-3",
-        identifier: "PAP-3",
+        identifier: "ORC-3",
         title: "Gamma task",
         status: "todo",
         parentId: "issue-2",
@@ -4483,7 +4484,7 @@ describe("company portability", () => {
       {
         ...baseIssue,
         id: "issue-4",
-        identifier: "PAP-4",
+        identifier: "ORC-4",
         title: "Delta task",
         status: "todo",
         parentId: "issue-outside",
@@ -4502,16 +4503,16 @@ describe("company portability", () => {
 
     const extension = asTextFile(exported.files[".orchestrator.yaml"]);
     expect(extension).toContain("schemaVersion: 7");
-    expect(extension).toContain('parent: "pap-1"');
+    expect(extension).toContain('parent: "orc-1"');
     expect(extension).toContain('createdAt: "2026-01-01T00:00:00.000Z"');
     expect(exported.warnings).toContain(
       "1 parent relation references a task outside this export and was not included.",
     );
 
-    const alphaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-1");
-    const betaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-2");
-    const gammaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-3");
-    const deltaEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-4");
+    const alphaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-1");
+    const betaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-2");
+    const gammaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-3");
+    const deltaEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-4");
     expect(alphaEntry).toEqual(expect.objectContaining({
       parentSlug: null,
       createdAt: "2026-01-01T00:00:00.000Z",
@@ -4520,8 +4521,8 @@ describe("company portability", () => {
       completedAt: "2026-02-01T00:00:00.000Z",
       cancelledAt: null,
     }));
-    expect(betaEntry?.parentSlug).toBe("pap-1");
-    expect(gammaEntry?.parentSlug).toBe("pap-2");
+    expect(betaEntry?.parentSlug).toBe("orc-1");
+    expect(gammaEntry?.parentSlug).toBe("orc-2");
     // The unexported parent edge is dropped, not carried by raw id.
     expect(deltaEntry?.parentSlug).toBeNull();
     expect(extension).not.toContain("issue-outside");
@@ -4583,7 +4584,7 @@ describe("company portability", () => {
       "tasks/task-b/TASK.md": taskFile("Task B"),
       "tasks/task-c/TASK.md": taskFile("Task C"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         "schemaVersion: 7",
         "tasks:",
         "  task-a:",
@@ -4673,7 +4674,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Attachment task",
         description: null,
         projectId: null,
@@ -4760,7 +4761,7 @@ describe("company portability", () => {
     expect(exported.manifest.blobs).toEqual([
       { sha256: sha, byteSize: 9, contentType: "application/octet-stream" },
     ]);
-    const taskEntry = exported.manifest.issues.find((issue) => issue.slug === "pap-1");
+    const taskEntry = exported.manifest.issues.find((issue) => issue.slug === "orc-1");
     expect(taskEntry?.attachments).toEqual([
       {
         sha256: sha,
@@ -4778,7 +4779,7 @@ describe("company portability", () => {
       },
     ]);
     expect(exported.warnings).toContain(
-      "Attachment notes.bin on task pap-1 was exported under its recomputed content hash because the stored hash did not match.",
+      "Attachment notes.bin on task orc-1 was exported under its recomputed content hash because the stored hash did not match.",
     );
 
     companySvc.create.mockResolvedValue({ id: "company-imported", name: "Imported" });
@@ -4840,7 +4841,7 @@ describe("company portability", () => {
     });
 
     expect(exported.warnings).toContain(
-      "Skipped 2 attachments on task pap-1 because storage is unavailable.",
+      "Skipped 2 attachments on task orc-1 because storage is unavailable.",
     );
     expect(Object.keys(exported.files).some((filePath) => filePath.startsWith("blobs/"))).toBe(false);
     expect(asTextFile(exported.files[".orchestrator.yaml"])).not.toContain("attachments:");
@@ -4954,13 +4955,13 @@ describe("company portability", () => {
 
       expect(issueSvc.addImportedAttachments).not.toHaveBeenCalled();
       expect(result.warnings).toContain(
-        `Task pap-1 attachment notes.bin was skipped because its blob is missing from the package: blobs/${sha}`,
+        `Task orc-1 attachment notes.bin was skipped because its blob is missing from the package: blobs/${sha}`,
       );
       expect(result.warnings).toContain(
-        `Task pap-1 attachment screenshot.png was skipped because its blob is missing from the package: blobs/${sha}`,
+        `Task orc-1 attachment screenshot.png was skipped because its blob is missing from the package: blobs/${sha}`,
       );
       expect(result.warnings).toContain(
-        "Task pap-1 attachment big.bin was skipped because it exceeds this deployment's attachment size limit of 10 bytes.",
+        "Task orc-1 attachment big.bin was skipped because it exceeds this deployment's attachment size limit of 10 bytes.",
       );
     } finally {
       if (previousCap === undefined) {
@@ -4981,7 +4982,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Embedded image task",
         description: description ?? `Intro\n\n![shot](${embeddedAssetUrl(EMBEDDED_ASSET_ID)})`,
         projectId: null,
@@ -5211,7 +5212,7 @@ describe("company portability", () => {
 
     const kept = await portability.exportBundle("company-1", {
       include: { company: true, agents: false, projects: false, issues: true },
-      selectedFiles: ["COMPANY.md", ".orchestrator.yaml", "tasks/pap-1/TASK.md", "tasks/pap-1/documents/spec.md", `blobs/${sha}`],
+      selectedFiles: ["COMPANY.md", ".orchestrator.yaml", "tasks/orc-1/TASK.md", "tasks/orc-1/documents/spec.md", `blobs/${sha}`],
     });
     expect(asTextFile(kept.files[".orchestrator.yaml"])).toContain("embeddedAssets:");
     expect(kept.files[`blobs/${sha}`]).toBeDefined();
@@ -5245,7 +5246,7 @@ describe("company portability", () => {
         "",
       ].join("\n"),
       ".orchestrator.yaml": [
-        'schema: "paperclip/v1"',
+        'schema: "orchestrator/v1"',
         ...extensionLines,
         "tasks:",
         "  kickoff:",
@@ -5368,7 +5369,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Needs disposition",
         description: "System notice source",
         projectId: null,
@@ -5442,7 +5443,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Private board note",
         description: null,
         projectId: null,
@@ -5489,7 +5490,7 @@ describe("company portability", () => {
     issueSvc.list.mockResolvedValue([
       {
         id: "issue-1",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Private board note",
         description: null,
         projectId: null,
@@ -5549,7 +5550,7 @@ describe("company portability", () => {
       }),
     ]));
     expect(result.warnings).toContain(
-      "Comment on task pap-1 was imported as a system comment because no importing user was available.",
+      "Comment on task orc-1 was imported as a system comment because no importing user was available.",
     );
   });
 
@@ -5667,7 +5668,7 @@ describe("company portability", () => {
           "COMPANY.md": "---\nname: Import\nincludes:\n  - projects/app/PROJECT.md\n---\n",
           "projects/app/PROJECT.md": "---\nname: App\nslug: app\n---\n\n# App\n",
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "projects:",
             "  app:",
             "    workspaces:",
@@ -5709,7 +5710,7 @@ describe("company portability", () => {
           "COMPANY.md": "---\nname: Import\nincludes:\n  - projects/app/PROJECT.md\n---\n",
           "projects/app/PROJECT.md": "---\nname: App\nslug: app\n---\n\n# App\n",
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "projects:",
             "  app:",
             "    inputs:",
@@ -5757,7 +5758,7 @@ describe("company portability", () => {
           "projects/app/PROJECT.md": "---\nname: App\nslug: app\n---\n\n# App\n",
           "tasks/review/TASK.md": "---\nname: Review\nslug: review\nproject: app\nassignee: ceo\nrecurring: true\n---\n\nReview.",
           ".orchestrator.yaml": [
-            "schema: paperclip/v1",
+            "schema: orchestrator/v1",
             "tasks:",
             "  review:",
             "    executionWorkspaceSettings:",
@@ -6003,7 +6004,7 @@ describe("company portability", () => {
       executionWorkspacePolicy: null, archivedAt: null, workspaces: [],
     }]);
     issueSvc.list.mockResolvedValue([{
-      id: "issue-1", companyId: "company-1", title: "Test task", identifier: "PAP-1",
+      id: "issue-1", companyId: "company-1", title: "Test task", identifier: "ORC-1",
       description: "A test task", status: "todo", priority: "medium",
       assigneeAgentId: "agent-1", projectId: "project-1", projectWorkspaceId: null,
       goalId: null, parentId: null, billingCode: null, labelIds: [],
@@ -6023,7 +6024,7 @@ describe("company portability", () => {
     projectSvc.list.mockResolvedValue([]);
     issueSvc.list.mockResolvedValue([]);
     projectSvc.create.mockResolvedValue({ id: "project-new", companyId: "company-1", urlKey: "testproject" });
-    issueSvc.create.mockResolvedValue({ id: "issue-new", identifier: "PAP-100" });
+    issueSvc.create.mockResolvedValue({ id: "issue-new", identifier: "ORC-100" });
 
     const result = await portability.importBundle({
       source: { type: "inline", rootPath: exported.rootPath, files: exported.files },
@@ -6095,7 +6096,7 @@ describe("company portability", () => {
     runnerTarget.platform = platform;
     runnerTarget.architecture = platform === "darwin" ? "arm64" : "x64";
     const [fixture] = await agentSvc.list();
-    agentSvc.list.mockResolvedValue([{ ...fixture, adapterType: runner === "legacy" ? "codex_local" : "paperclip_runner", adapterConfig: { ...(runner === "orchestrator" ? { provider: "codex" } : {}), model: "gpt-5.4" } }]);
+    agentSvc.list.mockResolvedValue([{ ...fixture, adapterType: runner === "legacy" ? "codex_local" : "orchestrator_runner", adapterConfig: { ...(runner === "orchestrator" ? { provider: "codex" } : {}), model: "gpt-5.4" } }]);
     const portability = companyPortabilityService({} as any);
     const exported = await portability.exportBundle("company-1", { include: { company: false, agents: true, projects: false, issues: false } });
     expect(exported.manifest.agents[0]?.runner).toBe(runner);
@@ -6103,9 +6104,9 @@ describe("company portability", () => {
     agentSvc.list.mockResolvedValue([]);
     agentSvc.create.mockImplementation(async (_companyId: string, input: Record<string, unknown>) => ({ id: "agent-created", ...input }));
     await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files: exported.files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: "rename" }, "user-1");
-    expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: runner === "legacy" ? "codex_local" : "paperclip_runner", runner, adapterConfig: expect.objectContaining(runner === "orchestrator" ? { provider: "codex", model: "gpt-5.4" } : { model: "gpt-5.4" }) }), { createdByUserId: "user-1" });
+    expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: runner === "legacy" ? "codex_local" : "orchestrator_runner", runner, adapterConfig: expect.objectContaining(runner === "orchestrator" ? { provider: "codex", model: "gpt-5.4" } : { model: "gpt-5.4" }) }), { createdByUserId: "user-1" });
     await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files: exported.files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: "rename", adapterOverrides: { claudecoder: { adapterType: "codex_local", adapterConfig: { model: "gpt-5.5" } } } }, "user-1");
-    expect(agentSvc.create).toHaveBeenLastCalledWith("company-1", expect.objectContaining({ adapterType: runner === "legacy" ? "codex_local" : "paperclip_runner", runner, adapterConfig: expect.objectContaining({ model: "gpt-5.5" }) }), { createdByUserId: "user-1" });
+    expect(agentSvc.create).toHaveBeenLastCalledWith("company-1", expect.objectContaining({ adapterType: runner === "legacy" ? "codex_local" : "orchestrator_runner", runner, adapterConfig: expect.objectContaining({ model: "gpt-5.5" }) }), { createdByUserId: "user-1" });
   });
 
   it("rejects an invalid package runner without selecting a default or creating an agent", async () => {
@@ -6118,9 +6119,9 @@ describe("company portability", () => {
   });
 
   it.each([
-    { action: "create", platform: "linux", expectedType: "paperclip_runner" },
+    { action: "create", platform: "linux", expectedType: "orchestrator_runner" },
     { action: "update", platform: "linux", expectedType: "codex_local" },
-    { action: "create", platform: "darwin", expectedType: "paperclip_runner" },
+    { action: "create", platform: "darwin", expectedType: "orchestrator_runner" },
     { action: "update", platform: "darwin", expectedType: "codex_local" },
     { action: "create", platform: "win32", expectedType: "codex_local" },
   ])("applies qualified Codex defaults only to new imports without a runner ($platform/$action)", async ({ action, platform, expectedType }) => {
@@ -6135,28 +6136,28 @@ describe("company portability", () => {
     agentSvc.create.mockImplementation(async (_companyId: string, input: Record<string, unknown>) => ({ id: "agent-created", ...input }));
     agentSvc.update.mockImplementation(async (id: string, input: Record<string, unknown>) => ({ id, ...fixture, ...input }));
     await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: action === "update" ? "replace" : "rename" }, "user-1");
-    if (action === "create") expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: expectedType, adapterConfig: expect.objectContaining(expectedType === "paperclip_runner" ? { provider: "codex" } : { model: "gpt-5.4" }) }), { createdByUserId: "user-1" });
+    if (action === "create") expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: expectedType, adapterConfig: expect.objectContaining(expectedType === "orchestrator_runner" ? { provider: "codex" } : { model: "gpt-5.4" }) }), { createdByUserId: "user-1" });
     else expect(agentSvc.update).toHaveBeenCalledWith("agent-1", expect.objectContaining({ adapterType: "codex_local", adapterConfig: expect.objectContaining({ model: "gpt-5.4" }) }));
   });
 
   it.each([
     { existingRunner: "legacy", existingHarness: "codex_local", expectedType: "codex_local", platform: "linux" },
     { existingRunner: "legacy", existingHarness: "codex_local", expectedType: "codex_local", platform: "darwin" },
-    { existingRunner: "orchestrator", existingHarness: "codex_local", expectedType: "paperclip_runner", platform: "linux" },
-    { existingRunner: "orchestrator", existingHarness: "codex_local", expectedType: "paperclip_runner", platform: "darwin" },
-    { existingRunner: "legacy", existingHarness: "claude_local", expectedType: "paperclip_runner", platform: "linux" },
+    { existingRunner: "orchestrator", existingHarness: "codex_local", expectedType: "orchestrator_runner", platform: "linux" },
+    { existingRunner: "orchestrator", existingHarness: "codex_local", expectedType: "orchestrator_runner", platform: "darwin" },
+    { existingRunner: "legacy", existingHarness: "claude_local", expectedType: "orchestrator_runner", platform: "linux" },
   ])("keeps execution on same-harness replace-import edits and defaults genuine changes ($existingRunner/$existingHarness/$platform)", async ({ existingRunner, existingHarness, expectedType, platform }) => {
     runnerTarget.platform = platform;
     runnerTarget.architecture = platform === "darwin" ? "arm64" : "x64";
     const [fixture] = await agentSvc.list();
-    const existing = { ...fixture, adapterType: existingRunner === "orchestrator" ? "paperclip_runner" : existingHarness, adapterConfig: { ...(existingRunner === "orchestrator" ? { provider: "codex" } : {}), model: existingHarness === "codex_local" ? "gpt-5.4" : "claude-sonnet-4-6" } };
+    const existing = { ...fixture, adapterType: existingRunner === "orchestrator" ? "orchestrator_runner" : existingHarness, adapterConfig: { ...(existingRunner === "orchestrator" ? { provider: "codex" } : {}), model: existingHarness === "codex_local" ? "gpt-5.4" : "claude-sonnet-4-6" } };
     agentSvc.list.mockResolvedValue([existing]);
     const portability = companyPortabilityService({} as any);
     const exported = await portability.exportBundle("company-1", { include: { company: false, agents: true, projects: false, issues: false } });
     const files = { ...exported.files, ".orchestrator.yaml": asTextFile(exported.files[".orchestrator.yaml"]).replace(/\n\s+runner: "(?:legacy|orchestrator)"/, "") };
     agentSvc.update.mockImplementation(async (id: string, input: Record<string, unknown>) => ({ id, ...existing, ...input }));
     await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: "replace", adapterOverrides: { claudecoder: { adapterType: "codex_local", adapterConfig: { model: "gpt-5.5" } } } }, "user-1");
-    expect(agentSvc.update).toHaveBeenCalledWith("agent-1", expect.objectContaining({ adapterType: expectedType, adapterConfig: expect.objectContaining({ model: "gpt-5.5", ...(expectedType === "paperclip_runner" ? { provider: "codex" } : {}) }) }));
+    expect(agentSvc.update).toHaveBeenCalledWith("agent-1", expect.objectContaining({ adapterType: expectedType, adapterConfig: expect.objectContaining({ model: "gpt-5.5", ...(expectedType === "orchestrator_runner" ? { provider: "codex" } : {}) }) }));
     expect(agentSvc.create).not.toHaveBeenCalled();
   });
 
@@ -6170,17 +6171,17 @@ describe("company portability", () => {
       include: { company: false, agents: true, projects: false, issues: false },
       target: { mode: "existing_company" as const, companyId: "company-1" },
       agents: "all" as const, collisionStrategy: "rename" as const,
-      adapterOverrides: { claudecoder: { adapterType: "paperclip_runner", adapterConfig: { provider: "openai_dot", allowUnmeteredProvider: true, lifecycleMode: "per_turn" } } },
+      adapterOverrides: { claudecoder: { adapterType: "orchestrator_runner", adapterConfig: { provider: "openai_dot", allowUnmeteredProvider: true, lifecycleMode: "per_turn" } } },
     };
     instanceSettingsSvc.getExperimental.mockResolvedValue({ enableNativeRunner: true, enableOpenAiDot: false });
     await expect(portability.importBundle(input, "user-1")).rejects.toMatchObject({ status: 422, details: { code: "orchestrator_runner_dot_disabled" } });
     expect(agentSvc.create).not.toHaveBeenCalled();
     instanceSettingsSvc.getExperimental.mockResolvedValue({ enableNativeRunner: false, enableOpenAiDot: true });
-    await expect(portability.importBundle({ ...input, adapterOverrides: { claudecoder: { adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "copilot", model: "gpt-5.4" } } } }, "user-1"))
+    await expect(portability.importBundle({ ...input, adapterOverrides: { claudecoder: { adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "copilot", model: "gpt-5.4" } } } }, "user-1"))
       .rejects.toMatchObject({ status: 422, details: { code: "orchestrator_runner_rollout_disabled" } });
     expect(agentSvc.create).not.toHaveBeenCalled();
     await portability.importBundle(input, "user-1");
-    expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: "paperclip_runner", adapterConfig: expect.objectContaining({ provider: "openai_dot", allowUnmeteredProvider: true }) }), { createdByUserId: "user-1" });
+    expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterType: "orchestrator_runner", adapterConfig: expect.objectContaining({ provider: "openai_dot", allowUnmeteredProvider: true }) }), { createdByUserId: "user-1" });
     const createdConfig = agentSvc.create.mock.calls[0]![1].adapterConfig;
     expect(createdConfig.dotBindingId).toBeUndefined();
     const { resolveOrchestratorRunnerProviderProfile } = await import("../services/native-runtime/provider-profile.js");
@@ -6200,11 +6201,11 @@ describe("company portability", () => {
       include: { company: false, agents: true, projects: false, issues: false },
       target: { mode: "existing_company", companyId: "company-1" },
       agents: "all", collisionStrategy: "rename",
-      adapterOverrides: { claudecoder: { adapterType: "paperclip_runner", adapterConfig } },
+      adapterOverrides: { claudecoder: { adapterType: "orchestrator_runner", adapterConfig } },
     }, "user-1");
 
     expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({
-      adapterType: "paperclip_runner", adapterConfig: expect.objectContaining(adapterConfig),
+      adapterType: "orchestrator_runner", adapterConfig: expect.objectContaining(adapterConfig),
     }), { createdByUserId: "user-1" });
   });
 
@@ -6230,7 +6231,7 @@ describe("company portability", () => {
       collisionStrategy: "rename" as const,
       adapterOverrides: {
         claudecoder: {
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           adapterConfig: { provider: "opencode", model: "openrouter/deepseek/deepseek-v4-flash-0731" },
         },
       },
@@ -6238,7 +6239,7 @@ describe("company portability", () => {
 
     await portability.importBundle(request, "user-1");
     expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: expect.objectContaining({ provider: "opencode" }),
     }), { createdByUserId: "user-1" });
 
@@ -6247,7 +6248,7 @@ describe("company portability", () => {
       ...request,
       adapterOverrides: {
         claudecoder: {
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           adapterConfig: {
             provider: "opencode",
             model: "openrouter/deepseek/deepseek-v4-flash-0731",
@@ -6256,13 +6257,13 @@ describe("company portability", () => {
       },
     }, "user-1");
     expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: expect.objectContaining({ provider: "opencode" }),
     }), { createdByUserId: "user-1" });
 
     await portability.importBundle(request, "user-1");
     expect(agentSvc.create).toHaveBeenCalledWith("company-1", expect.objectContaining({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: expect.objectContaining({ provider: "opencode" }),
     }), { createdByUserId: "user-1" });
 
@@ -6270,7 +6271,7 @@ describe("company portability", () => {
       ...request,
       adapterOverrides: {
         claudecoder: {
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           adapterConfig: {
             provider: "claude_managed",
             managedProfileId: "managed-primary",
@@ -6293,7 +6294,7 @@ describe("company portability", () => {
       ...request,
       adapterOverrides: {
         claudecoder: {
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           adapterConfig: {
             provider: "claude_managed",
             managedProfileId: "managed-other-company",

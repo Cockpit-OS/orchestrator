@@ -321,7 +321,7 @@ export function adapterRoutes(options: {
     }
     const result: AdapterInfo[] = registeredAdapters.map((adapter) => ({
       ...buildAdapterInfo(adapter, externalRecords.get(adapter.type), disabledSet, target),
-      ...(candidate && adapter.type === "paperclip_runner" && !disabledSet.has(adapter.type) && !externalRecords.has(adapter.type)
+      ...(candidate && adapter.type === "orchestrator_runner" && !disabledSet.has(adapter.type) && !externalRecords.has(adapter.type)
         ? { candidateHarnesses: [{ agent: "antigravity" as const, model: candidate.model }] } : {}),
     })).sort((a, b) => a.type.localeCompare(b.type));
 

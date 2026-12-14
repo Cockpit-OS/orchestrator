@@ -21,8 +21,8 @@ assert.equal(run.contextSnapshot.orchestratorRuntimePrimaryUrl, services[0].url)
 assert.equal(await fetch(services[0].url).then(response => response.text()), "workspace runtime service ready");
 const issueId = run.contextSnapshot.issueId;
 const issue = await api(`/issues/${issueId}`);
-assert.equal(run.contextSnapshot.paperclipIssue.id, issue.id);
-assert.equal(run.contextSnapshot.paperclipIssue.description, issue.description);
+assert.equal(run.contextSnapshot.orchestratorIssue.id, issue.id);
+assert.equal(run.contextSnapshot.orchestratorIssue.description, issue.description);
 // The fixture's title equals its description; compact prompts keep the title.
 const descriptionSection = `\nIssue description:\n\`\`\`text\n${issue.description}\n\`\`\``;
 assert(run.contextSnapshot.orchestratorTaskMarkdown.includes(descriptionSection));

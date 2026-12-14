@@ -514,7 +514,7 @@ describe("runner E2E catalog", () => {
     expect(
       openRouterBreadthProfiles.every(
         (profile) =>
-          profile.adapterType === "paperclip_runner" &&
+          profile.adapterType === "orchestrator_runner" &&
           profile.provider === "opencode" &&
           profile.model.startsWith("openrouter/") &&
           profile.supportedEnvironments.join(",") === "local" &&

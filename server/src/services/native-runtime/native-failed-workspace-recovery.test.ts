@@ -39,7 +39,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
   async function seed() {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Native workspace", issuePrefix: companyId.slice(0, 8) });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Preserve unfinished files", status: "in_progress", assigneeAgentId: agentId });
     const [run] = await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId, nativeIssueId: issueId,
       runtimeMode: "native", status: "failed", nativePhase: "terminal_failure", errorCode: "adapter_failed",
@@ -175,7 +175,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       await vi.waitFor(async () => {
         await vi.advanceTimersByTimeAsync(100);
         expect((await readRun(f.runId)).resultJson).toMatchObject({
-          workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] },
+          workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [f.lease.id] },
         });
       }, { timeout: 5000 });
       expect((await readLease(f.lease.id)).leasePolicy).toBe("retain_on_failure");

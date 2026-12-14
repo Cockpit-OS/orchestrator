@@ -68,7 +68,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
           companyId,
           name: "Executor",
           role: "engineer",
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
         });
       await db
         .insert(issues)
@@ -182,7 +182,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     });
     it("carries completed work across an agent handoff using the interrupted run", async () => {
       const nextAgentId = randomUUID();
-      await db.insert(agents).values({ id: nextAgentId, companyId, name: "Replacement", role: "engineer", adapterType: "paperclip_runner" });
+      await db.insert(agents).values({ id: nextAgentId, companyId, name: "Replacement", role: "engineer", adapterType: "orchestrator_runner" });
       await db.update(issues).set({ assigneeAgentId: nextAgentId }).where(eq(issues.id, issueId));
       await db.update(heartbeatRuns).set({ status: "cancelled", resultJson: {
         nativeResult: { summary: "Created draft.md with three approved names." },

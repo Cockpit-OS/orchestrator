@@ -908,7 +908,7 @@ nested text, editor-created content, and exact binary bytes. The oracle checks t
 current files, a stopped-run save receipt, and absence of newly appended history.
 The first task also publishes a small verification receipt for the normal
 completion contract; the personal files stay in the agent directory.
-After a Orchestrator restart, a fresh task must upload a downloaded proof attachment
+After an Orchestrator restart, a fresh task must upload a downloaded proof attachment
 containing independent saved nonces absent from its prompt. A third task edits its
 private copy while the browser edits the same current file. The later run sync
 must win for that changed file, preserve an unrelated board-created file, and
@@ -3166,8 +3166,8 @@ marked synthetic task screenshots can enter the public projection.
 
 ## Repository skill packages
 
-The explicit `repository-skills` suite imports the private
-`paperclipai/poteto-stack` repository through the production GitHub Sources UI,
+The explicit `repository-skills` suite imports the private repository named by
+`ORCHESTRATOR_SKILL_TEST_REPOSITORY` (`owner/repository`) through the production GitHub Sources UI,
 selects `architect` and `bro` in repository mode, and assigns those imported
 skills to a production-default Codex agent. It disables the source connection
 before creating the task through the browser. No fixture copies the repository

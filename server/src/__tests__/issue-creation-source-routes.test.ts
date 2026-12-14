@@ -35,7 +35,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
     database = await startEmbeddedPostgresTestDatabase("orchestrator-creation-source-");
     db = createDb(database.connectionString);
     await db.insert(companies).values([
-      { id: companyId, name: "Orchestrator", issuePrefix: "PAP", defaultResponsibleUserId: "board-user", requireBoardApprovalForNewAgents: false },
+      { id: companyId, name: "Orchestrator", issuePrefix: "ORC", defaultResponsibleUserId: "board-user", requireBoardApprovalForNewAgents: false },
       { id: otherCompanyId, name: "Other", issuePrefix: "OTH", defaultResponsibleUserId: "board-user", requireBoardApprovalForNewAgents: false },
     ]);
     await db.insert(agents).values([
@@ -44,10 +44,10 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
       { id: foreignAgentId, companyId: otherCompanyId, name: "Other QA", role: "qa", adapterType: "codex_local", status: "active" },
     ]);
     await db.insert(issues).values([
-      { id: sourceId, companyId, title: "Verify Tailscale fix", identifier: "PAP-168", issueNumber: 168, status: "in_progress", assigneeAgentId: qaAgentId, createdByAgentId: engineerAgentId },
-      { id: conversationId, companyId, title: "Chat with QA", identifier: "PAP-170", issueNumber: 170, status: "in_review", assigneeAgentId: qaAgentId, conversationAgentId: qaAgentId, conversationUserId: "board-user", conversationState: "waiting" },
-      { id: privateSourceId, companyId, title: "Private finding", identifier: "PAP-171", issueNumber: 171, status: "in_progress", visibility: "private", privacyRootIssueId: privateSourceId, assigneeAgentId: qaAgentId },
-      { id: protectedSourceId, companyId, title: "Protected task", identifier: "PAP-172", issueNumber: 172, status: "in_progress", assigneeAgentId: qaAgentId, executionPolicy: { authorizationPolicy: { assignmentPolicy: { mode: "protected" } } } },
+      { id: sourceId, companyId, title: "Verify Tailscale fix", identifier: "ORC-168", issueNumber: 168, status: "in_progress", assigneeAgentId: qaAgentId, createdByAgentId: engineerAgentId },
+      { id: conversationId, companyId, title: "Chat with QA", identifier: "ORC-170", issueNumber: 170, status: "in_review", assigneeAgentId: qaAgentId, conversationAgentId: qaAgentId, conversationUserId: "board-user", conversationState: "waiting" },
+      { id: privateSourceId, companyId, title: "Private finding", identifier: "ORC-171", issueNumber: 171, status: "in_progress", visibility: "private", privacyRootIssueId: privateSourceId, assigneeAgentId: qaAgentId },
+      { id: protectedSourceId, companyId, title: "Protected task", identifier: "ORC-172", issueNumber: 172, status: "in_progress", assigneeAgentId: qaAgentId, executionPolicy: { authorizationPolicy: { assignmentPolicy: { mode: "protected" } } } },
       { id: foreignSourceId, companyId: otherCompanyId, title: "Foreign source", identifier: "OTH-1", issueNumber: 1 },
     ]);
     await db.insert(heartbeatRuns).values([
@@ -56,7 +56,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
       { id: runOnPrivate, companyId, agentId: qaAgentId, scopeKind: "issue", issueId: privateSourceId, status: "running", contextSnapshot: { issueId: privateSourceId } },
       { id: runOnProtected, companyId, agentId: qaAgentId, scopeKind: "issue", issueId: protectedSourceId, status: "running", contextSnapshot: { issueId: protectedSourceId } },
       { id: foreignRun, companyId: otherCompanyId, agentId: foreignAgentId, scopeKind: "issue", issueId: foreignSourceId, status: "running" },
-      { id: legacyRun, companyId, agentId: qaAgentId, status: "succeeded", contextSnapshot: { taskKey: "PAP-168" } },
+      { id: legacyRun, companyId, agentId: qaAgentId, status: "succeeded", contextSnapshot: { taskKey: "ORC-168" } },
     ]);
   }, 30_000);
   afterAll(async () => { await database?.cleanup(); });
@@ -93,7 +93,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
     const detail = await request(app(boardActor)).get(`/api/issues/${created.body.id}`);
     expect(detail.status).toBe(200);
     expect(detail.body.createdFrom).toEqual({
-      issue: { id: sourceId, identifier: "PAP-168", title: "Verify Tailscale fix", status: "in_progress" },
+      issue: { id: sourceId, identifier: "ORC-168", title: "Verify Tailscale fix", status: "in_progress" },
       run: { id: runOnSource, agentId: qaAgentId },
       agent: { id: qaAgentId, name: "Orchestrator QA" },
     });
@@ -112,7 +112,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
     expect(detail.status).toBe(200);
     expect(detail.body.parentId).toBeNull();
     expect(detail.body.createdFrom).toMatchObject({
-      issue: { id: sourceId, identifier: "PAP-168" },
+      issue: { id: sourceId, identifier: "ORC-168" },
       agent: { name: "Orchestrator QA" },
     });
   });
@@ -155,7 +155,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
     const activity = await createdActivity(created.body.id);
     expect(activity?.details).not.toHaveProperty("parentDefaultedFromRunIssue");
     const detail = await request(app(boardActor)).get(`/api/issues/${created.body.id}`);
-    expect(detail.body.createdFrom).toMatchObject({ issue: { id: protectedSourceId, identifier: "PAP-172" } });
+    expect(detail.body.createdFrom).toMatchObject({ issue: { id: protectedSourceId, identifier: "ORC-172" } });
 
     const explicit = await request(app(agentActor(qaAgentId, runOnProtected)))
       .post(`/api/companies/${companyId}/issues`)
@@ -185,7 +185,7 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
     await db.insert(activityLog).values({ companyId, actorType: "agent", actorId: qaAgentId, runId: legacyRun, action: "issue.created", entityType: "issue", entityId: historicalId });
     const detail = await request(app(boardActor)).get(`/api/issues/${historicalId}`);
     expect(detail.status).toBe(200);
-    expect(detail.body.createdFrom).toMatchObject({ issue: { id: sourceId, identifier: "PAP-168" }, run: { id: legacyRun } });
+    expect(detail.body.createdFrom).toMatchObject({ issue: { id: sourceId, identifier: "ORC-168" }, run: { id: legacyRun } });
   });
 
   it("returns null when provenance is missing, inaccessible, or from another company", async () => {
@@ -212,6 +212,6 @@ describePostgres("agent-created follow-ups: parent links and creation source", (
 
     const asParticipant = await request(app(agentActor(qaAgentId))).get(`/api/issues/${fromPrivateId}`);
     expect(asParticipant.status).toBe(200);
-    expect(asParticipant.body.createdFrom).toMatchObject({ issue: { id: privateSourceId, identifier: "PAP-171" } });
+    expect(asParticipant.body.createdFrom).toMatchObject({ issue: { id: privateSourceId, identifier: "ORC-171" } });
   });
 });

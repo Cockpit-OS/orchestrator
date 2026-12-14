@@ -143,7 +143,7 @@ export async function runStandaloneStandaloneDemo(
     createSessionSnapshotFromMetadata({
       fixtureName: `standalone-${resolution.resolvedMode}-standalone-demo`,
       identity: {
-        schema: "paperclip.prp.identity.v1",
+        schema: "orchestrator.prp.identity.v1",
         companyId: CONTROL_PLANE_CONFORMANCE_OPEN.identity.companyId,
         issueId: CONTROL_PLANE_CONFORMANCE_OPEN.identity.issueId,
         runId: CONTROL_PLANE_CONFORMANCE_OPEN.identity.runId,
@@ -154,7 +154,7 @@ export async function runStandaloneStandaloneDemo(
         providerSessionId: `${resolution.resolvedMode}-demo-provider`,
       },
       capabilities: {
-        schema: "paperclip.prp.capabilities.v1",
+        schema: "orchestrator.prp.capabilities.v1",
         sessionReusePolicy: "new_per_run",
         driver: { kind: resolution.resolvedMode === "native" ? "native-demo" : "legacy-demo", version: "1" },
         steer: true,

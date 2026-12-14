@@ -427,7 +427,7 @@ const apps = [
   ],
   [
     "imessage-photon", "iMessage Photon",
-    "Message a Orchestrator agent from Apple Messages using Photon Cloud. Pro supports DMs; dedicated lines also support groups.",
+    "Message an Orchestrator agent from Apple Messages using Photon Cloud. Pro supports DMs; dedicated lines also support groups.",
     "communication", "photon.codes", ["https://photon.codes/*"],
     channelMethod("imessage-photon", [field("projectSecret", "Project secret", "Photon project secret")], ["direct_message", "group_chat"],
       "Connect a Photon Cloud project. Pro shared lines support DMs after sender enrollment in Photon and identity linking in Orchestrator. Dedicated lines also support individually enabled groups.",
@@ -1929,7 +1929,7 @@ const inferState = (slug, state) => {
         : null;
   const ownershipModes = [];
   // A "Managed" state in Vercel describes credential custody, not ownership of
-  // a Orchestrator connection. Keep those concepts separate: importing this review
+  // an Orchestrator connection. Keep those concepts separate: importing this review
   // evidence must never silently turn an operator-owned connector into
   // `platform_shared`.
   const externalCredentialCustody =
@@ -2095,7 +2095,7 @@ apps.push({
   "schemaVersion": 1,
   "slug": "speko",
   "name": "Speko",
-  "description": "Talk with a Orchestrator agent through an experimental hosted voice connection.",
+  "description": "Talk with an Orchestrator agent through an experimental hosted voice connection.",
   "categories": [
     "communication"
   ],

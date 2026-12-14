@@ -156,7 +156,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it.each([false, true])("places Cursor Cloud in its provider API without a Computer under managed-only policy (ephemeral: %s)", async ephemeral => {
     vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", String(ephemeral));
     const { input, source, issue, run } = await fixture();
-    input.agent = { ...input.agent, adapterType: "paperclip_runner", adapterConfig: {
+    input.agent = { ...input.agent, adapterType: "orchestrator_runner", adapterConfig: {
       provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/example/qualification",
     } };
     await db.update(agents).set({ adapterType: input.agent.adapterType, adapterConfig: input.agent.adapterConfig }).where(eq(agents.id, input.agent.id));
@@ -205,7 +205,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   });
   it.each(["unconfigured", "operator-disabled"] as const)("auto-enrollment keeps %s native sandboxes on their existing host path", async mode => {
     const { input, source, envOrchestrator } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -234,7 +234,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     input.reuse.existingExecutionWorkspace = toExecutionWorkspace(workspace);
     input.reuse.reusableExistingExecutionWorkspace = toExecutionWorkspace(workspace);
     input.reuse.requestedShouldReuseExisting = true;
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -263,8 +263,8 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
       driver: "sandbox", status: "active", config: { provider: "daytona" } }).returning();
     const environment = { ...input.environment.localEnvironment, id: savedEnvironment.id,
       driver: "sandbox" as const, config: { provider: "daytona" } };
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, input.agent.id));
-    input.agent.adapterType = "paperclip_runner";
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, input.agent.id));
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = environment;
     input.environment.selectedEnvironmentId = environment.id;
     expect(input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled).toBe(true);
@@ -372,7 +372,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it.each(["recovery_action", "user_retry"] as const)("keeps the admitted remote workspace when the same native Retry run restarts (%s)", async receiptKind => {
     const { input, issue, envOrchestrator } = await fixture();
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.policy.requestedExecutionWorkspaceMode = "agent_default";
@@ -475,7 +475,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const { input, issue, envOrchestrator } = await fixture();
     configureRemotePersistence();
     process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = "71".repeat(32);
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.policy.requestedExecutionWorkspaceMode = mode;
@@ -570,7 +570,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it("rejects automatic Core services before remote reservation or acquisition", async () => {
     const { input, envOrchestrator } = await fixture();
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -588,7 +588,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it.each([false, true])("configured local folders retain host authority only on durable servers (ephemeral=%s)", async ephemeral => {
     const { input, envOrchestrator } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -613,8 +613,8 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
       input.task.issueRef = { ...issue, projectId: null, projectWorkspaceId: null };
       input.task.context = { issueId: issue.id };
       input.config.mergedConfig = { cwd: source };
-      await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, input.agent.id));
-      input.agent.adapterType = "paperclip_runner";
+      await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, input.agent.id));
+      input.agent.adapterType = "orchestrator_runner";
       const [savedEnvironment] = await db.insert(environments).values({ name: `Configured cwd ${randomUUID()}`,
         driver: "sandbox", status: "active", config: { provider: "daytona" } }).returning();
       input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
@@ -695,8 +695,8 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const [next] = await db.insert(heartbeatRuns).values({ companyId: issue.companyId, agentId: input.agent.id,
       issueId: issue.id, scopeKind: "issue", status: "running", runtimeMode: "legacy" }).returning();
     input.run = next;
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, input.agent.id));
-    input.agent.adapterType = "paperclip_runner";
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, input.agent.id));
+    input.agent.adapterType = "orchestrator_runner";
     const [environment] = await db.insert(environments).values({ name: `Imported source ${randomUUID()}`,
       driver: "sandbox", status: "active", config: { provider: "daytona" } }).returning();
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
@@ -732,7 +732,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it.each(["file:///tmp/repository", "/tmp/repository", "../repository", "C:\\work\\repository", "C:repository"])(
     "auto-enrollment leaves local repository source %s on the host authority", async repoUrl => {
       const { input, issue, envOrchestrator } = await fixture();
-      input.agent.adapterType = "paperclip_runner";
+      input.agent.adapterType = "orchestrator_runner";
       input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
         driver: "sandbox", config: { provider: "daytona" } };
       input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -752,7 +752,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     "rejects malformed or unsupported repository source %s without a host fallback", async repoUrl => {
       const { input, issue, envOrchestrator } = await fixture();
       configureRemotePersistence();
-      input.agent.adapterType = "paperclip_runner";
+      input.agent.adapterType = "orchestrator_runner";
       input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
         driver: "sandbox", config: { provider: "daytona" } };
       await db.update(projectWorkspaces).set({ cwd: null, sourceType: "git", repoUrl })
@@ -770,7 +770,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it("does not turn an unauthorized configured-source selection into a host fallback", async () => {
     const { input, envOrchestrator } = await fixture();
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.task.workspaceSelection = { version: 1, source: "explicit",
@@ -785,7 +785,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
   it.each(["source", "effective-policy"] as const)("keeps plugin repository ownership via %s out of automatic Core enrollment", async ownership => {
     const { input, issue, envOrchestrator } = await fixture();
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     if (ownership === "effective-policy") input.policy.projectExecutionWorkspacePolicy = {
@@ -804,7 +804,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const { input, envOrchestrator } = await fixture();
     configureRemotePersistence();
     input.policy.useIsolatedTaskDirectory = true;
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -825,7 +825,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     // The admission snapshot may predate the operator starting the import.
     input.reuse.existingExecutionWorkspace = toExecutionWorkspace({ ...workspace, metadata: {} });
     if (remote) {
-      input.agent.adapterType = "paperclip_runner";
+      input.agent.adapterType = "orchestrator_runner";
       input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
         driver: "sandbox", config: { provider: "daytona" } };
       input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -852,7 +852,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const sentinel = join(project.codebase.managedFolder, "unselected-project-files.txt");
     await writeFile(sentinel, "Unselected project files\n");
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.policy.requestedExecutionWorkspaceMode = "agent_default";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
@@ -883,7 +883,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "true");
     vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
     configureRemotePersistence();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -923,7 +923,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     input.run.runtimeMode = "native";
     configureRemotePersistence();
     input.policy.useIsolatedTaskDirectory = true;
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment,
       driver: "sandbox", config: { provider: "daytona" } };
     input.environment.resolvedInstanceSettings.experimental.remoteWorkspaceStorageEnabled = true;
@@ -1052,7 +1052,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
         displayName: "Tasks", description: "Tasks", author: "Test", categories: ["workspace"],
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "./worker.js" },
         environmentDrivers: [{ driverKey: "tasks", displayName: "Task VM", configSchema: { type: "object" }, supportsTasks: true, freshWorkspaceVersion: 1 }] } });
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     if (!project) {
       input.task.issueRef = { ...input.task.issueRef!, projectId: null, projectWorkspaceId: null };
       input.task.context = { issueId: issue.id };
@@ -1089,7 +1089,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "./worker.js" },
         environmentDrivers: [{ driverKey: "tasks", displayName: "Task VM", configSchema: { type: "object" }, supportsTasks: true, freshWorkspaceVersion: 1 }] } });
     const environment = await environmentService(db).create({ name: `Task computer ${issue.id}`, driver: "plugin", status: "active", envVars: {}, config: { pluginKey, driverKey: "tasks" } });
-    input.agent = { ...input.agent, adapterType: "paperclip_runner", defaultEnvironmentId: environment.id };
+    input.agent = { ...input.agent, adapterType: "orchestrator_runner", defaultEnvironmentId: environment.id };
     input.environment.selectedEnvironmentForConfig = environment;
     input.policy.requestedExecutionWorkspaceMode = input.policy.effectiveExecutionWorkspaceMode = "isolated_workspace";
     input.task.freshWorkspace = { mode: "fresh_isolated_workspace", retryIntentId: input.run.id, sourceRunId: input.run.id, retainedSourceIds: [] };
@@ -1480,7 +1480,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it.each(["muse", "openai_dot", "grok_bot"] as const)("uses private %s controller storage without rebinding task files or preparing repositories", async provider => {
     const { input, issue } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.config.mergedConfig = { provider, cwd: "/task/source/must-not-be-read", workspaceStrategy: { type: "git_worktree" } };
     input.reuse.isDotRun = true;
     const resolve = vi.spyOn(input.services, "resolveWorkspaceForRun").mockRejectedValue(new Error("Task files must not be adopted"));
@@ -1649,7 +1649,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it("keeps a plugin workspace ledger across runs without preparing Core repositories", async () => {
     const { input, issue, envOrchestrator, source } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment, driver: "plugin" };
     const guestOnly = join(home, "guest-only", issue.projectId!);
     await db.update(projectWorkspaces).set({ cwd: guestOnly }).where(eq(projectWorkspaces.id, issue.projectWorkspaceId!));
@@ -1685,7 +1685,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it.each(["services", "fresh"] as const)("rejects unsupported %s before plugin workspace preparation or acquisition", async mode => {
     const { input, envOrchestrator } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment, driver: "plugin" };
     if (mode === "services") input.config.mergedConfig.workspaceRuntime = { services: [{ name: "preview", command: "must-not-run-on-core" }] };
     else input.task.freshWorkspace = { mode: "fresh_isolated_workspace", retryIntentId: input.run.id,
@@ -1701,7 +1701,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it("admits the metadata-only agent-default strategy for a plugin workspace", async () => {
     const { input, envOrchestrator } = await fixture();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment, driver: "plugin" };
     input.policy.requestedExecutionWorkspaceMode = "agent_default";
     input.policy.effectiveExecutionWorkspaceMode = "agent_default";
@@ -1714,7 +1714,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
 
   it("rejects Core Git worktree preparation for a plugin-owned workspace", async () => {
     const { input, envOrchestrator } = await fixture(true);
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment, driver: "plugin" };
     const acquire = vi.spyOn(envOrchestrator, "acquireForRun");
     await expect(prepareHeartbeatWorkspace(db, input)).rejects.toMatchObject({
@@ -1727,7 +1727,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const { input, issue, envOrchestrator } = await fixture();
     vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "true");
     vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", String(enabled));
-    input.agent = { ...input.agent, adapterType: "paperclip_runner" };
+    input.agent = { ...input.agent, adapterType: "orchestrator_runner" };
     input.environment.selectedEnvironmentForConfig = { ...input.environment.localEnvironment, driver: "plugin" };
     const [readable, privateProject] = await db.insert(projects).values([
       { companyId: issue.companyId, name: "Readable reference" },

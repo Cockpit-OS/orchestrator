@@ -17,7 +17,7 @@ At the same time, we do not want to hard-code "every agent uses git worktrees" i
 - some operators use Orchestrator to manage Orchestrator and want worktrees heavily
 - other operators will not want worktrees at all
 - not every adapter runs in a local git repository
-- not every adapter runs on the same machine as Paperclip
+- not every adapter runs on the same machine as Orchestrator
 - Claude and Codex expose different built-in affordances, so Orchestrator should not overfit to one tool
 
 ## Core Product Decision
@@ -899,7 +899,7 @@ The important point is that `git_worktree` is a strategy value for adapters that
 
 ### Workspace runtime services
 
-Do not model this as a Orchestrator-specific `devServer` flag.
+Do not model this as an Orchestrator-specific `devServer` flag.
 
 Instead, model it as a generic list of workspace-attached runtime services.
 
@@ -1115,7 +1115,7 @@ Acceptance:
 
 - adapter config can express `project_primary` and `git_worktree`
 - config remains optional and backwards-compatible
-- runtime services are expressed generically, not as Paperclip-only dev-server flags
+- runtime services are expressed generically, not as Orchestrator-only dev-server flags
 
 ## Phase 2: Resolve Execution Workspace in Heartbeat
 
@@ -1123,7 +1123,7 @@ Acceptance:
 2. Keep current fallback order, but distinguish:
    - base project workspace
    - derived execution workspace
-3. Inject resolved execution workspace details into `context.paperclipWorkspace` for local adapters and into a generic execution-workspace intent payload for adapters that need structured remote realization.
+3. Inject resolved execution workspace details into `context.orchestratorWorkspace` for local adapters and into a generic execution-workspace intent payload for adapters that need structured remote realization.
 4. Resolve configured runtime service intent alongside the execution workspace so the adapter or host manager receives a complete workspace runtime contract.
 
 Primary touchpoints:
@@ -1310,7 +1310,7 @@ This should likely take the form of a local operator bootstrap flow, not a weake
 4. The same model works for both `codex_local` and `claude_local` without forcing a tool-specific abstraction into core.
 5. Remote adapters can consume the same execution workspace intent without requiring host-local filesystem access.
 6. Session continuity remains correct because each adapter resumes relative to its realized execution workspace.
-7. Workspace runtime services are modeled generically, not as Paperclip-specific dev-server toggles.
+7. Workspace runtime services are modeled generically, not as Orchestrator-specific dev-server toggles.
 8. Board users can see branch/path/URL information for worktree-backed or remotely isolated runs.
 9. Service reuse and shutdown are deterministic and policy-driven.
 10. Cleanup is conservative by default.

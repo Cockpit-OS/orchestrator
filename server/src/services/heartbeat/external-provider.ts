@@ -10,7 +10,7 @@ export function heartbeatExternalProvider(input: {
     ? parseObject(input.run.runnerProfileJson).nativeExecutionInput : undefined;
   const provider = persisted !== undefined
     ? parseNativeExecutionInput(persisted).provider.kind
-    : input.agent.adapterType === "paperclip_runner" ? parseObject(input.agent.adapterConfig).provider : null;
+    : input.agent.adapterType === "orchestrator_runner" ? parseObject(input.agent.adapterConfig).provider : null;
   return provider === "openai_dot" || provider === "grok_bot" || provider === "muse" ? provider : null;
 }
 

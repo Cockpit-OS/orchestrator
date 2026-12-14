@@ -15,7 +15,7 @@
  *   splitting through a value that carries `\r\n`.
  *
  * `Authorization` is deliberately allowed: it is the header the bearer-key path
- * uses, and its value is stored as a Orchestrator secret like every other one.
+ * uses, and its value is stored as an Orchestrator secret like every other one.
  */
 
 /** RFC 9110 field-name = token. */

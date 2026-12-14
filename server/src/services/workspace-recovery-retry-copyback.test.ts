@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { appendHeartbeatRunEvent } from "./heartbeat-run-events.js";
 import { admitExplicitNativeContinuation } from "./explicit-native-continuation.js";
 import { classifyEnvironmentCapabilities, environmentRuntimeService } from "./environment-runtime.js";
@@ -225,7 +226,7 @@ describe("automatic retained workspace recovery", () => {
     expect(await prepareNativeWorkspaceSync({ db, companyId: f.companyId, workspaceId: f.issueId, workspaceLocalDir: f.host,
       runId, lease: lease as EnvironmentLease, target, resourceDisposition: "destroy" })).not.toBeNull();
     await writeFile(path.join(remote, "retry-work.txt"), "retry turn work\n");
-    const recovery = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [lease.id] };
+    const recovery = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [lease.id] };
     await db.update(heartbeatRuns).set({ resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: recovery,
       conversationContinuation: "continue_conversation_v1" } }).where(eq(heartbeatRuns.id, runId));
     await db.update(environmentLeases).set({ metadata: { ...lease.metadata,
@@ -549,7 +550,7 @@ describe("automatic retained workspace recovery", () => {
         metadata: { remoteCwd: lease.metadata!.remoteCwd as string } }));
       const source = await run(f.runId);
       await db.update(heartbeatRuns).set({ resultJson: { ...source.resultJson,
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id, secondId] },
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id, secondId] },
       } }).where(eq(heartbeatRuns.id, f.runId));
     }
     const sourceIssueId = mode === "child" ? randomUUID() : f.issueId;
@@ -585,7 +586,7 @@ describe("automatic retained workspace recovery", () => {
       if (mode === "no-descriptor") {
         const source = await run(f.runId);
         await db.update(heartbeatRuns).set({ resultJson: { ...source.resultJson,
-          workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] },
+          workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id] },
         } }).where(eq(heartbeatRuns.id, f.runId));
         expect(await hasVerifiedWorkspaceRepair(db, await run(f.runId))).toBe(false);
         await db.update(heartbeatRuns).set({ resultJson: source.resultJson }).where(eq(heartbeatRuns.id, f.runId));
@@ -681,7 +682,7 @@ describe("automatic retained workspace recovery", () => {
       startedAt: new Date(), finishedAt: new Date(), errorCode: "setup_failed",
       error: "The workspace still has an unfinished writer or save operation.",
       contextSnapshot: { issueId: f.issueId, executionWorkspaceId: f.workspaceId },
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
     }).returning();
     return { ...f, stopped, preparation };

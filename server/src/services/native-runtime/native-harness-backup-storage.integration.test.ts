@@ -263,7 +263,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
       const leaseId = randomUUID(), providerLeaseId = randomUUID(), confirmedAt = new Date();
       await f.db.insert(environmentLeases).values({ id: leaseId, companyId: f.companyId, heartbeatRunId: f.runId,
         issueId: f.issueId, provider: "daytona", providerLeaseId, status: "expired", cleanupStatus: "success", releasedAt: confirmedAt,
-        metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: f.companyId,
+        metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: f.companyId,
           runId: f.runId, leaseId, provider: "daytona", providerLeaseId, state: "destroyed", confirmedAt: confirmedAt.toISOString() } } });
     };
     await stop(first);
@@ -341,10 +341,10 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const leaseId = randomUUID(), providerLeaseId = randomUUID(), confirmedAt = new Date();
     await f.db.insert(environmentLeases).values({ id: leaseId, companyId: f.companyId, heartbeatRunId: f.runId,
       issueId: f.issueId, provider: "daytona", providerLeaseId, status: "expired", cleanupStatus: "success", releasedAt: confirmedAt,
-      metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: f.companyId,
+      metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: f.companyId,
         runId: f.runId, leaseId, provider: "daytona", providerLeaseId, state: "destroyed", confirmedAt: confirmedAt.toISOString() } } });
     const [selected] = await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
-      adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId,
+      adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId,
       sessionParamsJson: { sessionId: f.identity.normalizedSessionId } }).returning();
     const retention = nativeHarnessBackupExpirationService(f.db, { storage: f.storage });
     const first = await retention.tickCheckpoints();
@@ -395,11 +395,11 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const leaseId = randomUUID(), providerLeaseId = randomUUID(), confirmedAt = new Date();
     await f.db.insert(environmentLeases).values({ id: leaseId, companyId: f.companyId, heartbeatRunId: f.runId,
       issueId: f.issueId, provider: "daytona", providerLeaseId, status: "expired", cleanupStatus: "success", releasedAt: confirmedAt,
-      metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: f.companyId,
+      metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: f.companyId,
         runId: f.runId, leaseId, provider: "daytona", providerLeaseId, state: "destroyed", confirmedAt: confirmedAt.toISOString() } } });
     const drop = vi.spyOn(f.storage, "deleteObject").mockRejectedValueOnce(new Error("delete reply lost"));
     const [earlier] = await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
-      adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId }).returning();
+      adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId }).returning();
     expect((await retention.tickCheckpoints()).expiredCheckpoints).toBe(0);
     expect(drop).not.toHaveBeenCalled();
     expect((await f.db.select().from(nativeRunnerCheckpoints).where(eq(nativeRunnerCheckpoints.runId, f.runId)))[0].material)
@@ -411,7 +411,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
       runIds: [f.runId], sessionId: f.identity.normalizedSessionId });
     expect(await f.db.select().from(nativeProviderArtifactReferences).where(eq(nativeProviderArtifactReferences.artifactId, artifact.id))).toHaveLength(1);
     await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
-      adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId });
+      adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId });
     await expect(loadNativeRunnerCheckpoint(f.db, { companyId: f.companyId, issueId: f.issueId, runId: f.runId }))
       .rejects.toThrow("native_runner_checkpoint_retired");
     const missingStorage = nativeHarnessBackupExpirationService(f.db);
@@ -439,13 +439,13 @@ describeEmbeddedPostgres("durable native provider backups", () => {
       leaseExpiresAt: new Date(Date.now() + 60_000) });
     await f.db.update(issues).set({ status: "in_progress", executionRunId: consumerRunId }).where(eq(issues.id, f.issueId));
     await f.db.update(environmentLeases).set({ metadata: { remoteExecutionTermination: {
-      schema: "paperclip.remote-termination.v1", companyId: f.companyId, runId: f.runId, leaseId, provider: "daytona",
+      schema: "orchestrator.remote-termination.v1", companyId: f.companyId, runId: f.runId, leaseId, provider: "daytona",
       providerLeaseId, state: "destroyed", confirmedAt: confirmedAt.toISOString() },
       runnerTaskSourceConsumer: { leaseId: consumerLeaseId, runId: consumerRunId, accountIdentity: "owned-fixture-account", identity } } })
       .where(eq(environmentLeases.id, leaseId));
     await f.db.insert(environmentLeases).values({ id: consumerLeaseId, companyId: f.companyId, heartbeatRunId: consumerRunId,
       issueId: f.issueId, provider: "daytona", providerLeaseId: randomUUID(), status: "active", metadata: { runnerTaskSourceRecovery: {
-        schema: "paperclip.runner.source-recovery.v1", sourceLeaseId: leaseId, consumerLeaseId, consumerRunId,
+        schema: "orchestrator.runner.source-recovery.v1", sourceLeaseId: leaseId, consumerLeaseId, consumerRunId,
         accountIdentity: "owned-fixture-account", controllerBootId: f.owner.bootId, controllerGeneration: 1, identity } } });
     const lateCheckpoint = { ...checkpoint, reset: false, changedRecords: new Map([["cursor", checkpoint.records.get("cursor")!]]), removedRecords: [] };
     await expect(nativeRunnerCheckpointWriter(f.db, { ...f.owner, authorityRunId: consumerRunId, generation: 1,
@@ -875,7 +875,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     await f.db.insert(environmentLeases).values({ companyId: f.companyId, issueId: f.issueId, heartbeatRunId: f.runId,
       providerLeaseId, status: "expired", metadata: { nativeHarnessBackup: stamp } });
     const [selected] = await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
-      adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId,
+      adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId,
       sessionParamsJson: { sessionId: f.identity.normalizedSessionId } }).returning();
     expect(await hasLocalNativeHarnessObligations(f.db)).toBe(true);
     await expect(migrateNativeHarnessBackups(f.db, { storage: f.storage, writersStopped: true, signal: AbortSignal.timeout(10_000) }))
@@ -944,7 +944,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const old = new Date(Date.now() - 10 * 86_400_000);
     await f.db.update(nativeHarnessBackups).set({ createdAt: old, updatedAt: old }).where(eq(nativeHarnessBackups.id, obsolete.id));
     const [selected] = await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
-      adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId }).returning();
+      adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId }).returning();
     const [lease] = await f.db.insert(environmentLeases).values({ companyId: f.companyId, issueId: f.issueId,
       heartbeatRunId: f.runId, status: "pending_cleanup", metadata: { nativeHarnessBackup: {
         sessionScopeSha256: f.scopeDigest, manifestSha256: obsolete.manifestSha256 } } }).returning();

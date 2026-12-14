@@ -67,7 +67,7 @@ describe("native environment release scheduling", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-environment-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Environment settlement", issuePrefix: `NE${randomUUID().slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Release owner", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Release owner", adapterType: "orchestrator_runner" });
     environmentId = (await db.select({ id: environments.id }).from(environments).where(eq(environments.driver, "local")))[0].id;
   }, 30_000);
   beforeEach(() => {

@@ -23,7 +23,7 @@ import { type GrokRoutineWake } from "../services/grok-bot/webhook.js";
 
 import { remoteTerminationReceipt } from "../services/remote-execution-termination.js";
 import { admitExplicitNativeContinuation } from "../services/explicit-native-continuation.js";
-import { hasRequiredWorkspaceRecovery } from "../services/workspace-restore-recovery-state.js";
+import { hasRequiredWorkspaceRecovery, LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../services/workspace-restore-recovery-state.js";
 import { heartbeatService } from "../services/heartbeat.js";
 import { environmentRuntimeService } from "../services/environment-runtime.js";
 
@@ -530,7 +530,7 @@ describe("Grok inspection of historical workspace-less Stop", () => {
     const { run, task, work } = await admittedWork(f, "accepted");
     const finishedAt = new Date(Date.now() - 1000);
     const fileHold = { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-      schema: "paperclip.workspace-restore-recovery.v1", runId: run.id, leaseIds: [] as string[],
+      schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, runId: run.id, leaseIds: [] as string[],
     } };
     const [environment] = await db.insert(environments).values({ name: `Grok ${run.id}`, driver: "sandbox" }).returning();
     const [lease] = await db.insert(environmentLeases).values({ companyId: f.company.id, issueId: task.id,
@@ -637,7 +637,7 @@ describe("Grok inspection of historical workspace-less Stop", () => {
   it.each(["cleanup_pending", "receipt_mismatch", "controller_owned", "assignment_active", "running", "operator_revoked", "foreign_company"])("does not retire an old obligation when %s", async condition => {
     const f = await historicalHold();
     if (condition === "cleanup_pending") await db.update(environmentLeases).set({ cleanupStatus: "failed" }).where(eq(environmentLeases.id, f.lease.id));
-    if (condition === "receipt_mismatch") await db.update(environmentLeases).set({ metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", runId: randomUUID() } } }).where(eq(environmentLeases.id, f.lease.id));
+    if (condition === "receipt_mismatch") await db.update(environmentLeases).set({ metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", runId: randomUUID() } } }).where(eq(environmentLeases.id, f.lease.id));
     if (condition === "controller_owned") await db.update(nativeRunFinalizations).set({ leaseOwner: "other-owner" }).where(eq(nativeRunFinalizations.runId, f.run.id));
     if (condition === "assignment_active") await db.update(dotRunnerAssignments).set({ status: "accepted" }).where(eq(dotRunnerAssignments.id, f.work.id));
     if (condition === "running") await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, f.run.id));

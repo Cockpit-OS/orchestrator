@@ -44,7 +44,7 @@ Mutation responses contain metadata.
 
 A case has:
 
-- `identifier`: server-assigned display id such as `PAP-C42`
+- `identifier`: server-assigned display id such as `ORC-C42`
 - `caseType`: skill-owned type such as `blog_post`, `image_assets`, or `incident`
 - `key`: optional deterministic upsert key inside `(companyId, caseType)`
 - `title` and optional `summary`
@@ -334,7 +334,7 @@ snapshot. Persisted session history can still contain earlier snapshots;
 Get a case by UUID or identifier:
 
 ```http
-GET /api/cases/PAP-C42
+GET /api/cases/ORC-C42
 ```
 
 List cases for a company:
@@ -553,7 +553,7 @@ Attach generated assets to the child, then patch both cases as they move through
 review:
 
 ```http
-PATCH /api/cases/PAP-C42
+PATCH /api/cases/ORC-C42
 Content-Type: application/json
 
 {

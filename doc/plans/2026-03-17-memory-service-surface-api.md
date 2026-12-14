@@ -2,7 +2,7 @@
 
 ## Goal
 
-Define a Orchestrator memory service and surface API that can sit above multiple memory backends, while preserving Orchestrator's control-plane requirements:
+Define an Orchestrator memory service and surface API that can sit above multiple memory backends, while preserving Orchestrator's control-plane requirements:
 
 - company scoping
 - auditability
@@ -116,7 +116,7 @@ This is the object selected by key.
 
 ### Memory binding target
 
-A mapping from a Orchestrator target to a binding.
+A mapping from an Orchestrator target to a binding.
 
 V1 targets:
 
@@ -452,7 +452,7 @@ The lesson from AWS is to support clean mapping into provider-specific models, n
 
 ## What Orchestrator Should Persist
 
-Orchestrator should not mirror the full provider memory corpus into Postgres unless the provider is a Orchestrator-managed local provider.
+Orchestrator should not mirror the full provider memory corpus into Postgres unless the provider is an Orchestrator-managed local provider.
 
 Orchestrator core should persist:
 

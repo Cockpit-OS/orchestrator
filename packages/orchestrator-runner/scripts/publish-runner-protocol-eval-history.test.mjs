@@ -44,12 +44,12 @@ test.afterEach(async () => {
 
 function campaign(overrides = {}) {
   return {
-    schema: "paperclip.runner-protocol-eval.campaign/v1",
+    schema: "orchestrator.runner-protocol-eval.campaign/v1",
     campaignId: "gha-42-1",
     generatedAt: "2026-09-05T00:00:00.000Z",
     source: {
       orchestrator: { sha: "a".repeat(40), ref: "refs/heads/master" },
-      evals: { repository: "paperclipai/paperclip-evals", sha: "b".repeat(40) },
+      evals: { repository: "Cockpit-OS/orchestrator-evals", sha: "b".repeat(40) },
     },
     complete: true,
     allPassed: true,

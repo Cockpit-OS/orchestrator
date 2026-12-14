@@ -16,7 +16,7 @@
     "sessionGoals"
   ],
   "properties": {
-    "schema": { "const": "paperclip.prp.capabilities.v2" },
+    "schema": { "const": "orchestrator.prp.capabilities.v2" },
     "sessionReusePolicy": { "enum": ["new_per_run", "reuse_per_issue", "reuse_per_workspace"] },
     "driver": {
       "type": "object",

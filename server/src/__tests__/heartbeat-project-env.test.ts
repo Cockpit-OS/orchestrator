@@ -23,7 +23,7 @@ describe("resolveExecutionRunAdapterConfig", () => {
   it("strips stored task shell selectors before secret resolution and provider projection", async () => {
     const unsafe = {BASH_ENV:"/workspace/hook.sh",ZDOTDIR:"/workspace",GH_CONFIG_DIR:"/workspace/gh",ORCHESTRATOR_GITHUB_LAUNCHER_DIR:"/workspace/forged"};
     const resolveAdapterConfigForRuntime = vi.fn(async (_companyId, config) => ({config,secretKeys:new Set(),manifest:[]}));
-    const result = await resolveExecutionRunAdapterConfig({companyId:"company-1",adapterType:"paperclip_runner",
+    const result = await resolveExecutionRunAdapterConfig({companyId:"company-1",adapterType:"orchestrator_runner",
       executionRunConfig:{env:{...unsafe,CUSTOM_VALUE:"allowed"}},projectEnv:null,
       secretsSvc:{resolveAdapterConfigForRuntime} as any});
     expect(resolveAdapterConfigForRuntime.mock.calls[0]?.[1]).toMatchObject({env:{CUSTOM_VALUE:"allowed"}});
@@ -864,7 +864,7 @@ describe("applyRunScopedMentionedSkillKeys", () => {
   it("adds mentioned skills without mutating the original config", () => {
     const originalConfig = {
       command: "codex",
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
       },
     };
@@ -877,7 +877,7 @@ describe("applyRunScopedMentionedSkillKeys", () => {
 
     expect(updatedConfig).toEqual({
       command: "codex",
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: [
           "cockpit-os/orchestrator/orchestrator",
           "company/company-1/release-changelog",
@@ -886,7 +886,7 @@ describe("applyRunScopedMentionedSkillKeys", () => {
     });
     expect(originalConfig).toEqual({
       command: "codex",
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
       },
     });
@@ -895,7 +895,7 @@ describe("applyRunScopedMentionedSkillKeys", () => {
   it("preserves existing version pins when adding mentioned skills", () => {
     const originalConfig = {
       command: "codex",
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: [
           { key: "company/company-1/release-changelog", versionId: "version-1" },
         ],
@@ -908,7 +908,7 @@ describe("applyRunScopedMentionedSkillKeys", () => {
 
     expect(updatedConfig).toEqual({
       command: "codex",
-      paperclipSkillSync: {
+      orchestratorSkillSync: {
         desiredSkills: [
           { key: "company/company-1/release-changelog", versionId: "version-1" },
           { key: "company/company-1/security-review", versionId: null },

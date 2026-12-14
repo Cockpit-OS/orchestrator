@@ -1,8 +1,8 @@
 // Authored relevance judgments, independent of the ranker's scoring constants.
 export const taskSearchCorpus = [
-  { key: "id", identifier: "PAP-42", title: "Repair callback state", status: "done" },
-  { key: "id-mention", title: "PAP-42 follow-up discussion" },
-  { key: "id-neighbor", identifier: "PAP-420", title: "Repair callback state later" },
+  { key: "id", identifier: "ORC-42", title: "Repair callback state", status: "done" },
+  { key: "id-mention", title: "ORC-42 follow-up discussion" },
+  { key: "id-neighbor", identifier: "ORC-420", title: "Repair callback state later" },
   { key: "oauth", title: "Fix GitHub OAuth callback", status: "done" },
   { key: "oauth-noise", title: "GitHub release checklist", comments: ["OAuth is mentioned in an unrelated weekly update."] },
   { key: "oauth-partial", title: "GitHub repository badges" },
@@ -42,10 +42,10 @@ export type TaskSearchCase = {
   scope?: "all" | "issues" | "comments" | "documents";
 };
 export const taskSearchCases: TaskSearchCase[] = [
-  { name: "exact identifier", q: "PAP-42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
-  { name: "identifier case", q: "pap-42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
-  { name: "compact identifier", q: "pap42", relevant: { id: 3, "id-neighbor": 1 }, first: "id" },
-  { name: "spaced identifier", q: "PAP 42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
+  { name: "exact identifier", q: "ORC-42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
+  { name: "identifier case", q: "orc-42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
+  { name: "compact identifier", q: "orc42", relevant: { id: 3, "id-neighbor": 1 }, first: "id" },
+  { name: "spaced identifier", q: "ORC 42", relevant: { id: 3, "id-mention": 1, "id-neighbor": 1 }, first: "id" },
   { name: "title phrase", q: "GitHub OAuth", relevant: { oauth: 3, "oauth-body": 2, "oauth-comment": 2, "oauth-doc": 2, "oauth-noise": 1 }, first: "oauth", absent: ["oauth-partial"] },
   { name: "reordered title words", q: "OAuth GitHub callback", relevant: { oauth: 3, "oauth-body": 2, "oauth-comment": 2, "oauth-doc": 2 }, first: "oauth", absent: ["oauth-partial", "oauth-noise"] },
   { name: "title beats body chatter", q: "performance search", relevant: { search: 3, "search-noise": 1 }, first: "search", absent: ["search-partial"] },

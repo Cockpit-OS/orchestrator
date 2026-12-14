@@ -60,7 +60,7 @@ const remoteExecutionTerminated = sql`exists (select 1 from ${environmentLeases}
       and (remote_lease.provider is not null and remote_lease.provider <> 'local'
         and remote_lease.provider_lease_id is not null and remote_lease.released_at is not null
         and remote_lease.cleanup_status = 'success' and remote_lease.status in ('released', 'expired', 'failed')
-        and remote_lease.metadata->'remoteExecutionTermination'->>'schema' = 'paperclip.remote-termination.v1'
+        and remote_lease.metadata->'remoteExecutionTermination'->>'schema' = 'orchestrator.remote-termination.v1'
         and remote_lease.metadata->'remoteExecutionTermination'->>'companyId' = remote_lease.company_id::text
         and remote_lease.metadata->'remoteExecutionTermination'->>'runId' = remote_lease.heartbeat_run_id::text
         and remote_lease.metadata->'remoteExecutionTermination'->>'leaseId' = remote_lease.id::text

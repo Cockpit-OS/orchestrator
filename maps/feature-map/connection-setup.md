@@ -138,7 +138,7 @@ still requires the deployed service and both hosted and self-hosted clients.
 
 Daytona follows this same key/access wizard. Its native method exposes the
 published platform and Toolbox HTTP actions using provider sandbox IDs, without
-a Orchestrator task or lease requirement. [Daytona browser setup](../../tests/e2e/daytona-connector.spec.ts)
+an Orchestrator task or lease requirement. [Daytona browser setup](../../tests/e2e/daytona-connector.spec.ts)
 checks the catalog, password field, access controls, and optional organization
 pin. It does not submit a key or qualify a real provider account. See
 [Daytona](../../doc/connections/DAYTONA.md) for API-key authority and OAuth limits.

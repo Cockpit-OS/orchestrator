@@ -18,7 +18,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.event.v3"
+      "const": "orchestrator.prp.event.v3"
     },
     "sourceEventId": {
       "type": "string",

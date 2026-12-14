@@ -13,7 +13,7 @@ const date = (ms: number) => new Date(Date.UTC(2026, 8, 30, 15, 13, 7, ms)).toIS
 function fixture(eventType = "turn.completed") {
   const frame = (seq: number, type: string, payload: unknown, persisted = 305, emitted = 129): any => ({
     seq: seq + 40, companyId: "company", runId: "run", eventType: type, createdAt: date(persisted),
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", sourceKind: "runner", runId: "run", turnId: "turn",
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", sourceKind: "runner", runId: "run", turnId: "turn",
       normalizedSessionId: "normalized-session", sourceInstanceId: "runner-instance", sourceSeq: seq,
       sourceEventId: `runner-instance:run:${seq}`, eventType: type, emittedAt: date(emitted), payload } },
   });

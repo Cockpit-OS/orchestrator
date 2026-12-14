@@ -14,7 +14,7 @@ const eligible = {
   enabled: true,
   runtimeConfig: {},
   adapterConfig: { provider: "codex" },
-  agent: { status: "running", adapterType: "paperclip_runner" },
+  agent: { status: "running", adapterType: "orchestrator_runner" },
   issue: { id: "issue", workMode: "standard" },
   target: { kind: "local" },
   workspaceId: "workspace",
@@ -30,7 +30,7 @@ describe("resolveNativeRuntimeMode", () => {
   });
   it("keeps every direct built-in adapter outside native arbitration", () => {
     for (const adapterType of BUILTIN_ADAPTER_TYPES) {
-      if (adapterType === "paperclip_runner") continue;
+      if (adapterType === "orchestrator_runner") continue;
       expect(resolveNativeRuntimeMode({
         ...eligible,
         enabled: false,
@@ -124,7 +124,7 @@ describe("resolveNativeRuntimeMode", () => {
       ...eligible,
       runtimeConfig: {},
       adapterConfig: { provider: "claude" },
-      agent: { ...eligible.agent, adapterType: "paperclip_runner" },
+      agent: { ...eligible.agent, adapterType: "orchestrator_runner" },
     })).toThrow(expect.objectContaining({
       code: "orchestrator_runner_provider_unsupported",
     }));
@@ -436,13 +436,13 @@ describe("resolveNativeRuntimeMode", () => {
     })).toMatchObject({ kind: "native", profile: { backend: "codex_app_server" } });
   });
 
-  it("admits remote targets only through paperclip_runner", () => {
+  it("admits remote targets only through orchestrator_runner", () => {
     expect(resolveNativeRuntimeMode({
       ...eligible,
       target: { kind: "remote" },
       runtimeConfig: {},
       adapterConfig: { provider: "codex" },
-      agent: { ...eligible.agent, adapterType: "paperclip_runner" },
+      agent: { ...eligible.agent, adapterType: "orchestrator_runner" },
     })).toMatchObject({ kind: "native" });
     expect(resolveNativeRuntimeMode({
       ...eligible,
@@ -451,23 +451,23 @@ describe("resolveNativeRuntimeMode", () => {
     })).toMatchObject({ kind: "legacy", reason: "direct_adapter" });
   });
 
-  it("allows paperclip_runner to use a transient local workspace for projectless issues", () => {
+  it("allows orchestrator_runner to use a transient local workspace for projectless issues", () => {
     expect(resolveNativeRuntimeMode({
       ...eligible,
       workspaceId: null,
-      agent: { ...eligible.agent, adapterType: "paperclip_runner" },
+      agent: { ...eligible.agent, adapterType: "orchestrator_runner" },
       runtimeConfig: {},
       adapterConfig: { provider: "codex" },
     })).toEqual(expect.objectContaining({ kind: "native" }));
   });
 
-  it("admits planning only through paperclip_runner", () => {
+  it("admits planning only through orchestrator_runner", () => {
     expect(resolveNativeRuntimeMode({
       ...eligible,
       issue: { id: "plan-issue", workMode: "planning" },
       runtimeConfig: {},
       adapterConfig: { provider: "codex" },
-      agent: { ...eligible.agent, adapterType: "paperclip_runner" },
+      agent: { ...eligible.agent, adapterType: "orchestrator_runner" },
     })).toMatchObject({ kind: "native", profile: { backend: "codex_app_server" } });
     expect(resolveNativeRuntimeMode({
       ...eligible,
@@ -476,13 +476,13 @@ describe("resolveNativeRuntimeMode", () => {
     })).toEqual(expect.objectContaining({ kind: "legacy", reason: "direct_adapter" }));
   });
 
-  it("admits ask mode through paperclip_runner while preserving the legacy native boundary", () => {
+  it("admits ask mode through orchestrator_runner while preserving the legacy native boundary", () => {
     expect(resolveNativeRuntimeMode({
       ...eligible,
       issue: { id: "ask-issue", workMode: "ask" },
       runtimeConfig: {},
       adapterConfig: { provider: "codex" },
-      agent: { ...eligible.agent, adapterType: "paperclip_runner" },
+      agent: { ...eligible.agent, adapterType: "orchestrator_runner" },
     })).toMatchObject({ kind: "native", profile: { backend: "codex_app_server" } });
     expect(resolveNativeRuntimeMode({
       ...eligible,
@@ -504,7 +504,7 @@ const compatibilityInput = {
 describe("resolveHeartbeatRuntimeMode compatibility", () => {
   it("keeps every direct built-in adapter on the legacy path", () => {
     for (const adapterType of BUILTIN_ADAPTER_TYPES) {
-      if (adapterType === "paperclip_runner") continue;
+      if (adapterType === "orchestrator_runner") continue;
       expect(resolveHeartbeatRuntimeMode({
         ...compatibilityInput,
         adapterType,
@@ -519,7 +519,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
   it("preserves the original public result and error contracts", () => {
     expect(resolveHeartbeatRuntimeMode({
       ...compatibilityInput,
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
     })).toEqual({
       kind: "native",
       resolverVersion: "orchestrator-runner-v1",
@@ -529,7 +529,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
     expect(resolveHeartbeatRuntimeMode({
       ...compatibilityInput,
       enabled: false,
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       persisted: { runtimeMode: "native", runtimeModeResolvedAt: new Date() },
     })).toEqual({
       kind: "native",
@@ -540,7 +540,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
     expect(() => resolveHeartbeatRuntimeMode({
       ...compatibilityInput,
       enabled: false,
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "openrouter/anthropic/claude-sonnet-4.6" },
     })).toThrow(NativeRunnerSelectionError);
   });

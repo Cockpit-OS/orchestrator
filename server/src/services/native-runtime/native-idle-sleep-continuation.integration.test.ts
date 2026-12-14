@@ -83,12 +83,12 @@ describeRecoveryPostgres("native idle sleep cold continuation", () => {
           async *events() {
             await started;
             const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, identity.runId));
-            yield { schema: "paperclip.prp.event.v1", sourceEventId: `${identity.runId}:usage`, sourceSeq: 1,
+            yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${identity.runId}:usage`, sourceSeq: 1,
               sourceInstanceId: run.runnerInstanceId!, sourceKind: "runner", runId: identity.runId,
               normalizedSessionId: identity.sessionId, turnId, eventType: "item.completed", schemaVersion: 1,
               priority: 0, emittedAt: new Date().toISOString(), payload: { kind: "usage", usage: {
                 runDelta: { inputTokens: 1, outputTokens: 1 }, runDeltaComplete: true } } } satisfies PrpEvent;
-            yield { schema: "paperclip.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 2,
+            yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 2,
               sourceInstanceId: run.runnerInstanceId!, sourceKind: "runner", runId: identity.runId,
               normalizedSessionId: identity.sessionId, turnId, eventType: "turn.completed", schemaVersion: 1,
               priority: 0, emittedAt: new Date().toISOString(), payload: {} } satisfies PrpEvent;

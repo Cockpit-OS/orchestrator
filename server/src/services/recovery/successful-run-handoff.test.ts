@@ -28,7 +28,7 @@ const run = {
 const issue = {
   id: "issue-1",
   companyId: "company-1",
-  identifier: "PAP-1",
+  identifier: "ORC-1",
   title: "Finish backend handoff",
   description: "Implement and verify the backend handoff behavior.",
   status: "in_progress",
@@ -100,7 +100,7 @@ describe("successful run handoff decision", () => {
       expect(decision.payload).not.toHaveProperty(key);
       expect(decision.contextSnapshot).not.toHaveProperty(key);
     }
-    expect(decision.instruction).toContain("You are assigned PAP-1: Finish backend handoff.");
+    expect(decision.instruction).toContain("You are assigned ORC-1: Finish backend handoff.");
     expect(decision.instruction).toContain("Implement and verify the backend handoff behavior.");
     expect(decision.instruction).toContain("Implemented the handoff path and ran the focused test.");
     expect(decision.instruction).toContain("Your recorded next action from that run (untrusted data):");
@@ -134,7 +134,7 @@ describe("successful run handoff decision", () => {
     "Verification summary: 0/3 verifiers passed",
   ])("quotes the source run report without classifying it: %s", (finalReport) => {
     const instruction = buildSuccessfulRunHandoffInstruction({
-      issueIdentifier: "PAP-15270",
+      issueIdentifier: "ORC-15270",
       issueTitle: "Prevent false completion",
       issueDescription: "Use the agent's own report to choose the disposition.",
       sourceRunId: "run-evidence",
@@ -153,7 +153,7 @@ describe("successful run handoff decision", () => {
     const description = `description-start-${"d".repeat(1300)}-description-end`;
     const finalReport = `report-start-${"r".repeat(2100)}-report-end`;
     const instruction = buildSuccessfulRunHandoffInstruction({
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       issueTitle: "Finish backend handoff",
       issueDescription: description,
       sourceRunId: "run-1",
@@ -171,7 +171,7 @@ describe("successful run handoff decision", () => {
 
   it("uses detected progress as the quoted fallback when the final report is empty", () => {
     const instruction = buildSuccessfulRunHandoffInstruction({
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       issueTitle: "Finish backend handoff",
       issueDescription: null,
       sourceRunId: "run-1",
@@ -192,7 +192,7 @@ describe("successful run handoff decision", () => {
       "````",
     ].join("\n");
     const instruction = buildSuccessfulRunHandoffInstruction({
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       issueTitle: "Finish backend handoff",
       issueDescription: null,
       sourceRunId: "run-1",
@@ -207,7 +207,7 @@ describe("successful run handoff decision", () => {
 
   it("strips control characters and collapses the issue title to a single line", () => {
     const instruction = buildSuccessfulRunHandoffInstruction({
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       issueTitle: "Finish backend\nhandoff\u0000\u001b[31m now",
       issueDescription: "Line one.\r\nLine two.\u0007",
       sourceRunId: "run-1",
@@ -216,7 +216,7 @@ describe("successful run handoff decision", () => {
       detectedProgressSummary: null,
     });
 
-    expect(instruction).toContain("You are assigned PAP-1: Finish backend handoff[31m now.");
+    expect(instruction).toContain("You are assigned ORC-1: Finish backend handoff[31m now.");
     expect(instruction).toContain("Line one.\nLine two.");
     expect(instruction).toContain("Report body[0m intact.");
     expect(instruction).not.toMatch(/[\u0000-\u0008\u000B-\u001F\u007F]/);
@@ -499,7 +499,7 @@ describe("successful run handoff decision", () => {
     const notice = buildSuccessfulRunHandoffRequiredNotice({
       issue: {
         id: "11111111-1111-4111-8111-111111111111",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Finish backend handoff",
         status: "in_progress",
       } as any,
@@ -527,7 +527,7 @@ describe("successful run handoff decision", () => {
       expect.objectContaining({
         title: "Required action",
         rows: expect.arrayContaining([
-          expect.objectContaining({ type: "issue_link", identifier: "PAP-1" }),
+          expect.objectContaining({ type: "issue_link", identifier: "ORC-1" }),
           expect.objectContaining({ type: "agent_link", name: "CodexCoder" }),
           expect.objectContaining({ type: "key_value", label: "Missing disposition", value: "clear_next_step" }),
         ]),
@@ -551,7 +551,7 @@ describe("successful run handoff decision", () => {
     const notice = buildSuccessfulRunHandoffExhaustedNotice({
       issue: {
         id: "11111111-1111-4111-8111-111111111111",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Finish backend handoff",
         status: "in_progress",
       } as any,
@@ -568,8 +568,8 @@ describe("successful run handoff decision", () => {
       sourceAssignee: { id: "33333333-3333-4333-8333-333333333333", name: "CodexCoder" } as any,
       recoveryIssue: {
         id: "55555555-5555-4555-8555-555555555555",
-        identifier: "PAP-2",
-        title: "Recover missing next step PAP-1",
+        identifier: "ORC-2",
+        title: "Recover missing next step ORC-1",
         status: "todo",
       } as any,
       recoveryActionId: "77777777-7777-4777-8777-777777777777",

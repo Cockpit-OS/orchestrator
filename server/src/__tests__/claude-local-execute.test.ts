@@ -365,7 +365,7 @@ describe("claude execute", () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-context-owner-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     const markdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-1", identifier: "PAP-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
+      issue: { id: "issue-1", identifier: "ORC-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
       wakeComments: [
         { id: "comment-a", body: "Same event body." },
         { id: "comment-b", body: "Same event body." },
@@ -373,7 +373,7 @@ describe("claude execute", () => {
       includeWakeComments: false,
     });
     const historicalMarkdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-1", identifier: "PAP-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
+      issue: { id: "issue-1", identifier: "ORC-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
       wakeComments: [
         { id: "comment-a", body: "Same event body." },
         { id: "comment-b", body: "Same event body." },
@@ -393,9 +393,9 @@ describe("claude execute", () => {
           issueId: "issue-1",
           orchestratorTaskMarkdown: historicalMarkdown,
           orchestratorTaskMarkdownAssignment: markdown,
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
-            issue: { id: "issue-1", identifier: "PAP-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
+            issue: { id: "issue-1", identifier: "ORC-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
             comments: [
               { id: "comment-a", issueId: "issue-1", body: "Same event body.", bodyTruncated: false, createdAt: "2026-09-21T00:00:00.000Z" },
               { id: "comment-b", issueId: "issue-1", body: "Same event body.", bodyTruncated: false, createdAt: "2026-09-21T00:01:00.000Z" },
@@ -500,7 +500,7 @@ describe("claude execute", () => {
   });
 
   /**
-   * Regression tests for https://github.com/paperclipai/paperclip/issues/2848
+   * Regression tests for upstream issue #2848
    *
    * --append-system-prompt-file should only be passed on fresh sessions.
    * On resumed sessions the instructions are already in the session cache;
@@ -1277,7 +1277,7 @@ describe("claude execute", () => {
             ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath1,
           },
           promptTemplate: "Follow the orchestrator heartbeat.",
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["orchestrator"],
           },
         },
@@ -1328,7 +1328,7 @@ describe("claude execute", () => {
             ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath2,
           },
           promptTemplate: "Follow the orchestrator heartbeat.",
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["orchestrator"],
           },
         },
@@ -1338,11 +1338,11 @@ describe("claude execute", () => {
           wakeReason: "issue_commented",
           wakeCommentId: "comment-2",
           refreshTools: change !== "unchanged",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_commented",
             issue: {
               id: "issue-1",
-              identifier: "PAP-874",
+              identifier: "ORC-874",
               title: "chat-speed issues",
               status: "in_progress",
               priority: "medium",
@@ -1464,7 +1464,7 @@ describe("claude execute", () => {
             cwd: workspace,
             instructionsFilePath: instructionsPath,
             orchestratorRuntimeSkills: [{ key: "test-skill", runtimeName: "test-skill", source: skillDir }],
-            paperclipSkillSync: { desiredSkills: ["test-skill"] },
+            orchestratorSkillSync: { desiredSkills: ["test-skill"] },
             env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath, CLAUDE_CONFIG_DIR: path.join(root, "claude-config") },
           },
           context: { issueId: "issue-1" },

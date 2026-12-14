@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../services/workspace-restore-recovery-state.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
@@ -1777,8 +1778,8 @@ describeEmbeddedPostgres("issue recovery actions", () => {
       sourceIssueId: sourceIssue.id,
       sourceIdentifier: sourceIssue.identifier,
       executionWorkspaceId: "execution-workspace-1",
-      expectedBranch: "PAP-1-expected",
-      actualBranch: "PAP-1-publish",
+      expectedBranch: "ORC-1-expected",
+      actualBranch: "ORC-1-publish",
       cleanliness: "dirty",
       provenance: {
         expectedBranchExists: true,
@@ -1851,8 +1852,8 @@ describeEmbeddedPostgres("issue recovery actions", () => {
           fingerprint: workspaceFingerprint,
           sourceIssueId: sourceIssue.id,
           executionWorkspaceId: "execution-workspace-1",
-          expectedBranch: "PAP-1-expected",
-          actualBranch: "PAP-1-publish",
+          expectedBranch: "ORC-1-expected",
+          actualBranch: "ORC-1-publish",
           cleanliness: "dirty",
         }),
       }),
@@ -2447,7 +2448,7 @@ describeEmbeddedPostgres("issue recovery actions", () => {
 
   const protectedRecoveryEvidence = [
     { key: "workspaceRestoreFailure", value: "restore_failed" },
-    { key: "workspaceRestoreRecovery", value: { schema: "paperclip.workspace-restore-recovery.v1" } },
+    { key: "workspaceRestoreRecovery", value: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA } },
     { key: "systemRecovery", value: { state: "pending" } },
   ] as const;
 
@@ -2517,7 +2518,7 @@ describeEmbeddedPostgres("issue recovery actions", () => {
       evidence: {
         ...action.evidence,
         workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] },
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [] },
       },
     }).where(eq(issueRecoveryActions.id, action.id)).returning();
     await db.transaction(async (tx) => {

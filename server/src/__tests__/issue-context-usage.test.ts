@@ -16,7 +16,7 @@ suite("issue context usage", () => {
   afterAll(async () => { await temporaryDb?.cleanup(); });
 
   function prp(runId: string, sessionId: string, eventType: string, payload: Record<string, unknown>) {
-    return { prpEvent: { schema: "paperclip.prp.event.v1", runId, normalizedSessionId: sessionId, eventType, payload } };
+    return { prpEvent: { schema: "orchestrator.prp.event.v1", runId, normalizedSessionId: sessionId, eventType, payload } };
   }
 
   it("returns the latest reported context window and counts the session's compactions", async () => {

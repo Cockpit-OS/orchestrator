@@ -83,7 +83,7 @@ test("Hermes keeps the operational Orchestrator skill linked after an empty repl
           runtimeName: "orchestrator",
           source,
         }],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       },
     }, []);
 

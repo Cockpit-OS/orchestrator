@@ -34,7 +34,7 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
   const input = { body: "## Morning review\n\nThree PRs need your review.", idempotencyKey: "morning-pr-digest" };
   const send = (f: Fixture, value: unknown = input) => sendAgentChatMessage(server.db, f, value);
   const httpSend = (f: Fixture, value: unknown = input, keyScope: AgentApiKeyScope = { kind: "standard" }, authorizingUserId?: string) => fetch(`${server.apiUrl}/api/agents/me/chat/messages`, {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId, keyScope, authorizingUserId)}` },
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId, keyScope, authorizingUserId)}` },
     body: JSON.stringify(value),
   });
   const apiKey = async (f: Fixture, scopeConfig: AgentApiKeyScope = { kind: "standard" }) => {
@@ -125,7 +125,7 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
     const f = await fixture();
     const contextSnapshot = kind === "admitted" ? { orchestratorAgentJwtScope: { kind: "skill_test", issueId: f.issueId } }
       : kind === "legacy" ? { orchestratorSkillTest: { id: randomUUID() } }
-      : { paperclipIssue: { id: f.issueId, workMode: "skill_test" } };
+      : { orchestratorIssue: { id: f.issueId, workMode: "skill_test" } };
     await server.db.update(heartbeatRuns).set({ contextSnapshot }).where(eq(heartbeatRuns.id, f.runId));
     await server.db.update(issues).set({ workMode: "skill_test" }).where(eq(issues.id, f.issueId));
     await server.db.update(issues).set({ workMode: "standard" }).where(eq(issues.id, f.issueId));

@@ -10,7 +10,7 @@ const run = { id: "run", companyId: "company", agentId: "agent", issueId: "issue
 function event(seq: number, type: string, payload = {}): Record<string, any> {
   return { seq, eventType: type, runId: run.id, companyId: run.companyId, agentId: run.agentId,
     protocolSchemaVersion: 2, sourceEventId: `source-${seq}`, sourceInstanceId: "source", sourceSeq: seq,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v2", schemaVersion: 2, eventType: type, runId: run.id,
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v2", schemaVersion: 2, eventType: type, runId: run.id,
       sourceKind: "runner", sourceEventId: `source-${seq}`, sourceInstanceId: "source", sourceSeq: seq, payload } } };
 }
 const command = { schema: "orchestrator.tool.execution.v1", executionId: "wait", transport: "builtin", operation: "execute", name: "bash", status: "running" };
@@ -23,7 +23,7 @@ function legacyEvents(change: Record<string, unknown> = {}): Record<string, any>
   const bind = (seq: number, sourceSeq: number, type: string, payload: Record<string, unknown>) => {
     const row = event(seq, type, payload);
     row.protocolSchemaVersion = 1; row.sourceSeq = sourceSeq;
-    Object.assign(row.payload.prpEvent, { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceSeq });
+    Object.assign(row.payload.prpEvent, { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceSeq });
     return row;
   };
   rows[70] = bind(71, 9, "turn.started", { status: "inProgress" });

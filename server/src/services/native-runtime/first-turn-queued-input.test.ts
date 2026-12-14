@@ -27,7 +27,7 @@ describe.skipIf(!support.supported)("first-turn queued input", () => {
 
   async function seed() {
     const [company] = await db.insert(companies).values({ name: "First turn", issuePrefix: `F${randomUUID().slice(0, 4)}` }).returning();
-    const [agent] = await db.insert(agents).values({ companyId: company!.id, name: "Codie", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId: company!.id, name: "Codie", adapterType: "orchestrator_runner" }).returning();
     const issueId = randomUUID();
     const runId = await startRun(company!.id, agent!.id, issueId);
     await db.insert(issues).values({ id: issueId, companyId: company!.id, title: "Fix the reports", status: "in_progress",

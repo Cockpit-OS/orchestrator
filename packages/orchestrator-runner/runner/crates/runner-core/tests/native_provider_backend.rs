@@ -15,9 +15,9 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const CODEX_ACPX_DIGEST: &str =
-    "sha256:443491f4e814501a5dc47347e4510e84faeec9c9382e2d4e53bfe69386d5aabc";
+    "sha256:a7d0698077d80f98afd2c0e12c419ad76c45d8b4fe5ce9a17b594845732e8657";
 const PI_ACPX_DIGEST: &str =
-    "sha256:42e186b921f36accf3087cf64986a88346dcdb0bdf78c2ef44a2c4f8abd3453a";
+    "sha256:41eeb2b9076556451c0773fceb9d9046f0fe236141e8f3f199be82eee895ebe5";
 
 fn temporary_directory(label: &str) -> PathBuf {
     let nonce = SystemTime::now()
@@ -90,7 +90,7 @@ fn exercise_credential_updates(parking: bool) {
     };
     let state_path = root.join("credential-observer-state.json");
     fs::write(&state_path, serde_json::to_vec(&json!({
-        "schema":"paperclip.runner.credential-observer.v1", "sessionId":"session-1",
+        "schema":"orchestrator.runner.credential-observer.v1", "sessionId":"session-1",
         "provider":"codex", "path":auth, "snapshot":null, "revision":0, "armed":true, "pending":null
     })).unwrap()).unwrap();
     fs::set_permissions(&state_path, fs::Permissions::from_mode(0o600)).unwrap();
@@ -103,7 +103,7 @@ fn exercise_credential_updates(parking: bool) {
         assert!(!executor.host_park_ready().unwrap());
     } else {
         let _ = executor.execute(&Command {
-            schema: "paperclip.prp.command.v1".to_owned(),
+            schema: "orchestrator.prp.command.v1".to_owned(),
             command_id: "close-unselected".to_owned(),
             controller_seq: 1,
             command_type: "session.close".to_owned(),
@@ -241,7 +241,7 @@ fn candidate_cannot_change_provider_kind_or_adopt_prior_activation() {
         );
         assert!(!directory.join("acpx-runtime").exists());
     }
-    payload["paperclipNextAuthority"] = json!({});
+    payload["orchestratorNextAuthority"] = json!({});
     let mut executor = NativeProviderCommandExecutor::with_runner_config(&directory, &config);
     assert!(executor
         .execute(&command(1, "run.attach", payload))
@@ -420,7 +420,7 @@ fn assert_valid_terminal(payload: &Value) {
 
 fn command(sequence: u64, command_type: &str, payload: Value) -> Command {
     Command {
-        schema: "paperclip.prp.command.v1".to_owned(),
+        schema: "orchestrator.prp.command.v1".to_owned(),
         command_id: format!("command-{sequence}"),
         controller_seq: sequence,
         command_type: command_type.to_owned(),
@@ -444,7 +444,7 @@ fn prepare_payload_with_mode(directory: &Path, agent: &str, mode: &str) -> Value
     };
     json!({
         "authorizedTools": {
-            "schema": "paperclip.runner.authorized-tools.v1",
+            "schema": "orchestrator.runner.authorized-tools.v1",
             "schemaVersion": 1,
             "catalogDigest": authorized_tool_catalog_digest(&operations).unwrap(),
             "operations": operations,
@@ -1077,7 +1077,7 @@ fn opencode_prepare_payload(directory: &Path) -> Value {
     let operations = Vec::new();
     json!({
         "authorizedTools": {
-            "schema": "paperclip.runner.authorized-tools.v1",
+            "schema": "orchestrator.runner.authorized-tools.v1",
             "schemaVersion": 1,
             "catalogDigest": authorized_tool_catalog_digest(&operations).unwrap(),
             "operations": operations,
@@ -1146,7 +1146,7 @@ fn managed_prepare_payload(kind: &str) -> Value {
     };
     json!({
         "authorizedTools": {
-            "schema": "paperclip.runner.authorized-tools.v1",
+            "schema": "orchestrator.runner.authorized-tools.v1",
             "schemaVersion": 1,
             "catalogDigest": authorized_tool_catalog_digest(&operations).unwrap(),
             "operations": operations,
@@ -1249,7 +1249,7 @@ fn routes_reserved_completion_feedback_with_the_full_controller_catalog() {
         .to_vec();
     let mut prepare = prepare_payload_with_mode(&directory, "codex", mode);
     prepare["authorizedTools"] = json!({
-        "schema":"paperclip.runner.authorized-tools.v1", "schemaVersion":1,
+        "schema":"orchestrator.runner.authorized-tools.v1", "schemaVersion":1,
         "catalogDigest":authorized_tool_catalog_digest(&operations).unwrap(),
         "operations":operations,
     });
@@ -1620,7 +1620,7 @@ fn keeps_native_acpx_semantic_events_on_the_durable_controller_turn() {
     }];
     let mut prepare = prepare_payload_with_mode(&directory, "codex", "turns-tool");
     prepare["authorizedTools"] = json!({
-        "schema": "paperclip.runner.authorized-tools.v1",
+        "schema": "orchestrator.runner.authorized-tools.v1",
         "schemaVersion": 1,
         "catalogDigest": authorized_tool_catalog_digest(&operations).unwrap(),
         "operations": operations,

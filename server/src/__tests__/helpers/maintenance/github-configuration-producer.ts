@@ -14,7 +14,7 @@ export async function prepareGitHubConfiguration(db: Db, companyId: string) {
   const owner = 'local-board', now = Date.now();
   const [application] = await db.insert(toolApplications).values({ companyId, applicationKey: randomUUID(), name: 'GitHub qualification', type: 'mcp_http', status: 'active' }).returning();
   const [connection] = await db.insert(toolConnections).values({ companyId, applicationId: application.id, uid: randomUUID(), name: 'Retained GitHub', status: 'active', enabled: false,
-    transport: 'mcp_remote', authKind: 'oauth', credentialPolicy: 'per_user', credentialSource: 'paperclip_vault', transportConfig: {},
+    transport: 'mcp_remote', authKind: 'oauth', credentialPolicy: 'per_user', credentialSource: 'orchestrator_vault', transportConfig: {},
     config: { url: 'https://api.github.com/mcp', sourceTemplateKey: 'github', oauth: { strategy: 'orchestrator_cloud_connector', connectorProfile: 'github.code' } } }).returning();
   const refs = [];
   for (const [configPath, value] of [['oauth.access_token', 'qualification-access'], ['oauth.refresh_token', 'qualification-refresh']] as const) {

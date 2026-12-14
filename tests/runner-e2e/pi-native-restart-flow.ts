@@ -61,7 +61,7 @@ function inspect(state: State, events: readonly Row[], companyId: string, header
   requireProof(created.length === 1, "exactly one native request creation required");
   const opening = created[0]!, request = rec(opening.event.payload?.request), questionSet = rec(request.input);
   const question = Array.isArray(questionSet.questions) && questionSet.questions.length === 1 ? rec(questionSet.questions[0]) : {};
-  requireProof(request.schema === "paperclip.runtime_request.v2" && request.requestKind === "runtime" && request.type === "input" && request.status === "pending"
+  requireProof(request.schema === "orchestrator.runtime_request.v2" && request.requestKind === "runtime" && request.type === "input" && request.status === "pending"
     && id(request.requestId) && id(request.itemId) && id(request.turnId) && request.turnId === opening.event.turnId && request.itemId === opening.event.itemId
     && hasAcpxNativeOrigin(request.origin, "pi", "elicitation/create") && questionSet.schema === "orchestrator.question_set.v1"
     && id(question.id) && question.answerMode === "text" && question.header === header
@@ -123,7 +123,7 @@ export function gradePiRestartCompletion(state: State, events: readonly Row[], p
     && digest(proposed[0]!.event.payload) === digest(result)
     && proposed[0]!.row.seq > resolved[0]!.row.seq && proposed[0]!.row.seq < terminal[0]!.row.seq
     && accepted[0]!.row.seq > terminal[0]!.row.seq && runTerminal[0]!.row.seq > accepted[0]!.row.seq
-    && digest(runTerminal[0]!.event.payload) === digest({ schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }),
+    && digest(runTerminal[0]!.event.payload) === digest({ schema: "orchestrator.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }),
   "control-plane completion does not accept the original successful native result");
   requireProof(card.status === "answered" && Array.isArray(card.result?.answers) && card.result.answers.length === 1
     && card.result.answers[0].questionId === pending.questionId && card.result.answers[0].otherText === answer, "durable interaction answer missing or wrong");

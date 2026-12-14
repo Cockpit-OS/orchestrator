@@ -301,7 +301,7 @@ const GUEST_COMMAND =
     let orchestratorHome: string;
 
     beforeAll(async () => {
-      tempDb = await startEmbeddedPostgresTestDatabase("pap17419-reservation-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orc17419-reservation-");
       db = createDb(tempDb.connectionString);
       previousHttpsMode = process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
       process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS = "auto";
@@ -317,15 +317,15 @@ const GUEST_COMMAND =
       NEXT_APP_PORT = await findFreeExposureAppPort(LEASED_APP_PORT + 1, locallyLeasedPorts);
       NEXT_HMR_PORT = deriveViteHmrPort(NEXT_APP_PORT);
 
-      workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-workspace-"));
-      orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-home-"));
+      workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orc17419-workspace-"));
+      orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orc17419-home-"));
       // Redirect the local-service registry into a throwaway instance. Without
       // this the suite would write runtime-service records into the real
       // Orchestrator instance on this host and could confuse a live server.
       previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
       previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
       process.env.ORCHESTRATOR_HOME = orchestratorHome;
-      process.env.ORCHESTRATOR_INSTANCE_ID = `pap17419-${randomUUID()}`;
+      process.env.ORCHESTRATOR_INSTANCE_ID = `orc17419-${randomUUID()}`;
     });
 
     afterAll(async () => {
@@ -435,7 +435,7 @@ const GUEST_COMMAND =
 
     function startInput(seed: Awaited<ReturnType<typeof seedIncident>>, executionWorkspaceId: string) {
       return {
-        invocationId: "pap-17419-reservation",
+        invocationId: "orc-17419-reservation",
         actor: { id: null, name: "Orchestrator", companyId: seed.companyId },
         issue: null,
         db,

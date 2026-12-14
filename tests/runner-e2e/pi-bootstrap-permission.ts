@@ -44,7 +44,7 @@ function readLifecycle(events: readonly unknown[], input: Pick<PiBootstrapApprov
   for (const row of rows) {
     const event = row.payload.prpEvent, p = event.payload;
     requireProof(isValidNativePrpEnvelope(event, row.protocolSchemaVersion) && row.companyId === input.companyId && row.runId === input.runId && event.runId === input.runId
-      && row.protocolSchemaVersion === 1 && event.schema === "paperclip.prp.event.v1" && event.schemaVersion === 1
+      && row.protocolSchemaVersion === 1 && event.schema === "orchestrator.prp.event.v1" && event.schemaVersion === 1
       && event.sourceKind === "runner" && event.turnId === card.event.turnId && event.normalizedSessionId === card.event.normalizedSessionId
       && event.sourceInstanceId === card.event.sourceInstanceId && event.eventType === row.eventType
       && Number.isSafeInteger(row.seq) && row.seq > lastSeq
@@ -75,7 +75,7 @@ export function withoutApprovedPiBootstrapRequests(events: readonly unknown[], p
     && row.payload?.prpEvent?.payload?.requestId === proof.requestId);
   requireProof(closures.length === 1); const closed = closures[0]!, e = closed.payload.prpEvent;
   requireProof(isValidNativePrpEnvelope(e, closed.protocolSchemaVersion) && closed.companyId === proof.companyId && closed.runId === proof.runId && closed.protocolSchemaVersion === 1
-    && e.schema === "paperclip.prp.event.v1" && e.schemaVersion === 1 && e.sourceKind === "runner" && e.runId === proof.runId
+    && e.schema === "orchestrator.prp.event.v1" && e.schemaVersion === 1 && e.sourceKind === "runner" && e.runId === proof.runId
     && e.eventType === "runtime_request.resolved" && closed.eventType === e.eventType && e.sourceInstanceId === proof.sourceInstanceId
     && e.turnId === proof.turnId && e.normalizedSessionId === proof.normalizedSessionId && e.payload.turnId === proof.turnId
     && e.payload.action === "accept" && closed.seq > card.row.seq && hash(closed) === proof.resolvedRowSha256);

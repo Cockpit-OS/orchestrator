@@ -12,7 +12,7 @@ import { localWorkspaceSourcePaths } from "./execution-workspace-source-roots.js
 import { offlineMigrationExecutionWhere } from "./offline-migration-execution.js";
 import type { StorageService } from "../storage/types.js";
 import { captureRemoteWorkspaceDirectory, restoreRemoteWorkspaceArchive } from "./remote-workspace-snapshot-archive.js";
-import { getWorkspaceSnapshot, loadWorkspaceSnapshotArchive, type WorkspaceSnapshotRef } from "./remote-workspace-snapshot-storage.js";
+import { getWorkspaceSnapshot, loadWorkspaceSnapshotArchive, snapshotProtocol, type WorkspaceSnapshotRef } from "./remote-workspace-snapshot-storage.js";
 
 type ReadDb = Pick<Db, "select">;
 type Workspace = typeof executionWorkspaces.$inferSelect;
@@ -444,7 +444,7 @@ async function verifyCoveredWorkspace(input: {
     await loadWorkspaceSnapshotArchive({ storage: input.storage, reference, targetPath: archivePath, signal: input.signal });
     await restoreRemoteWorkspaceArchive({ archivePath, targetDir: restored, expectedManifestDigest: reference.manifestDigest, signal: input.signal });
   }
-  const current = await captureRemoteWorkspaceDirectory({ cwd: input.sourcePath, archivePath: path.join(area, "current.pcws"),
+  const current = await captureRemoteWorkspaceDirectory({ format: snapshotProtocol(snapshot.format).format, cwd: input.sourcePath, archivePath: path.join(area, "current.pcws"),
     exclude: children.map(child => child.relativePath), gitSourceRoots: input.gitSourceRoots, signal: input.signal });
   if (current.manifestDigest !== reference.manifestDigest) throw new Error("nested_workspace_source_changed");
 }

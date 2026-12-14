@@ -81,7 +81,7 @@ describe.skipIf(!support.supported)("MCP event committed work", () => {
     const clientId = randomUUID();
     await db.insert(mcpOauthClients).values({ id: clientId, name: "Sleep fixture", redirectUris: ["https://receiver.example/oauth"] });
     const agentId = dot ? randomUUID() : null;
-    if (agentId) await db.insert(agents).values({ id: agentId, companyId, name: "Dot", status: "active", adapterType: "paperclip_runner", adapterConfig: { provider: "openai_dot" } });
+    if (agentId) await db.insert(agents).values({ id: agentId, companyId, name: "Dot", status: "active", adapterType: "orchestrator_runner", adapterConfig: { provider: "openai_dot" } });
     const [grant] = await db.insert(mcpOauthGrants).values({ companyId, userId, clientId, resource: config.resource, purpose: dot ? "agent" : "personal", agentId, scopes: [dot ? "orchestrator:agent" : "orchestrator:read"] }).returning();
     const bindingId = dot ? randomUUID() : null;
     if (bindingId && agentId) {

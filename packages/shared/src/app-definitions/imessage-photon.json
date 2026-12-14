@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "imessage-photon",
   "name": "iMessage Photon",
-  "description": "Message a Orchestrator agent from Apple Messages using Photon Cloud. Pro supports DMs; dedicated lines also support groups.",
+  "description": "Message an Orchestrator agent from Apple Messages using Photon Cloud. Pro supports DMs; dedicated lines also support groups.",
   "categories": [
     "communication"
   ],

@@ -2102,7 +2102,7 @@ export function resolveRuntimeSessionParamsForWorkspace(input: {
   };
 }
 
-const SESSION_AI_CREDENTIAL_IDENTITY_KEY = "paperclipAiCredentialIdentity";
+const SESSION_AI_CREDENTIAL_IDENTITY_KEY = "orchestratorAiCredentialIdentity";
 
 const SESSION_CONFIGURED_MODEL_KEY = "__orchestratorConfiguredModel";
 
@@ -2867,7 +2867,7 @@ export async function buildEffectiveRunSessionConfigMetadata(input: {
   // agents. Fingerprint an unset lifecycle as that stored value so clearing it
   // keeps saved task sessions and their provider history. An explicit change
   // to warm still starts a new session.
-  if (input.adapterType === "paperclip_runner" && effectiveAdapterConfig.lifecycleMode === undefined) {
+  if (input.adapterType === "orchestrator_runner" && effectiveAdapterConfig.lifecycleMode === undefined) {
     effectiveAdapterConfig.lifecycleMode = "per_turn";
   }
   if (input.managedInstructions && !input.retainManagedInstructionPaths) {
@@ -3158,7 +3158,7 @@ export function isTaskSessionCredentialCompatible(
   managedAiCredentialIdentity: string | undefined,
 ): boolean {
   if (!managedAiCredentialIdentity) return true;
-  return storedSessionParams?.[SESSION_AI_CREDENTIAL_IDENTITY_KEY] === managedAiCredentialIdentity;
+  return (storedSessionParams?.[SESSION_AI_CREDENTIAL_IDENTITY_KEY]) === managedAiCredentialIdentity;
 }
 
 export function readConfiguredModelFromAdapterConfig(
@@ -3527,7 +3527,7 @@ export function createHeartbeatWorkspaceResolver(db: Db) {
       repoRef: readNonEmptyString(workspace.repoRef),
     }));
 
-    if (opts?.executionEnvironmentDriver === "plugin" && agent.adapterType === "paperclip_runner") {
+    if (opts?.executionEnvironmentDriver === "plugin" && agent.adapterType === "orchestrator_runner") {
       if (workspaceProjectId) {
         const project = await db.select({ id: projects.id }).from(projects).where(and(
           eq(projects.companyId, agent.companyId), eq(projects.id, workspaceProjectId),
@@ -3768,7 +3768,7 @@ export function createHeartbeatWorkspaceResolver(db: Db) {
         onBehalfOfUserId: responsibleUserId === "local-board" ? null : responsibleUserId },
       issues: issueService(db), projects: projectService(db), access: authorizationService(db),
     };
-    if (executionEnvironmentDriver === "plugin" && agent.adapterType === "paperclip_runner" &&
+    if (executionEnvironmentDriver === "plugin" && agent.adapterType === "orchestrator_runner" &&
         issueId && isMultiProjectWorkspaceSyncRemoteEnabled()) {
       const referenced = await resolveRunReferencedProjects(issueId, anchor.projectId, referencedOptions);
       return { ...anchor, additionalWorkspaces: [],

@@ -144,7 +144,7 @@ it("uses the native request, exact question command ID and durable answer receip
     await vi.waitFor(() => expect(settlements.get(consume.requestId)).toMatchObject({ status: "consumed", requestId, inputDigest }), { timeout: 10000 });
     expect(await session.read!()).toMatchObject({ unconsumedInputs: 0 });
     const checkpoint = JSON.parse(await readFile(join(root, "state/runner/muse-provider-state.json"), "utf8"));
-    expect(checkpoint).toMatchObject({ schema: "paperclip.runner.muse-provider-state.v1", runtimeInputs: { [requestId]: { consumed: true, inputDigest } } });
+    expect(checkpoint).toMatchObject({ schema: "orchestrator.runner.muse-provider-state.v1", runtimeInputs: { [requestId]: { consumed: true, inputDigest } } });
   } finally {
     commandSpy.mockRestore();
     await session.close({ reason: "Test cleanup", force: true }).catch(() => {});

@@ -1,4 +1,3 @@
-import { applyOrchestratorEnvironment } from "@cockpit-orchestrator/shared/orchestrator-environment";
 import { registerRuntimeCommands } from "./commands/runtime.js";
 import { registerEmailCommands } from "./commands/client/email.js";
 import { registerMcpCommands } from "./commands/mcp.js";
@@ -61,7 +60,6 @@ import {
   type TestDriveOptions,
 } from "./commands/test-drive.js";
 
-applyOrchestratorEnvironment();
 
 const program = new Command();
 const DATA_DIR_OPTION_HELP =
@@ -122,7 +120,6 @@ program.hook("preAction", async (_thisCommand, actionCommand) => {
     hasContextOption: optionNames.has("context"),
   });
   loadOrchestratorEnvFile(options.config);
-  applyOrchestratorEnvironment();
   if (actionCommand.name() === "test-drive") {
     assertTestDriveDatabaseIsolation(options.config);
   }

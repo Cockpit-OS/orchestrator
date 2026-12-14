@@ -24,7 +24,7 @@ export function nativeRunKeyScope(input: {
   const admitted = record(snapshot.orchestratorAgentJwtScope);
   const skillTest = admitted.kind === "skill_test" || (admitted.kind !== "standard"
     && (Boolean(snapshot.orchestratorSkillTest) || input.workMode === "skill_test"
-      || record(snapshot.paperclipIssue).workMode === "skill_test"));
+      || record(snapshot.orchestratorIssue).workMode === "skill_test"));
   return skillTest ? { kind: "skill_test", issueId: input.issueId } : { kind: "standard" };
 }
 

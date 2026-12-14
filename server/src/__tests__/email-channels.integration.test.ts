@@ -132,9 +132,9 @@ describe("AgentMail durable email pipeline", () => {
     const assignments = await resolveConnectorAssignments(db, binding);
     expect(assignments).toHaveLength(1);
     expect(assignments[0].resources[0].id).toBe(f.endpointId);
-    const base = { paperclipSkillSync: { desiredSkills: [] } };
+    const base = { orchestratorSkillSync: { desiredSkills: [] } };
     const configured = await applyConnectorSkills(base, [], assignments);
-    expect(base.paperclipSkillSync.desiredSkills).toEqual([]);
+    expect(base.orchestratorSkillSync.desiredSkills).toEqual([]);
     expect(resolveOrchestratorDesiredSkillNames(configured, configured.orchestratorRuntimeSkills)).toEqual(["cockpit-os/orchestrator/agentmail"]);
     expect(resolveLegacyOrchestratorDesiredSkillNames(configured, configured.orchestratorRuntimeSkills)).toContain("cockpit-os/orchestrator/agentmail");
     const markdown = readFileSync(path.join(configured.orchestratorRuntimeSkills[0].source, "SKILL.md"), "utf8");
@@ -149,7 +149,7 @@ describe("AgentMail durable email pipeline", () => {
         expect(renderOrchestratorWakePrompt({ connectorSkillInstructions: delivery.instructions }, { resumedSession })).toContain(f.endpointId);
       }
     }
-    const nativeDelivery = await prepareConnectorSkillDelivery(configured, "paperclip_runner");
+    const nativeDelivery = await prepareConnectorSkillDelivery(configured, "orchestrator_runner");
     expect(nativeDelivery.instructions).toBe("");
     expect(nativeDelivery.config.orchestratorRuntimeSkills).toHaveLength(1);
     const authority = new OrchestratorRunnerToolAuthority(db, { ...binding, issueId: randomUUID(), runId: randomUUID(), connectorAssignments: assignments });

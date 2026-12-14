@@ -103,7 +103,7 @@ describeEmbeddedPostgres("heartbeat native remote preparation failure retention"
       bootId: fixture.current.successor.bootId, authority });
     await authority.stop();
     if (options.providerHistory) {
-      const event = { schema: "paperclip.prp.event.v1", sourceInstanceId: f.native.runnerInstanceId,
+      const event = { schema: "orchestrator.prp.event.v1", sourceInstanceId: f.native.runnerInstanceId,
         sourceEventId: randomUUID(), sourceSeq: 1, schemaVersion: 1, sourceKind: "runner", runId: f.runId,
         normalizedSessionId: f.native.normalizedSessionId, turnId: f.native.turnId, eventType: "tool.execution.started",
         priority: 0, emittedAt: new Date().toISOString(), payload: { toolName: "fixture.external_effect", toolCallId: randomUUID() } };

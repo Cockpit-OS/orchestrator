@@ -15,10 +15,10 @@ function fixture(remote = false) {
   const run: Row = { id: "run", companyId: "company", nativeIssueId: "issue", runtimeMode: "native", status: "running", nativeSessionId: "session", runnerInstanceId: "runner", resultJson: {} };
   const issue: Row = { id: "issue", companyId: "company", status: "in_progress" };
   const row = (eventType: string, sourceSeq: number, payload: Row): Row => ({ companyId: "company", runId: "run", seq: sourceSeq, eventType, protocolSchemaVersion: 1,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn", normalizedSessionId: "session",
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", eventType, runId: "run", turnId: "turn", normalizedSessionId: "session",
       sourceInstanceId: "runner", sourceSeq, sourceEventId: `runner:run:${sourceSeq}`, emittedAt: "2026-10-28T00:00:00Z", payload } } });
   const tool = (executionId: string, name: string, operation: string, target: string | null, status = "running") => ({ schema: "orchestrator.tool.execution.v1", executionId, transport: "builtin", name, operation, target, status });
-  const request: Row = { schema: "paperclip.runtime_request.v2", type: "permission", requestKind: "permission_approval", status: "pending", requestId: "request", turnId: "turn", itemId: "permission-item",
+  const request: Row = { schema: "orchestrator.runtime_request.v2", type: "permission", requestKind: "permission_approval", status: "pending", requestId: "request", turnId: "turn", itemId: "permission-item",
     prompt: `Change file: ${scope.target}`, choices: [{ key: "accept", label: "Allow once" }, { key: "decline", label: "Deny" }, { key: "cancel", label: "Cancel" }],
     details: { toolCallId: "0:native-write" }, origin: { adapter: "acpx-runtime-sidecar", provider: "kimi", method: "session/request_permission" } };
   const events: Row[] = remote ? [row("tool.execution.started", 1, tool("0:read", "Read", "read", scope.actionFile!)), row("tool.execution.completed", 2, tool("0:read", "Read", "read", scope.actionFile!, "completed"))] : [];
@@ -57,13 +57,13 @@ function retainedLocalStopRows() {
   const origin = { method: "session/request_permission", adapter: "acpx-runtime-sidecar", provider: "kimi" };
   const choices = [{ key: "accept", label: "Allow once" }, { key: "decline", label: "Deny" }, { key: "cancel", label: "Cancel" }];
   const request = { type: "permission", itemId: item, method: "session/request_permission", origin,
-    prompt: `Change file: ${scope.target}`, schema: "paperclip.runtime_request.v2", status: "pending", turnId: turn, choices,
+    prompt: `Change file: ${scope.target}`, schema: "orchestrator.runtime_request.v2", status: "pending", turnId: turn, choices,
     details: { itemId: item, origin, reason: `Change file: ${scope.target}`, turnId: turn, choices,
       threadId: "orchestrator-9558eb1e0ea79ed9b728d62643b53ab02477d5a4711ef634d8cf0c5b5d8d0af9", toolCallId },
     requestId: "acpx-input-25f63168069f72f421df7bd9", requestKind: "permission_approval" };
   const row = (eventType: string, seq: number, sourceSeq: number, emittedAt: string, value: Row): Row => ({
     companyId: scope.companyId, runId: scope.runId, seq, eventType, protocolSchemaVersion: 1,
-    payload: { prpEvent: { runId: scope.runId, itemId: item, schema: "paperclip.prp.event.v1", turnId: turn, payload: value,
+    payload: { prpEvent: { runId: scope.runId, itemId: item, schema: "orchestrator.prp.event.v1", turnId: turn, payload: value,
       priority: 1, emittedAt, eventType, sourceSeq, sourceKind: "runner", schemaVersion: 1,
       sourceEventId: `${source}:${scope.runId}:${sourceSeq}`, sourceInstanceId: source, normalizedSessionId: session } },
   });

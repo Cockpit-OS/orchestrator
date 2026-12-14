@@ -169,7 +169,7 @@ describe("native external-chat response wait", () => {
       id: agentId,
       companyId,
       name: "Waiting chat agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" },
       runtimeConfig: {},
       status: "active",
@@ -345,7 +345,7 @@ describe("native external-chat response wait", () => {
           issueId,
           wakeCommentId: commentId,
           wakeCommentIds: [commentId],
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: provider,
             checkedOutByHarness: true,
@@ -401,7 +401,7 @@ describe("native external-chat response wait", () => {
       ...resultOverrides,
     };
     const terminal: PrpTerminalState = {
-      schema: "paperclip.prp.terminal.v1",
+      schema: "orchestrator.prp.terminal.v1",
       turnTerminalState: "completed",
       runTerminalState: "succeeded",
       reportedWorkDisposition: result.reportedWorkDisposition,
@@ -975,7 +975,7 @@ describe("native external-chat response wait", () => {
         ),
       ).not.toBeNull();
       await attestAnswer(fixture);
-      expect(fixture.context.paperclipWake).toMatchObject({
+      expect(fixture.context.orchestratorWake).toMatchObject({
         externalChatProvider: provider,
       });
       await db
@@ -1277,8 +1277,8 @@ describe("native external-chat response wait", () => {
       const context = source!.contextSnapshot as Record<string, unknown>;
       await db.update(heartbeatRuns).set({
         runtimeMode: "legacy", nativeIssueId: null,
-        contextSnapshot: { ...context, paperclipWake: {
-          ...(context.paperclipWake as Record<string, unknown>),
+        contextSnapshot: { ...context, orchestratorWake: {
+          ...(context.orchestratorWake as Record<string, unknown>),
           issue: { id: condition === "wrong_task" ? randomUUID() : fixture.issueId },
         } },
       }).where(eq(heartbeatRuns.id, fixture.sourceRunId));
@@ -1334,7 +1334,7 @@ describe("native external-chat response wait", () => {
     const [wake] = await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.id, fixture.wakeId));
     expect(await attestReviewedExternalChatRun({ db, ...binding, contextSnapshot: context })).toBe(true);
     context.orchestratorExternalChatExecutionBound = true;
-    context.paperclipWake = await buildOrchestratorWakePayload({ db, companyId: fixture.companyId,
+    context.orchestratorWake = await buildOrchestratorWakePayload({ db, companyId: fixture.companyId,
       agentId: fixture.agentId, runId: child.id, contextSnapshot: context });
     await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, child.id));
     expect(await resolveExternalChatQuestionResponse(db, binding, context, "read"))
@@ -1412,7 +1412,7 @@ describe("native external-chat response wait", () => {
       },
     );
     fixture.context.orchestratorExternalChatExecutionBound = true;
-    fixture.context.paperclipWake = await buildOrchestratorWakePayload({
+    fixture.context.orchestratorWake = await buildOrchestratorWakePayload({
       db,
       companyId: fixture.companyId,
       agentId: fixture.agentId,
@@ -1789,7 +1789,7 @@ describe("native external-chat response wait", () => {
         async ({ fixture, invoke }) => {
           // Answer text is intentionally ephemeral. A prompt-shape predicate on
           // the durable wake is not the authority for this file delivery mode.
-          expect(fixture.context.paperclipWake).not.toHaveProperty(
+          expect(fixture.context.orchestratorWake).not.toHaveProperty(
             "questionResponse",
           );
           const first = await invoke();
@@ -5234,7 +5234,7 @@ describe("native external-chat response wait", () => {
         responsibleUserId: fixture.userId, contextSnapshot: {
           source: "issue.tree_resume", wakeReason: "issue_tree_resumed",
           issueId: fixture.issueId, orchestratorHarnessCheckedOut: true,
-          paperclipWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] },
+          orchestratorWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] },
         },
       }).where(eq(heartbeatRuns.id, fixture.runId));
     }
@@ -5424,7 +5424,7 @@ describe("native external-chat response wait", () => {
         cause: "issue_tree_resumed" }).where(eq(runIdentityContexts.id, run!.activeIdentityContextId!));
       await db.update(heartbeatRuns).set({ contextSnapshot: { source: "issue.tree_resume", wakeReason: "issue_tree_resumed",
         issueId: fixture.issueId, orchestratorHarnessCheckedOut: true,
-        paperclipWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] } },
+        orchestratorWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] } },
       }).where(eq(heartbeatRuns.id, fixture.runId));
     }
     return { ...fixture, predecessorId };
@@ -5551,7 +5551,7 @@ describe("native external-chat response wait", () => {
     const payload = "unused-saved-review-rendering".repeat(32768);
     await db.update(heartbeatRuns).set({ runnerProfileJson: { retained: payload }, stdoutExcerpt: payload, stderrExcerpt: payload,
       contextSnapshot: { ...run.contextSnapshot, executionContinuation: { savedInput: payload },
-        orchestratorTaskMarkdown: payload, paperclipWake: { ...(run.contextSnapshot!.paperclipWake as object), retainedPayload: payload } },
+        orchestratorTaskMarkdown: payload, orchestratorWake: { ...(run.contextSnapshot!.orchestratorWake as object), retainedPayload: payload } },
     }).where(eq(heartbeatRuns.id, fixture.runId));
     if (reply) await db.update(chatActions).set({ result: { ...reply.result, savedProviderOutput: payload } }).where(eq(chatActions.id, reply.id));
     const observed = createDb(temporary?.connectionString ?? externalTestDatabaseUrl!);

@@ -241,7 +241,7 @@ export async function runAcceptsFirstTurnQueuedInput(
 ): Promise<boolean> {
   if (run.status !== "running") return false;
   const preparingNative = run.runtimeMode === "legacy" && !run.runtimeModeResolvedAt &&
-    record(record(run.runnerProfileJson).adapterDispatch).adapterType === "paperclip_runner";
+    record(record(run.runnerProfileJson).adapterDispatch).adapterType === "orchestrator_runner";
   if (run.runtimeMode !== "native" && !preparingNative) return false;
   if (readFirstTurnQueuedInputReceipt(run)) return false;
   const [accepted] = await tx.select({ id: heartbeatRunEvents.id }).from(heartbeatRunEvents).where(and(

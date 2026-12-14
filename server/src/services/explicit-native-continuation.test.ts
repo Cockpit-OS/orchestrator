@@ -52,7 +52,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const sourceRunId = randomUUID(), successorRunId = randomUUID();
     const commentId: string = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Explicit turn", defaultResponsibleUserId: "board", issuePrefix: `E${companyId.replaceAll("-", "")}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native", role: "engineer", adapterType: "paperclip_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native", role: "engineer", adapterType: "orchestrator_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.insert(issues).values({ id: issueId, companyId, title: "Deploy", status: "blocked", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: sourceRunId, companyId, agentId,
       nativeIssueId: issueId, runtimeMode: "native", status: "failed", processPid: 999999999,
@@ -123,7 +123,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
   it("keeps admission and the complete locked session profile while omitting prompt data", async () => {
     const f = await seed();
     const payload = randomBytes(128 * 1024).toString("base64");
-    const profile = { adapterDispatch: { adapterType: "paperclip_runner", adapterConfig: { instructions: payload } },
+    const profile = { adapterDispatch: { adapterType: "orchestrator_runner", adapterConfig: { instructions: payload } },
       nativeExecutionInput: { task: { description: payload } }, sessionCheckpoint: { providerSessionId: "retained" },
       nativeToolContractFingerprint: "retained-fingerprint" };
     await db.update(heartbeatRuns).set({ contextSnapshot: { issueId: f.issueId, prompt: payload },
@@ -134,7 +134,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     expect(projected.blocked).toEqual(baseline.blocked);
     expect(projected.reads).toHaveLength(2);
     expect(projected.reads.map(rows => rows[0].contextSnapshot)).toEqual([{ issueId: f.issueId }, { issueId: f.issueId }]);
-    expect(projected.reads[0][0].runnerProfileJson).toEqual({ adapterDispatch: { adapterType: "paperclip_runner" } });
+    expect(projected.reads[0][0].runnerProfileJson).toEqual({ adapterDispatch: { adapterType: "orchestrator_runner" } });
     expect(projected.reads[1][0].runnerProfileJson).toEqual(profile);
     expect(Buffer.byteLength(JSON.stringify(projected.reads))).toBeLessThan(Buffer.byteLength(JSON.stringify(baseline.reads)) / 2);
     const [stored] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.sourceRunId));
@@ -263,7 +263,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const f = await seed(), nextAgentId = randomUUID(), queueId = randomUUID();
     await db.delete(issueRecoveryActions).where(eq(issueRecoveryActions.sourceIssueId, f.issueId));
     await db.delete(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.sourceRunId));
-    await db.insert(agents).values({ id: nextAgentId, companyId: f.companyId, name: "Replacement", role: "engineer", adapterType: "paperclip_runner", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
+    await db.insert(agents).values({ id: nextAgentId, companyId: f.companyId, name: "Replacement", role: "engineer", adapterType: "orchestrator_runner", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: nextAgentId, status: "running" });
     await db.update(issues).set({ status: "in_progress", assigneeAgentId: kind === "different_owner" ? f.agentId : nextAgentId }).where(eq(issues.id, f.issueId));
     await db.update(heartbeatRuns).set({ status: kind === "running_source" ? "running" : "cancelled", errorCode: "issue_reassigned",
@@ -1188,7 +1188,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
           })).digest("hex"));
           await mkdir(join(root, "control-plane"), { recursive: true });
           await writeFile(join(root, "control-plane/control-plane-state.json"), JSON.stringify({
-            schema: "paperclip.runner.durable.control-plane-state.v1", identity: { runId: f.sourceRunId } }));
+            schema: "orchestrator.runner.durable.control-plane-state.v1", identity: { runId: f.sourceRunId } }));
         }
         const admitted = await admit(f, kind === "dry_run");
         if (kind === "absent" || kind === "dry_run") expect(admitted).toMatchObject({ previousRunId: f.sourceRunId });
@@ -1239,11 +1239,11 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
           await mkdir(join(root, "runner"), { recursive: true });
           const identity = { runId: kind === "wrong_run" ? randomUUID() : f.sourceRunId, runnerInstanceId,
             normalizedSessionId: nativeSessionId, environmentLeaseId: "workspace" };
-          await writeFile(join(root, "control-plane/control-plane-state.json"), JSON.stringify({ schema: "paperclip.runner.durable.control-plane-state.v1", identity }));
-          await writeFile(join(root, "runner/runner-state.json"), JSON.stringify({ schema: "paperclip.runner.durable.state.v1",
+          await writeFile(join(root, "control-plane/control-plane-state.json"), JSON.stringify({ schema: "orchestrator.runner.durable.control-plane-state.v1", identity }));
+          await writeFile(join(root, "runner/runner-state.json"), JSON.stringify({ schema: "orchestrator.runner.durable.state.v1",
             ...identity, lifecycle: kind === "ready" ? "ready" : "suspended", outbox: kind === "pending_output" ? [{}] : [] }));
           await writeFile(join(root, "runner/codex-provider-state.json"), JSON.stringify({
-            schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared",
+            schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "prepared",
             threadId: kind === "wrong_thread" ? "another-thread" : "exact-thread", providerSessionId: "backend-account",
             activeProviderTurnId: kind === "active_provider" ? "unfinished-turn" : null, ambiguousTurnStartPending: false,
             config: { provider: "codex", driver: "codex_app_server" }, pendingEvents: [], queuedEvents: [],
@@ -1318,7 +1318,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const f = await seedCancelledStartup();
     await db.delete(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.sourceRunId));
     await db.update(heartbeatRuns).set({ runtimeMode: "legacy", runtimeModeResolvedAt: null, nativeIssueId: null,
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { startupCancellation: { beforeNativeSelection: true }, startupPreparationSettledAt: new Date().toISOString() },
     }).where(eq(heartbeatRuns.id, f.sourceRunId));
     expect(await admit(f)).toMatchObject({ previousRunId: f.sourceRunId });
@@ -1330,7 +1330,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.delete(environmentLeases).where(eq(environmentLeases.heartbeatRunId, f.sourceRunId));
     await db.update(heartbeatRuns).set({ runtimeMode: "legacy", runtimeModeResolvedAt: null,
       nativeIssueId: null, nativeSessionId: null, executionStage: "preparing", errorCode: "operator_interrupted",
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: retainedReceipt ? { operatorInterrupted: true, stopReason: "cancelled",
         startupCancellation: { beforeNativeSelection: true, requestedAt: "2026-09-11T10:00:00Z" } } : null,
     }).where(eq(heartbeatRuns.id, f.sourceRunId));
@@ -1357,7 +1357,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       runtimeMode: "legacy", status: "cancelled", executionStage: "settled", errorCode: "workspace_busy",
       createdAt: new Date("2026-09-11T09:57:00Z"), startedAt: new Date("2026-09-11T09:57:00Z"),
       finishedAt: new Date("2026-09-11T09:58:00Z"), contextSnapshot: { issueId: f.issueId },
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" }, chatControlRecoveryAdmission: {} },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" }, chatControlRecoveryAdmission: {} },
       usageJson: { ledgerScope: { issueId: f.issueId, projectId: null, billingCode: null } },
       resultJson: { executionRecovery: { kind: "workspace_wait", providerWorkStarted: false } } });
     await db.update(heartbeatRuns).set({ runtimeMode: "legacy", nativeIssueId: null, nativeSessionId: null,
@@ -1539,7 +1539,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         kind === "parent_receipt" ? {} : { executionRecovery: { kind: "workspace_wait", providerWorkStarted: true } } })
         .where(eq(heartbeatRuns.id, f.parentRunId));
       if (kind === "parent_reason") await db.update(heartbeatRuns).set({ errorCode: "cancelled" }).where(eq(heartbeatRuns.id, f.parentRunId));
-      if (kind === "profile") await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } } })
+      if (kind === "profile") await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } } })
         .where(eq(heartbeatRuns.id, f.sourceRunId));
       if (kind === "owner") await db.update(heartbeatRuns).set({ controllerBootId: randomUUID() }).where(eq(heartbeatRuns.id, f.sourceRunId));
       if (kind === "operator_stop") await db.update(heartbeatRuns).set({ resultJson: { stopReason: "cancelled",
@@ -1554,7 +1554,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       if (kind === "retry_binding") await db.update(heartbeatRuns).set({ retryOfRunId: null }).where(eq(heartbeatRuns.id, f.sourceRunId));
       if (kind === "parent_output") await db.update(heartbeatRuns).set({ lastOutputSeq: 1 }).where(eq(heartbeatRuns.id, f.parentRunId));
       if (kind === "parent_profile") await db.update(heartbeatRuns).set({ runnerProfileJson: {
-        adapterDispatch: { adapterType: "paperclip_runner" }, remoteWorkspace: {} } }).where(eq(heartbeatRuns.id, f.parentRunId));
+        adapterDispatch: { adapterType: "orchestrator_runner" }, remoteWorkspace: {} } }).where(eq(heartbeatRuns.id, f.parentRunId));
       if (kind === "parent_later") await db.update(heartbeatRuns).set({ finishedAt: new Date("2026-09-11T10:01:00Z") }).where(eq(heartbeatRuns.id, f.parentRunId));
       if (kind === "restore") await db.update(heartbeatRuns).set({ resultJson: { stopReason: "cancelled",
         workspaceRestoreFailure: "restore_unsafe_archive" } }).where(eq(heartbeatRuns.id, f.sourceRunId));
@@ -1720,7 +1720,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       if (Object.keys(patch).length) await db.update(heartbeatRuns).set(patch).where(eq(heartbeatRuns.id, f.sourceRunId));
       if (kind === "launch" || kind === "invoked") await db.insert(heartbeatRunEvents).values({ companyId: f.companyId,
         agentId: f.agentId, runId: f.sourceRunId, seq: 1,
-        eventType: kind === "launch" ? PROCESS_START_REQUESTED : "adapter.invoke", payload: { adapterType: "paperclip_runner" } });
+        eventType: kind === "launch" ? PROCESS_START_REQUESTED : "adapter.invoke", payload: { adapterType: "orchestrator_runner" } });
       if (kind === "coordinator") {
         await db.update(heartbeatRuns).set({ nativeIssueId: f.issueId }).where(eq(heartbeatRuns.id, f.sourceRunId));
         await db.insert(nativeRunFinalizations).values({ companyId: f.companyId,
@@ -2277,7 +2277,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     if (phase === "before_selection") {
       await db.delete(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.sourceRunId));
       await db.update(heartbeatRuns).set({ runtimeMode: "legacy", runtimeModeResolvedAt: null, nativeIssueId: null,
-        runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+        runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
         resultJson: { startupCancellation: { beforeNativeSelection: true }, startupPreparationSettledAt: new Date().toISOString() },
       }).where(eq(heartbeatRuns.id, f.sourceRunId));
     }

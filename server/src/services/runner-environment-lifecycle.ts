@@ -23,7 +23,7 @@ export function resolveRunnerEnvironmentForRun<T extends Pick<Environment, "driv
   admittedLifecycleMode?: "warm" | "per_turn",
   managedAiCredentialIdentity?: string,
 ): T {
-  if (adapterType !== "paperclip_runner" || !["sandbox", "plugin"].includes(environment.driver)) return environment;
+  if (adapterType !== "orchestrator_runner" || !["sandbox", "plugin"].includes(environment.driver)) return environment;
   const config = environment.config ?? {};
   const lifecycleMode = resolveRunnerLifecycleModeForRun(config, adapterConfig, admittedLifecycleMode);
   // Warm tasks need a managed credential identity; recovery keeps its admitted policy.
@@ -54,7 +54,7 @@ export function resolveWarmRunnerIdleTimeoutMsForRun(
   adapterConfig: Record<string, unknown> = {},
   admittedLifecycleMode?: "warm" | "per_turn",
 ): number | undefined {
-  if (adapterType !== "paperclip_runner" || environment.driver !== "sandbox") return undefined;
+  if (adapterType !== "orchestrator_runner" || environment.driver !== "sandbox") return undefined;
   const config = environment.config ?? {};
   if (resolveRunnerLifecycleModeForRun(config, adapterConfig, admittedLifecycleMode) !== "warm") return undefined;
   return resolveOrchestratorRunnerIdleTimeoutMs(config.runnerIdleTimeoutMs ?? adapterConfig.idleTimeoutMs);
@@ -72,6 +72,6 @@ export function resolveRunnerReconnectGraceMsForRun(
   environment: Pick<Environment, "driver">,
   adapterType: string,
 ): number | undefined {
-  if (adapterType !== "paperclip_runner" || environment.driver !== "sandbox") return undefined;
+  if (adapterType !== "orchestrator_runner" || environment.driver !== "sandbox") return undefined;
   return REMOTE_RUNNER_RECONNECT_GRACE_MS;
 }

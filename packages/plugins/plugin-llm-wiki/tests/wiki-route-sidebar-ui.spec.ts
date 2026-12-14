@@ -101,7 +101,7 @@ describe("WikiRouteSidebar", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     hostLocation = {
-      pathname: "/PAP/wiki/page/wiki/concepts/sidebar-navigation.md",
+      pathname: "/ORC/wiki/page/wiki/concepts/sidebar-navigation.md",
       search: "",
       hash: "",
     };
@@ -214,12 +214,12 @@ describe("WikiRouteSidebar", () => {
         usePluginToast: () => () => undefined,
         useHostLocation: () => hostLocation,
         useHostNavigation: () => ({
-          resolveHref: (to: string) => `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+          resolveHref: (to: string) => `/ORC${to.startsWith("/") ? to : `/${to}`}`,
           navigate: (to: string, options?: unknown) => {
             navigatedTo = { to, options };
           },
           linkProps: (to: string) => ({
-            href: `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+            href: `/ORC${to.startsWith("/") ? to : `/${to}`}`,
             onClick: () => undefined,
           }),
         }),
@@ -248,7 +248,7 @@ describe("WikiRouteSidebar", () => {
   it("defaults wiki categories open so local files are visible", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -266,7 +266,7 @@ describe("WikiRouteSidebar", () => {
   it("renders Ask before Add Content in the primary sidebar tools", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -277,7 +277,7 @@ describe("WikiRouteSidebar", () => {
   it("collapses and expands the active space tree from the space row", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -299,7 +299,7 @@ describe("WikiRouteSidebar", () => {
   it("omits redundant shared badges beside space names", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -309,7 +309,7 @@ describe("WikiRouteSidebar", () => {
   it("hides archived spaces from the sidebar", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -323,14 +323,14 @@ describe("WikiRouteSidebar", () => {
 
   it("refreshes and leaves an archived active space after sidebar archive", async () => {
     hostLocation = {
-      pathname: "/PAP/wiki/spaces/engineering",
+      pathname: "/ORC/wiki/spaces/engineering",
       search: "",
       hash: "",
     };
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -357,7 +357,7 @@ describe("WikiRouteSidebar", () => {
   it("persists folder expansion client-side", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -385,7 +385,7 @@ describe("WikiRouteSidebar", () => {
 
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -396,7 +396,7 @@ describe("WikiRouteSidebar", () => {
   it("does not select a wiki-link destination from the route", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -407,7 +407,7 @@ describe("WikiRouteSidebar", () => {
   it("keeps sidebar tree selection scoped to sidebar navigation", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -426,13 +426,13 @@ describe("WikiRouteSidebar", () => {
     expect(tree().dataset.selectedFile).toBe("wiki/concepts/sidebar-navigation.md");
 
     hostLocation = {
-      pathname: "/PAP/wiki/page/wiki/entities/orchestrator.md",
+      pathname: "/ORC/wiki/page/wiki/entities/orchestrator.md",
       search: "",
       hash: "",
     };
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -449,7 +449,7 @@ describe("WikiRouteSidebar", () => {
   it("warms inactive space pages so sidebar space switches have data ready", () => {
     act(() => {
       root.render(createElement(WikiRouteSidebar, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -477,7 +477,7 @@ describe("WikiPage", () => {
     root = createRoot(container);
     consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     hostLocation = {
-      pathname: "/PAP/wiki/page/wiki/projects/control-plane/index.md",
+      pathname: "/ORC/wiki/page/wiki/projects/control-plane/index.md",
       search: "",
       hash: "",
     };
@@ -610,7 +610,7 @@ describe("WikiPage", () => {
                     issueId: "issue-1",
                     projectId: "project-1",
                     updatedAt: "2026-05-04T15:01:00Z",
-                    issueIdentifier: "PAP-3416",
+                    issueIdentifier: "ORC-3416",
                   },
                 ],
                 updatedAt: "2026-05-04T15:01:00Z",
@@ -630,12 +630,12 @@ describe("WikiPage", () => {
         usePluginToast: () => () => undefined,
         useHostLocation: () => hostLocation,
         useHostNavigation: () => ({
-          resolveHref: (to: string) => `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+          resolveHref: (to: string) => `/ORC${to.startsWith("/") ? to : `/${to}`}`,
           navigate: (to: string) => {
             navigatedTo = to;
           },
           linkProps: (to: string) => ({
-            href: `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+            href: `/ORC${to.startsWith("/") ? to : `/${to}`}`,
             onClick: () => undefined,
           }),
         }),
@@ -659,11 +659,11 @@ describe("WikiPage", () => {
   it("renders structured Orchestrator source refs as text", () => {
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
-    expect(container.textContent).toContain("PAP-3416 issue - Distillation kickoff");
+    expect(container.textContent).toContain("ORC-3416 issue - Distillation kickoff");
     const consoleOutput = consoleError.mock.calls.flat().join("\n");
     expect(consoleOutput).not.toContain("Objects are not valid as a React child");
     expect(consoleOutput).not.toContain("Each child in a list should have a unique \"key\" prop");
@@ -671,14 +671,14 @@ describe("WikiPage", () => {
 
   it("prioritizes file drop on the ingest page without recent ingest or cost copy", () => {
     hostLocation = {
-      pathname: "/PAP/wiki/ingest",
+      pathname: "/ORC/wiki/ingest",
       search: "",
       hash: "",
     };
 
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -698,7 +698,7 @@ describe("WikiPage", () => {
   it("closes the page drop overlay when a file drag leaves without dropping files", () => {
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -720,7 +720,7 @@ describe("WikiPage", () => {
   it("keeps staged dropped files in the ingest modal after the drop overlay clears", () => {
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -740,7 +740,7 @@ describe("WikiPage", () => {
   it("lets users close the page drop overlay directly", () => {
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 
@@ -761,14 +761,14 @@ describe("WikiPage", () => {
 
   it("navigates settings tabs to their URL subpaths", () => {
     hostLocation = {
-      pathname: "/PAP/wiki/settings",
+      pathname: "/ORC/wiki/settings",
       search: "",
       hash: "",
     };
 
     act(() => {
       root.render(createElement(WikiPage, {
-        context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+        context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
       } as never));
     });
 

@@ -133,7 +133,7 @@ describe("gemini remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -285,7 +285,7 @@ describe("gemini remote execution", () => {
         env: { GEMINI_API_KEY: "test-key" },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -347,7 +347,7 @@ describe("gemini remote execution", () => {
         command: "gemini",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -399,7 +399,7 @@ describe("gemini remote execution", () => {
         command: "gemini",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },

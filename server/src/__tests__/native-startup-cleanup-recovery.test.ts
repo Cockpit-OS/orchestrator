@@ -53,7 +53,7 @@ describePostgres("durable cleanup after a native startup timeout", () => {
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Startup cleanup", issuePrefix: "NSC" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Runner", role: "engineer", status: "running",
-      adapterType: "paperclip_runner", adapterConfig: { provider: "codex" }, runtimeConfig: {}, permissions: {} });
+      adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" }, runtimeConfig: {}, permissions: {} });
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 
   afterAll(async () => {

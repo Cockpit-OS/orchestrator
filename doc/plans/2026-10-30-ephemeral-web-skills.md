@@ -2,7 +2,7 @@
 
 ## Qualification status
 
-Implementation is in [PR #18334](https://github.com/paperclipai/paperclip/pull/18334).
+Implementation is in PR #18334.
 Hosted qualification uses the owned disposable
 [test tenant](https://ephemeral-skills-qa-oct-30.test.orchestrator.app), external
 Postgres, S3, and a real remote Orchestrator Computer. Cloud policy reserves the
@@ -66,7 +66,7 @@ handoff, and production volume removal are outside this slice.
 
 - Worktree: `/Users/dotta/.codex/worktrees/d084/orchestrator`
 - Branch: `codex/skills-ephemeral-web`
-- Draft PR: https://github.com/paperclipai/paperclip/pull/18334
+- Draft PR: upstream #18334
 - Approved plan: this chat, “Skills on ephemeral web servers,” nine sections.
 - Implemented managed create/read/edit/delete-file/fork/rename/restore publication,
   immutable catalog installation/reset, Studio version conflict recovery, durable
@@ -146,11 +146,11 @@ handoff, and production volume removal are outside this slice.
   https://ephemeral-skills-qa-oct-30.test.orchestrator.app
   Stack `stack-ephemeral-skills-qa-oct-30` is pinned user-managed. Baseline A
   `6518b323528b2b595c5949c3ed2c57a8d2438cb6` is confirmed serving from image
-  `ghcr.io/Cockpit-OS/orchestrator:sha-6518b323528b2b595c5949c3ed2c57a8d2438cb6-cloud`.
+  `ghcr.io/cockpit-os/orchestrator:sha-6518b323528b2b595c5949c3ed2c57a8d2438cb6-cloud`.
   Deploy request `19c33461-d232-453a-bdd1-ba357459be48`, campaign
   `fleet-campaign-1793366873548`, Cloud run `41094804453`: one target succeeded.
   The user approved saving the same OpenAI key to this test tenant; its remote
-  Codex environment verification succeeded on a Orchestrator Computer.
+  Codex environment verification succeeded on an Orchestrator Computer.
 - Studio created unassigned managed skill `3ade7878-8aaf-47c7-aebd-7da23a8afb5d`
   (Ephemeral Skills Proof), with instructions, `references/value.txt`, and
   `scripts/prove.sh`. Remote agent `300911d4-590d-4a26-b1c0-c80db14fa072` is

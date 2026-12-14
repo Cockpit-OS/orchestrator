@@ -1,6 +1,6 @@
 export const ORCHESTRATOR_QUESTION_SET_SCHEMA = "orchestrator.question_set.v1" as const;
 export const ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA = "orchestrator.question_response.v1" as const;
-export const ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2 = "paperclip.runtime_request.v2" as const;
+export const ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2 = "orchestrator.runtime_request.v2" as const;
 
 export type OrchestratorQuestionAnswerMode = "single_select" | "multi_select" | "text";
 

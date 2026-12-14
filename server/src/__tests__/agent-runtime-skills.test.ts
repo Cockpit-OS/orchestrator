@@ -36,7 +36,7 @@ describeDatabase("skill runtime invalidation", () => {
     await db.insert(companySkills).values({ id: skillId, companyId, key, slug: "fixture", name: "Fixture", markdown: "old", sourceType: "github", sourceLocator: "https://github.com/fixture/skills" });
   });
   async function agent(selection: unknown[] = [key], company = companyId) {
-    const [created] = await db.insert(agents).values({ companyId: company, name: randomUUID(), adapterType: "paperclip_runner", lifecycleRequiredPluginIds: [pluginId], adapterConfig: { paperclipSkillSync: { desiredSkills: selection } } }).returning();
+    const [created] = await db.insert(agents).values({ companyId: company, name: randomUUID(), adapterType: "orchestrator_runner", lifecycleRequiredPluginIds: [pluginId], adapterConfig: { orchestratorSkillSync: { desiredSkills: selection } } }).returning();
     return created;
   }
   const events = () => db.select().from(resourceLifecycleEvents).where(and(eq(resourceLifecycleEvents.companyId, companyId), eq(resourceLifecycleEvents.resourceType, "agent_runtime"))).orderBy(resourceLifecycleEvents.id);
@@ -90,7 +90,7 @@ describeDatabase("skill runtime invalidation", () => {
     const [source] = await db.insert(companySkillSources).values({ companyId, repositoryUrl: "https://github.com/fixture/private", fullName: "fixture/private", trackingRef: "HEAD", accessScope: "projects" }).returning();
     await db.update(companySkills).set({ accessSourceId: source.id }).where(eq(companySkills.id, skillId));
     const [binding] = await db.insert(projectSkillSources).values({ companyId, projectId: project.id, sourceId: source.id, repositoryUrl: source.repositoryUrl, trackingRef: "HEAD" }).returning();
-    await db.insert(agents).values(Array.from({ length: 250 }, () => ({ companyId, name: randomUUID(), adapterType: "paperclip_runner", adapterConfig: { paperclipSkillSync: { desiredSkills: ["unrelated"] } } })));
+    await db.insert(agents).values(Array.from({ length: 250 }, () => ({ companyId, name: randomUUID(), adapterType: "orchestrator_runner", adapterConfig: { orchestratorSkillSync: { desiredSkills: ["unrelated"] } } })));
     const before = (await events()).length;
     await db.update(projectSkillSources).set({ nextSyncAt: new Date(), failureCount: 1 }).where(eq(projectSkillSources.id, binding.id));
     expect(await events()).toHaveLength(before);
@@ -153,7 +153,7 @@ describeDatabase("skill runtime invalidation", () => {
     expect(latestState!.skills).toEqual([expect.objectContaining({ key, versionId: second.id })]);
     expect(await fs.readFile(path.join(pinnedState!.skills[0].source, "SKILL.md"), "utf8")).toBe("first version");
     expect(await fs.readFile(path.join(latestState!.skills[0].source, "SKILL.md"), "utf8")).toBe("second version");
-    await db.update(agents).set({ adapterConfig: { paperclipSkillSync: { desiredSkills: [] } } }).where(eq(agents.id, latest.id));
+    await db.update(agents).set({ adapterConfig: { orchestratorSkillSync: { desiredSkills: [] } } }).where(eq(agents.id, latest.id));
     expect((await pluginAgentRuntimeState(db, pluginId, companyId, latest.id))!.skills).toEqual([]);
   });
 });

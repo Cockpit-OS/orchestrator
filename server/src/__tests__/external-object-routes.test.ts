@@ -92,7 +92,7 @@ function makeIssue(overrides: Record<string, unknown> = {}) {
     parentId: null,
     assigneeAgentId: ownerAgentId,
     assigneeUserId: null,
-    identifier: "PAP-2265",
+    identifier: "ORC-2265",
     title: "External object routes",
     executionWorkspaceId: null,
     ...overrides,

@@ -247,14 +247,14 @@ export async function prepareConnectorSkillDelivery(
   adapterType: string,
 ) {
   const scopedFiles =
-    adapterType === "paperclip_runner" ||
+    adapterType === "orchestrator_runner" ||
     (config.engine === "cli" &&
       ["codex_local", "claude_local", "kimi_local"].includes(adapterType));
   if (scopedFiles) {
     // Runner models with semantic tools cannot necessarily read staged skill
     // files. Supply Slack and Speko contracts and verified source IDs in their input;
     // keep the staged bundle for CLI-capable engines and compatibility hashing.
-    const promptSkills = adapterType === "paperclip_runner"
+    const promptSkills = adapterType === "orchestrator_runner"
       ? config.orchestratorRuntimeSkills.filter(entry => ["cockpit-os/orchestrator/slack", "cockpit-os/orchestrator/speko"].includes(entry.key))
       : [];
     const instructions = (await Promise.all(promptSkills.map(entry =>

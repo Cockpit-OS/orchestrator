@@ -1,7 +1,7 @@
 ---
 name: orchestrator-board
 description: >
-  Manage a Orchestrator company as a board member via chat. Use when the user wants
+  Manage an Orchestrator company as a board member via chat. Use when the user wants
   onboarding, company or agent management, approvals, task monitoring, cost
   oversight, work product review, or help finding things in the Orchestrator web UI.
 ---
@@ -429,11 +429,11 @@ Team Overview
 ─────────────
 @ceo (Atlas) — active, last heartbeat 5m ago
   Budget: $45 / $100 (45%)
-  Working on: PAP-12 Homepage redesign
+  Working on: ORC-12 Homepage redesign
 
 @frontend-engineer — active, last heartbeat 2m ago
   Budget: $30 / $50 (60%)
-  Working on: PAP-15 Blog template
+  Working on: ORC-15 Blog template
 ```
 
 ## Cost Monitoring
@@ -479,10 +479,10 @@ curl -sS "$ORCHESTRATOR_API_URL/api/issues/{issueId}/documents/{key}/revisions"
 
 Present work products with status and links:
 ```
-Work Products — PAP-12
+Work Products — ORC-12
 ──────────────────────
 1. Homepage mockup [ready_for_review] — artifact
-   View: {baseUrl}/{prefix}/issues/PAP-12#document-mockup
+   View: {baseUrl}/{prefix}/issues/ORC-12#document-mockup
 
 2. Feature branch [active] — branch
    URL: https://github.com/...
@@ -577,15 +577,15 @@ You cannot press keys, focus fields, or open the palette in their browser; descr
 - Always include web UI links: `View: {ORCHESTRATOR_API_URL}/{prefix}/issues/{identifier}`
 - For org charts: generate mermaid diagrams or ASCII art
 - Smart summaries: surface what needs attention first, then the rest
-- Task format: `PAP-123: Build landing page [in_progress] → @engineer`
+- Task format: `ORC-123: Build landing page [in_progress] → @engineer`
 - Keep responses concise — the user can ask to drill deeper
 - When presenting multiple items for action (approvals, hires), number them for easy reference
-- Derive the company's URL prefix from any issue identifier (e.g., `PAP-315` → prefix is `PAP`)
+- Derive the company's URL prefix from any issue identifier (e.g., `ORC-315` → prefix is `ORC`)
 
 ## Link Format
 
 All web UI links must include the company prefix:
-- Issues: `/{prefix}/issues/{identifier}` (e.g., `/PAP/issues/PAP-12`)
+- Issues: `/{prefix}/issues/{identifier}` (e.g., `/ORC/issues/ORC-12`)
 - Agents: `/{prefix}/agents/{agent-url-key}`
 - Approvals: `/{prefix}/approvals/{approval-id}`
 - Projects: `/{prefix}/projects/{project-url-key}`

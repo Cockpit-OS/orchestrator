@@ -134,7 +134,7 @@ describeEmbeddedPostgres("companySkillService.detail", () => {
       role: "engineer",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -214,7 +214,7 @@ describeEmbeddedPostgres("companySkillService.detail", () => {
       role: "engineer",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["reflection-coach"],
         },
       },

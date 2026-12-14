@@ -136,7 +136,7 @@ it.each([true, false])("settles a real proxy interrupt with controller feedback 
       threadId: call.params!.threadId, turnId: call.params!.turnId,
       item: { id: "part-invalid", type: "builtinToolCall", tool: "invalid", status: "failed", output: "Tool not found: fixture_missing" },
     });
-    const feedback = "Accepted. Include [Saved document](/PAP/issues/PAP-1#document-plan).";
+    const feedback = "Accepted. Include [Saved document](/ORC/issues/ORC-1#document-plan).";
     // The interrupt is ahead of the response on stdin. Commands stay serial,
     // but their awaited response must not queue behind the command itself.
     send({ id: 4, method: "turn/interrupt", params: { turnId: call.params!.turnId } });

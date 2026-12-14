@@ -167,7 +167,7 @@ describeEmbeddedPostgres("terminal workspace compaction", () => {
   } = {}) {
     const repoRoot = options.repoRoot ?? await createRepo();
     tempDirs.add(repoRoot);
-    const branchName = `PAP-${Math.floor(Math.random() * 100000)}-finished-task`;
+    const branchName = `ORC-${Math.floor(Math.random() * 100000)}-finished-task`;
     let worktreePath = options.worktreePath;
     if (!worktreePath) {
       worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
@@ -522,7 +522,7 @@ describeEmbeddedPostgres("terminal workspace compaction", () => {
         repoRef: "main",
       },
       config: { workspaceStrategy: { type: "git_worktree", baseRef: "main", provisionCommand } },
-      issue: { id: "issue-1", identifier: "PAP-9", title: "Resume after compaction" },
+      issue: { id: "issue-1", identifier: "ORC-9", title: "Resume after compaction" },
       agent: { id: "agent-1", name: "Coder", companyId: "company-1" },
     } satisfies Parameters<typeof realizeExecutionWorkspace>[0];
     const first = await realizeExecutionWorkspace(realizationInput);

@@ -85,9 +85,9 @@ describe.skipIf(!support.supported)("wake release run reads", () => {
     };
     const launch = {
       executionContinuation: { instruction: bulk, state: "saved" },
-      paperclipWake: { savedTask: bulk }, orchestratorWakeComment: bulk, orchestratorTaskMarkdown: bulk,
+      orchestratorWake: { savedTask: bulk }, orchestratorWakeComment: bulk, orchestratorTaskMarkdown: bulk,
       orchestratorTaskMarkdownCompact: bulk, orchestratorTaskMarkdownAssignment: bulk,
-      orchestratorTaskMarkdownAssignmentCompact: bulk, paperclipWorkspace: { files: bulk },
+      orchestratorTaskMarkdownAssignmentCompact: bulk, orchestratorWorkspace: { files: bulk },
       orchestratorEnvironment: { input: bulk }, orchestratorContinuationSummary: bulk,
     };
     const evidence = { nativeCancellation: { schema: "orchestrator.native-cancellation.v1", dispatched: true },
@@ -113,7 +113,7 @@ describe.skipIf(!support.supported)("wake release run reads", () => {
     expect((await readReleaseRun(db, { companyId, runId: before.id })).run?.contextSnapshot).toEqual(before.contextSnapshot);
   });
 
-  it.each([null, ["paperclipWake", { savedInput: "keep" }], "scalar", 42].map(context => ({ context })))(
+  it.each([null, ["orchestratorWake", { savedInput: "keep" }], "scalar", 42].map(context => ({ context })))(
     "preserves non-object native context $context", async ({ context }) => {
       const [run] = await db.insert(heartbeatRuns).values({ companyId, agentId, runtimeMode: "native",
         contextSnapshot: context as Record<string, unknown> | null }).returning();

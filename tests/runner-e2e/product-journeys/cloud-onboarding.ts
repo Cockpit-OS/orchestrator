@@ -74,7 +74,7 @@ export async function cloudOnboarding(input: CloudOnboardingInput): Promise<Jour
     retain: value => { evidence.onboardingConnect = value; } });
   const agents = await api.get<Row[]>(`/api/companies/${company.id}/agents`);
   const agent = agents.find(a => a.name === name);
-  if (!agent || agents.length !== 1 || agent.adapterType !== "paperclip_runner" || agent.adapterConfig?.provider !== "codex" || agent.adapterConfig?.model !== input.gateway.model) throw new JourneyError("failed", "onboarding_agent_configuration_mismatch");
+  if (!agent || agents.length !== 1 || agent.adapterType !== "orchestrator_runner" || agent.adapterConfig?.provider !== "codex" || agent.adapterConfig?.model !== input.gateway.model) throw new JourneyError("failed", "onboarding_agent_configuration_mismatch");
   connect.checkpoint = "agent-verification";
   await input.own({ kind: "agent", name, id: agent.id });
   evidence.checks.push({ id: "ui-connection-and-native-agent", passed: true });

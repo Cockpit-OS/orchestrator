@@ -108,7 +108,7 @@ export function gradeRemoteWorkspaceStorage(evidence: RemoteWorkspaceStorageEvid
   const committed = (point: RemoteWorkspaceStorageCheckpoint | undefined) => Boolean(point
     && uuid.test(point.workspaceId) && uuid.test(point.snapshotId) && uuid.test(point.runId)
     && point.snapshotId === point.runSnapshotId && point.runSaveState === "saved"
-    && point.authoritySchema === "orchestrator.remote-workspace.v1" && point.authorityDirty === false
+    && (point.authoritySchema === "orchestrator.remote-workspace.v1") && point.authorityDirty === false
     && point.authorityWriter === null && point.providerType === "cloud_sandbox"
     && point.fileSource === (evidence.expectedFileSource ?? "live")
     && (!evidence.expectedLocation || point.locationState === evidence.expectedLocation)

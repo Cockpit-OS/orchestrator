@@ -122,12 +122,12 @@ describeEmbeddedPostgres("managed warm checkpoint ownership", () => {
       await options.onSession(session);
       await options.controlPlane.openRun({ identity: { companyId, agentId, issueId: fixture.issueId, runId: fixture.runId,
         sessionId: execution.session.normalizedSessionId }, backendKind: "mock", sourceInstanceId: fixture.native.runnerInstanceId });
-      await options.controlPlane.appendEvent({ schema: "paperclip.prp.event.v1", runId: fixture.runId,
+      await options.controlPlane.appendEvent({ schema: "orchestrator.prp.event.v1", runId: fixture.runId,
         normalizedSessionId: execution.session.normalizedSessionId, turnId: fixture.native.turnId,
         sourceInstanceId: fixture.native.runnerInstanceId, sourceEventId: "provider-overload", sourceSeq: 1,
         sourceKind: "runner", eventType: "turn.failed", schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(),
         payload: { status: "failed", error: { codexErrorInfo: "serverOverloaded" } } });
-      const terminal = { schema: "paperclip.prp.terminal.v1", runTerminalState: "failed", turnTerminalState: "failed", reportedWorkDisposition: "needs_review" };
+      const terminal = { schema: "orchestrator.prp.terminal.v1", runTerminalState: "failed", turnTerminalState: "failed", reportedWorkDisposition: "needs_review" };
       const result = { ...CONTROL_PLANE_CONFORMANCE_RESULT, reportedWorkDisposition: "needs_review",
         completionClaim: { ...CONTROL_PLANE_CONFORMANCE_RESULT.completionClaim, contractRevision: execution.completionContract.contract.revision } };
       await options.controlPlane.completeRun({ result, terminal, turnId: fixture.native.turnId });

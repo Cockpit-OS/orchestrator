@@ -238,7 +238,7 @@ export function preflightFailureMessage(error) {
     return `PostHog live smoke preflight failed: /api/health returned HTTP ${error.details.status}.`;
   }
   if (error.code === "missing_base_url") {
-    return "PostHog live smoke preflight failed: pass the target Orchestrator URL or run inside a Orchestrator heartbeat.";
+    return "PostHog live smoke preflight failed: pass the target Orchestrator URL or run inside an Orchestrator heartbeat.";
   }
   if (error.code === "invalid_arguments") {
     return "PostHog live smoke preflight failed: expected an optional Orchestrator URL or --base-url <url>.";

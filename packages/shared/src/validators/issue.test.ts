@@ -441,7 +441,7 @@ describe("issue validators", () => {
               {
                 type: "issue_link",
                 label: "Source issue",
-                identifier: "PAP-3440",
+                identifier: "ORC-3440",
               },
               {
                 type: "run_link",
@@ -603,7 +603,7 @@ describe("issue validators", () => {
       action: { label: "Assign blocker", detail: "Assign the leaf blocker." },
       sourceIssue: {
         id: "11111111-1111-4111-8111-111111111111",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Blocked source",
         status: "blocked",
         priority: "high",
@@ -612,7 +612,7 @@ describe("issue validators", () => {
       },
       leafIssue: {
         id: "22222222-2222-4222-8222-222222222222",
-        identifier: "PAP-2",
+        identifier: "ORC-2",
         title: "Unassigned leaf",
         status: "todo",
         priority: "medium",
@@ -622,7 +622,7 @@ describe("issue validators", () => {
       recoveryIssue: null,
       approvalId: null,
       interactionId: null,
-      sampleIssueIdentifier: "PAP-2",
+      sampleIssueIdentifier: "ORC-2",
       redaction: {
         externalDetailsRedacted: false,
         secretFieldsOmitted: true,

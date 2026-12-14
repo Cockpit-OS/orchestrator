@@ -1097,7 +1097,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
 
       expect(adopted.id).toBe(existing?.id);
       expect(adopted.name).toBe("Tenant Local");
-      expect(adopted.metadata).toEqual({ owner: "operator", managedByPaperclip: true });
+      expect(adopted.metadata).toEqual({ owner: "operator", managedByOrchestrator: true });
 
       // Re-ensuring an already-adopted row must not rewrite it.
       const adoptedRow = await db
@@ -1106,7 +1106,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         .where(eq(environments.driver, "local"))
         .then((rows) => rows[0]);
       const reused = await svc.ensureLocalEnvironment(companyId);
-      expect(reused.metadata).toEqual({ owner: "operator", managedByPaperclip: true });
+      expect(reused.metadata).toEqual({ owner: "operator", managedByOrchestrator: true });
       const reusedRow = await db
         .select()
         .from(environments)
@@ -1300,7 +1300,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     const revision = new Date("2026-01-01T00:00:00.000Z");
     await db.update(environments).set({ updatedAt: revision }).where(eq(environments.id, created.id));
     const metadata = (environment: typeof created) => buildEffectiveRunSessionConfigMetadata({
-      adapterType: "paperclip_runner", effectiveAdapterConfig: { model: "model-a" },
+      adapterType: "orchestrator_runner", effectiveAdapterConfig: { model: "model-a" },
       agentRuntimeConfig: {}, issueOverrides: null, workspaceConfig: null,
       environment: { selectedEnvironmentId: environment.id, selectedEnvironment: {
         id: environment.id, driver: environment.driver, config: environment.config,
@@ -1344,7 +1344,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     expect(created.name).toBe("Daytona");
     expect(created.config.provider).toBe("daytona");
     expect(created.config.target).toBe("us");
-    expect(created.metadata?.managedByPaperclip).toBe(true);
+    expect(created.metadata?.managedByOrchestrator).toBe(true);
     expect(created.metadata?.managedSandboxProvider).toBe("daytona");
 
     // A stock update advances config and name in place, and a description
@@ -1831,7 +1831,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       envVars: {},
       config: { provider: "daytona", target: "us" },
     });
-    expect(handMade.metadata?.managedByPaperclip).toBeUndefined();
+    expect(handMade.metadata?.managedByOrchestrator).toBeUndefined();
 
     const reconciliation = await svc.ensureManagedSandboxEnvironment({
       companyId,
@@ -1846,7 +1846,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     });
     expect(reconciliation.environment.id).toBe(handMade.id);
     expect(reconciliation.environment.config.target).toBe("us");
-    expect(reconciliation.environment.metadata?.managedByPaperclip).toBeUndefined();
+    expect(reconciliation.environment.metadata?.managedByOrchestrator).toBeUndefined();
 
     const rows = await db
       .select()
@@ -1869,7 +1869,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       envVars: {},
       config: { provider: "daytona", target: "us" },
     });
-    expect(handMade.metadata?.managedByPaperclip).toBeUndefined();
+    expect(handMade.metadata?.managedByOrchestrator).toBeUndefined();
 
     const reconciliation = await svc.ensureManagedSandboxEnvironment({
       companyId,
@@ -1885,7 +1885,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     });
     expect(reconciliation.environment.id).toBe(handMade.id);
     expect(reconciliation.environment.config.target).toBe("us");
-    expect(reconciliation.environment.metadata?.managedByPaperclip).toBeUndefined();
+    expect(reconciliation.environment.metadata?.managedByOrchestrator).toBeUndefined();
 
     const rows = await db
       .select()
@@ -2001,13 +2001,13 @@ describeEmbeddedPostgres("environmentService leases", () => {
       driver: "sandbox",
       status: "active",
       config: { provider: "kubernetes" },
-      metadata: { managedByPaperclip: true, managedKubernetesSandbox: true },
+      metadata: { managedByOrchestrator: true, managedKubernetesSandbox: true },
       createdAt: now,
       updatedAt: now,
     });
 
     // Partial unique index environments_company_managed_sandbox_idx rejects a
-    // second row matching driver='sandbox' AND managedByPaperclip=true for the
+    // second row matching driver='sandbox' AND managedByOrchestrator=true for the
     // same company. This is the DB-level invariant that replaced the previous
     // application-side post-insert convergence loop.
     const secondInsert = db.insert(environments).values({
@@ -2015,7 +2015,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       driver: "sandbox",
       status: "active",
       config: { provider: "kubernetes" },
-      metadata: { managedByPaperclip: true, managedKubernetesSandbox: true },
+      metadata: { managedByOrchestrator: true, managedKubernetesSandbox: true },
       createdAt: new Date(now.getTime() + 1),
       updatedAt: new Date(now.getTime() + 1),
     });
@@ -2031,7 +2031,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     }
     expect(raisedConstraint).toBe("environments_managed_sandbox_idx");
 
-    // Index does NOT cover tenant-created sandbox rows (no managedByPaperclip
+    // Index does NOT cover tenant-created sandbox rows (no managedByOrchestrator
     // marker) — operators must be able to keep multiple tenant sandbox envs.
     await db.insert(environments).values({
       name: "Tenant Sandbox",

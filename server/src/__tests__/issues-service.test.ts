@@ -1610,7 +1610,7 @@ describeEmbeddedPostgres("issueService.list participantAgentId", () => {
         id: exactIdentifierId,
         companyId,
         issueNumber: 42,
-        identifier: "PAP-42",
+        identifier: "ORC-42",
         title: "Completely unrelated",
         status: "todo",
         priority: "medium",
@@ -4233,7 +4233,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
         id: blockerId,
         companyId,
         projectId,
-        identifier: "PAP-15043",
+        identifier: "ORC-15043",
         title: "Predecessor",
         status: "done",
         priority: "medium",
@@ -4243,7 +4243,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
         id: dependentId,
         companyId,
         projectId,
-        identifier: "PAP-15046",
+        identifier: "ORC-15046",
         title: "Dependent",
         status: "blocked",
         priority: "medium",
@@ -4253,7 +4253,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
         id: foreignIssueId,
         companyId,
         projectId,
-        identifier: "PAP-15125",
+        identifier: "ORC-15125",
         title: "Foreign in-flight issue",
         status: "in_progress",
         priority: "medium",
@@ -4467,10 +4467,10 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
     const issueC = randomUUID();
     const issueD = randomUUID();
     await db.insert(issues).values([
-      { id: issueA, companyId, identifier: "PAP-1", title: "Issue A", status: "blocked", priority: "medium" },
-      { id: issueB, companyId, identifier: "PAP-2", title: "Issue B", status: "blocked", priority: "medium" },
-      { id: issueC, companyId, identifier: "PAP-3", title: "Issue C", status: "blocked", priority: "medium" },
-      { id: issueD, companyId, identifier: "PAP-4", title: "Issue D", status: "todo", priority: "high" },
+      { id: issueA, companyId, identifier: "ORC-1", title: "Issue A", status: "blocked", priority: "medium" },
+      { id: issueB, companyId, identifier: "ORC-2", title: "Issue B", status: "blocked", priority: "medium" },
+      { id: issueC, companyId, identifier: "ORC-3", title: "Issue C", status: "blocked", priority: "medium" },
+      { id: issueD, companyId, identifier: "ORC-4", title: "Issue D", status: "todo", priority: "high" },
     ]);
 
     await svc.update(issueC, { blockedByIssueIds: [issueD] });
@@ -4482,12 +4482,12 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
     expect(relations.blockedBy).toHaveLength(1);
     expect(relations.blockedBy[0]).toMatchObject({
       id: issueB,
-      identifier: "PAP-2",
+      identifier: "ORC-2",
       title: "Issue B",
       terminalBlockers: [
         expect.objectContaining({
           id: issueD,
-          identifier: "PAP-4",
+          identifier: "ORC-4",
           title: "Issue D",
           status: "todo",
           priority: "high",
@@ -4675,7 +4675,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
       unresolvedBlockerCount: 1,
       attentionBlockerCount: 1,
       pendingFinalizeBlockerIssueIds: [blockerId],
-      sampleBlockerIdentifier: "PAP-15043",
+      sampleBlockerIdentifier: "ORC-15043",
     });
     await expect(
       svc.checkout(dependentId, assigneeAgentId, ["blocked"], null),
@@ -4685,7 +4685,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
         unresolvedBlockerIssueIds: [blockerId],
         unresolvedBlockers: [{
           issueId: blockerId,
-          identifier: "PAP-15043",
+          identifier: "ORC-15043",
           title: "Predecessor",
           reason: "pending_finalize",
         }],
@@ -4843,7 +4843,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
     const blockerId = randomUUID();
     const blockedId = randomUUID();
     await db.insert(issues).values([
-      { id: blockerId, companyId, identifier: "PAP-1", title: "Blocker", status: "todo", priority: "medium" },
+      { id: blockerId, companyId, identifier: "ORC-1", title: "Blocker", status: "todo", priority: "medium" },
       {
         id: blockedId,
         companyId,
@@ -4867,7 +4867,7 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_I
         unresolvedBlockerIssueIds: [blockerId],
         unresolvedBlockers: [{
           issueId: blockerId,
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           title: "Blocker",
           reason: "not_done",
         }],

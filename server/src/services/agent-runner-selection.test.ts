@@ -37,7 +37,7 @@ describe("server-owned Codex runner selection", () => {
     vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "synthetic-cloud-test-token");
     expect(() => agentRunnerAvailability("cursor_cloud", target)).toThrow("fresh adapter settings snapshot");
     expect(agentRunnerAvailability("cursor_cloud", target, []).supportedRunners).toContain("orchestrator");
-    for (const disabled of ["cursor_cloud", "paperclip_runner"]) {
+    for (const disabled of ["cursor_cloud", "orchestrator_runner"]) {
       expect(agentRunnerAvailability("cursor_cloud", target, [disabled]).supportedRunners,
         `the current ${disabled} disable must affect Cursor selection`).not.toContain("orchestrator");
     }
@@ -55,7 +55,7 @@ describe("server-owned Codex runner selection", () => {
     expect(resolveNewAgentRunner({ adapterType: "cursor_cloud", adapterConfig: config, runner: "legacy", target: { driver: "sandbox" } }))
       .toEqual({ adapterType: "cursor_cloud", adapterConfig: config });
     const converted = resolveNewAgentRunner({ adapterType: "cursor_cloud", adapterConfig: config, runner: "orchestrator", target });
-    expect(converted).toEqual({ adapterType: "paperclip_runner", adapterConfig: { model: config.model, repoUrl: config.repoUrl, repoRef: "feature", cloudEnvType: "cloud", env: config.env, instructionsFilePath: config.instructionsFilePath, autoCreatePR: false, provider: "cursor_cloud", lifecycleMode: "per_turn" } });
+    expect(converted).toEqual({ adapterType: "orchestrator_runner", adapterConfig: { model: config.model, repoUrl: config.repoUrl, repoRef: "feature", cloudEnvType: "cloud", env: config.env, instructionsFilePath: config.instructionsFilePath, autoCreatePR: false, provider: "cursor_cloud", lifecycleMode: "per_turn" } });
     expect(resolveNewAgentRunner({ ...converted, runner: "legacy", target })).toEqual({ adapterType: "cursor_cloud", adapterConfig: config });
   });
   it("rejects unsupported Cursor Cloud settings and keeps API placement independent of the selected Computer", () => {
@@ -65,7 +65,7 @@ describe("server-owned Codex runner selection", () => {
     }
     expect(config).toEqual({ model: "caller-model", repoUrl: "https://github.com/acme/repo" });
     expect(agentRunnerAvailability("cursor_cloud", { ...target, driver: "ssh" })).toEqual({ supportedRunners: ["orchestrator"], defaultRunner: "orchestrator" });
-    expect(resolveNewAgentRunner({ adapterType: "cursor_cloud", adapterConfig: config, runner: "orchestrator", target: { ...target, driver: "ssh" } })).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "cursor_cloud" } });
+    expect(resolveNewAgentRunner({ adapterType: "cursor_cloud", adapterConfig: config, runner: "orchestrator", target: { ...target, driver: "ssh" } })).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "cursor_cloud" } });
   });
   it("saves native Cursor Cloud without probing or binding a managed Computer", async () => {
     state.settings = { defaultEnvironmentId: "managed", experimental: { enableManagedSandboxOnly: true } };
@@ -73,7 +73,7 @@ describe("server-owned Codex runner selection", () => {
       adapterType: "cursor_cloud", runner: "orchestrator", defaultEnvironmentId: "managed",
       adapterConfig: { model: "caller-model", repoUrl: "https://github.com/acme/repo" },
     });
-    expect(saved).toMatchObject({ adapterType: "paperclip_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
+    expect(saved).toMatchObject({ adapterType: "orchestrator_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
     expect(state.getEnvironment).not.toHaveBeenCalled();
     expect(state.ssh).not.toHaveBeenCalled();
     expect(state.sandboxQualification).not.toHaveBeenCalled();
@@ -84,14 +84,14 @@ describe("server-owned Codex runner selection", () => {
     state.managedEnvironment.mockResolvedValue(null);
     const input = { adapterType: "cursor_cloud", runner: "auto" as const, setupOnly: true, adapterConfig: {}, disabledTypes: [] };
     expect(await resolveNewAgentRunnerForCompany({} as never, "company", input))
-      .toMatchObject({ adapterType: "paperclip_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
-    for (const disabled of ["cursor_cloud", "paperclip_runner"]) {
+      .toMatchObject({ adapterType: "orchestrator_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
+    for (const disabled of ["cursor_cloud", "orchestrator_runner"]) {
       state.disabled = [disabled];
       await expect(resolveNewAgentRunnerForCompany({} as never, "company", input))
         .rejects.toMatchObject({ status: 422, details: { code: "agent_runner_unavailable" } });
     }
     await expect(resolveNewAgentRunnerForCompany({} as never, "company", {
-      adapterType: "paperclip_runner", adapterConfig: { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo", lifecycleMode: "per_turn" },
+      adapterType: "orchestrator_runner", adapterConfig: { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo", lifecycleMode: "per_turn" },
     })).rejects.toMatchObject({ status: 422, details: { code: "agent_runner_unavailable" } });
     expect(state.managedEnvironment).not.toHaveBeenCalled();
     expect(state.getEnvironment).not.toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe("server-owned Codex runner selection", () => {
     const saved = await resolveNewAgentRunnerForCompany({} as never, "company", {
       adapterType: "cursor_cloud", runner, setupOnly: true, adapterConfig: {},
     });
-    expect(saved).toMatchObject({ adapterType: "paperclip_runner", defaultEnvironmentId: null,
+    expect(saved).toMatchObject({ adapterType: "orchestrator_runner", defaultEnvironmentId: null,
       adapterConfig: { provider: "cursor_cloud", lifecycleMode: "per_turn" } });
     expect(state.managedEnvironment).not.toHaveBeenCalled();
     expect(state.getEnvironment).not.toHaveBeenCalled();
@@ -157,7 +157,7 @@ describe("server-owned Codex runner selection", () => {
       const input = { adapterType: "codex_local", adapterConfig: { extraArgs: ["--sandbox", "read-only"] }, target };
       expect(resolveNewAgentRunner(input)).toEqual({ adapterType: input.adapterType, adapterConfig: input.adapterConfig });
       expect(() => resolveNewAgentRunner({ ...input, runner: "orchestrator" })).toThrow("unavailable");
-      const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target };
+      const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target };
       expect(resolveNewAgentRunner(saved)).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
       expect(resolveNewAgentRunner({ ...saved, runner: "orchestrator" })).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
       expect(agentRunnerAvailability("codex_local", { ...target, libc: "glibc" }).defaultRunner).toBe("orchestrator");
@@ -171,7 +171,7 @@ describe("server-owned Codex runner selection", () => {
     expect(localTarget).toEqual({ driver: "local", platform: "linux", architecture: "arm64", libc: glibcVersionRuntime ? "glibc" : "unknown", ...(glibcVersionRuntime ? { glibcVersion: glibcVersionRuntime.trim() } : {}) });
     expect(agentRunnerAvailability("codex_local").defaultRunner).toBe(native ? "orchestrator" : "legacy");
     const saved = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "codex_local" });
-    expect(saved.adapterType).toBe(native ? "paperclip_runner" : "codex_local");
+    expect(saved.adapterType).toBe(native ? "orchestrator_runner" : "codex_local");
   });
   it.each([
     ["2.38", false], ["2.39", true], ["2.40", true], ["3.0", true], ["2.9", false],
@@ -184,9 +184,9 @@ describe("server-owned Codex runner selection", () => {
       const target = { driver: "local", platform: "linux", architecture, libc: "glibc" as const, glibcVersion: String(glibcVersion) };
       expect(orchestratorRunnerSupportsPlatform("codex_local", target.platform, architecture, target.libc, target.glibcVersion)).toBe(native);
       expect(agentRunnerAvailability("codex_local", target).defaultRunner).toBe(native ? "orchestrator" : "legacy");
-      expect(resolveNewAgentRunner({ adapterType: "codex_local", target }).adapterType).toBe(native ? "paperclip_runner" : "codex_local");
+      expect(resolveNewAgentRunner({ adapterType: "codex_local", target }).adapterType).toBe(native ? "orchestrator_runner" : "codex_local");
       if (!native) expect(() => resolveNewAgentRunner({ adapterType: "codex_local", runner: "orchestrator", target })).toThrow("unavailable");
-      const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target, runner: "orchestrator" as const };
+      const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target, runner: "orchestrator" as const };
       expect(resolveNewAgentRunner(saved)).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
     }
   });
@@ -199,7 +199,7 @@ describe("server-owned Codex runner selection", () => {
   it.each(qualifiedTargets)("uses native Codex automatically with compatible configuration and is idempotent on $platform/$architecture", target => {
     const input = { adapterType: "codex_local", target, adapterConfig: { model: "gpt-5.6-sol", modelReasoningEffort: "high", env: { OPENAI_API_KEY: { type: "secret_ref", secretId: "secret" } }, cwd: "/workspace", instructionsFilePath: "/workspace/AGENTS.md", workspaceStrategy: { type: "git_worktree" }, timeoutSec: 60, search: false, fastMode: false, dangerouslyBypassApprovalsAndSandbox: true } };
     const resolved = resolveNewAgentRunner(input);
-    expect(resolved).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex", codexPermissionMode: "never", modelReasoningEffort: "high", env: input.adapterConfig.env, workspaceStrategy: input.adapterConfig.workspaceStrategy, timeoutSec: 60 } });
+    expect(resolved).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", codexPermissionMode: "never", modelReasoningEffort: "high", env: input.adapterConfig.env, workspaceStrategy: input.adapterConfig.workspaceStrategy, timeoutSec: 60 } });
     expect(resolved.adapterConfig).toHaveProperty("search", false);
     expect(resolveNewAgentRunner(resolved)).toEqual(resolved);
     expect(input.adapterConfig).toHaveProperty("search", false);
@@ -211,7 +211,7 @@ describe("server-owned Codex runner selection", () => {
     const adapterConfig = { model: "openrouter/anthropic/claude-sonnet-4.6", thinking: "high", command: "pi", env: { OPENROUTER_API_KEY: { type: "secret_ref", secretId: "connection" } }, cwd: "/workspace" };
     const selected = resolveNewAgentRunner({ adapterType: "pi_local", adapterConfig, target });
     expect(agentRunnerAvailability("pi_local", target).defaultRunner).toBe("orchestrator");
-    expect(selected).toEqual({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: adapterConfig.model, piThinkingLevel: "high", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn", cwd: adapterConfig.cwd, env: adapterConfig.env } });
+    expect(selected).toEqual({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: adapterConfig.model, piThinkingLevel: "high", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn", cwd: adapterConfig.cwd, env: adapterConfig.env } });
     expect(resolveNewAgentRunner(selected)).toEqual(selected);
     expect(resolveNewAgentRunner({ ...selected, runner: "legacy" })).toEqual({ adapterType: "pi_local", adapterConfig: { model: adapterConfig.model, thinking: "high", cwd: adapterConfig.cwd, env: adapterConfig.env } });
   });
@@ -227,8 +227,8 @@ describe("server-owned Codex runner selection", () => {
     expect(() => resolveNewAgentRunner({ adapterType: "pi_local", target, adapterConfig: { model } })).toThrow("provider/model");
   });
   it("allows an inactive Pi draft before model selection and preserves saved native policy", () => {
-    expect(resolveNewAgentRunner({ adapterType: "pi_local", target, setupOnly: true })).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "", piThinkingLevel: "low" } });
-    const saved = { adapterType: "paperclip_runner", target, adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "custom/model", piThinkingLevel: "max", acpxPermissionMode: "approve-reads", lifecycleMode: "warm", idleTimeoutMs: 1234 } };
+    expect(resolveNewAgentRunner({ adapterType: "pi_local", target, setupOnly: true })).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "", piThinkingLevel: "low" } });
+    const saved = { adapterType: "orchestrator_runner", target, adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "custom/model", piThinkingLevel: "max", acpxPermissionMode: "approve-reads", lifecycleMode: "warm", idleTimeoutMs: 1234 } };
     expect(resolveNewAgentRunner(saved)).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
     expect(() => resolveNewAgentRunner({ ...saved, runner: "legacy" })).toThrow("Legacy Pi cannot honor");
   });
@@ -239,13 +239,13 @@ describe("server-owned Codex runner selection", () => {
     expect(() => resolveNewAgentRunner({ ...input, runner: "orchestrator" })).toThrow("unavailable");
   });
   it.each(["minimal", "medium", "xhigh"])("honors an explicit Legacy Pi thinking edit to %s when resuming a native draft", thinking => {
-    expect(resolveNewAgentRunner({ adapterType: "paperclip_runner", runner: "legacy", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "custom/model", piThinkingLevel: "max", thinking } })).toEqual({ adapterType: "pi_local", adapterConfig: { model: "custom/model", thinking } });
+    expect(resolveNewAgentRunner({ adapterType: "orchestrator_runner", runner: "legacy", adapterConfig: { provider: "acpx", acpxAgent: "pi", model: "custom/model", piThinkingLevel: "max", thinking } })).toEqual({ adapterType: "pi_local", adapterConfig: { model: "custom/model", thinking } });
   });
   it("honors disabled and overridden Pi adapters", () => {
     const input = { adapterType: "pi_local", target, adapterConfig: { model: "custom/model" } };
     state.overridden.add("pi_local");
     expect(resolveNewAgentRunner(input).adapterType).toBe("pi_local");
-    state.overridden.clear(); state.disabled = ["paperclip_runner"];
+    state.overridden.clear(); state.disabled = ["orchestrator_runner"];
     expect(resolveNewAgentRunner(input).adapterType).toBe("pi_local");
     state.disabled = ["pi_local"];
     expect(() => resolveNewAgentRunner(input)).toThrow("Pi is disabled");
@@ -254,7 +254,7 @@ describe("server-owned Codex runner selection", () => {
     const adapterConfig = { model: "openrouter/anthropic/claude-sonnet-4.6", dangerouslySkipPermissions: true, command: "opencode", env: { OPENROUTER_API_KEY: { type: "secret_ref", secretId: "connection" } }, cwd: "/workspace", instructionsFilePath: "/workspace/AGENTS.md" };
     const selected = resolveNewAgentRunner({ adapterType: "opencode_local", adapterConfig, target });
     expect(agentRunnerAvailability("opencode_local", target).defaultRunner).toBe("orchestrator");
-    expect(selected).toEqual({ adapterType: "paperclip_runner", adapterConfig: { provider: "opencode", model: adapterConfig.model, env: adapterConfig.env, cwd: adapterConfig.cwd, instructionsFilePath: adapterConfig.instructionsFilePath, opencodePermissionMode: "allow" } });
+    expect(selected).toEqual({ adapterType: "orchestrator_runner", adapterConfig: { provider: "opencode", model: adapterConfig.model, env: adapterConfig.env, cwd: adapterConfig.cwd, instructionsFilePath: adapterConfig.instructionsFilePath, opencodePermissionMode: "allow" } });
     expect(resolveNewAgentRunner(selected)).toEqual(selected);
     expect(resolveNewAgentRunner({ ...selected, runner: "legacy" })).toMatchObject({ adapterType: "opencode_local", adapterConfig: { model: adapterConfig.model, dangerouslySkipPermissions: true } });
   });
@@ -274,7 +274,7 @@ describe("server-owned Codex runner selection", () => {
   });
   it("stores an inactive native OpenCode setup draft before model selection, but cannot hire it", () => {
     const input = { adapterType: "opencode_local", target };
-    expect(resolveNewAgentRunner({ ...input, setupOnly: true })).toEqual({ adapterType: "paperclip_runner", adapterConfig: { provider: "opencode", model: "", opencodePermissionMode: "allow" } });
+    expect(resolveNewAgentRunner({ ...input, setupOnly: true })).toEqual({ adapterType: "orchestrator_runner", adapterConfig: { provider: "opencode", model: "", opencodePermissionMode: "allow" } });
     expect(() => resolveNewAgentRunner(input)).toThrow("provider/model");
   });
   it("honors native OpenCode permissions and refuses to discard them on return to legacy", () => {
@@ -288,29 +288,29 @@ describe("server-owned Codex runner selection", () => {
     state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config: { provider: "daytona" } });
     expect((await resolveNewAgentRunnerForCompany({} as never, "company", input)).adapterType).toBe("opencode_local");
     state.sandboxQualification.mockResolvedValue({ platform: "linux", architecture: "x64", libc: "glibc", glibcVersion: "2.39" });
-    expect((await resolveNewAgentRunnerForCompany({} as never, "company", input)).adapterType).toBe("paperclip_runner");
+    expect((await resolveNewAgentRunnerForCompany({} as never, "company", input)).adapterType).toBe("orchestrator_runner");
     state.overridden.add("opencode_local");
     expect(resolveNewAgentRunner({ ...input, target }).adapterType).toBe("opencode_local");
-    state.overridden.clear(); state.disabled = ["paperclip_runner"];
+    state.overridden.clear(); state.disabled = ["orchestrator_runner"];
     expect(resolveNewAgentRunner({ ...input, target }).adapterType).toBe("opencode_local");
     state.disabled = ["opencode_local"];
     expect(() => resolveNewAgentRunner({ ...input, target })).toThrow("OpenCode is disabled");
   });
   it.each(qualifiedTargets)("allows an explicit legacy runner and native to legacy round trip on $platform/$architecture", target => {
     expect(resolveNewAgentRunner({ adapterType: "codex_local", target, runner: "legacy", adapterConfig: { extraArgs: ["--search"] } }).adapterType).toBe("codex_local");
-    expect(resolveNewAgentRunner({ adapterType: "paperclip_runner", runner: "legacy", adapterConfig: { provider: "codex", model: "gpt-5.6-sol", lifecycleMode: "per_turn", codexPermissionMode: "never", modelReasoningEffort: "high" } })).toEqual({ adapterType: "codex_local", adapterConfig: { model: "gpt-5.6-sol", modelReasoningEffort: "high", dangerouslyBypassApprovalsAndSandbox: true } });
+    expect(resolveNewAgentRunner({ adapterType: "orchestrator_runner", runner: "legacy", adapterConfig: { provider: "codex", model: "gpt-5.6-sol", lifecycleMode: "per_turn", codexPermissionMode: "never", modelReasoningEffort: "high" } })).toEqual({ adapterType: "codex_local", adapterConfig: { model: "gpt-5.6-sol", modelReasoningEffort: "high", dangerouslyBypassApprovalsAndSandbox: true } });
   });
   it("preserves explicit legacy permission policy alongside compatible native lifecycle defaults", () => {
     expect(resolveNewAgentRunner({ adapterType: "codex_local", runner: "legacy", adapterConfig: { dangerouslyBypassApprovalsAndSandbox: false, lifecycleMode: "per_turn" } }))
       .toEqual({ adapterType: "codex_local", adapterConfig: { dangerouslyBypassApprovalsAndSandbox: false } });
-    expect(resolveNewAgentRunner({ adapterType: "paperclip_runner", runner: "legacy", adapterConfig: { provider: "codex", codexPermissionMode: "never", lifecycleMode: "per_turn", dangerouslyBypassApprovalsAndSandbox: false } }))
+    expect(resolveNewAgentRunner({ adapterType: "orchestrator_runner", runner: "legacy", adapterConfig: { provider: "codex", codexPermissionMode: "never", lifecycleMode: "per_turn", dangerouslyBypassApprovalsAndSandbox: false } }))
       .toEqual({ adapterType: "codex_local", adapterConfig: { dangerouslyBypassApprovalsAndSandbox: false } });
   });
   it.each([{ platform: "win32", architecture: "x64" }, { platform: "linux", architecture: "arm" }, { platform: "darwin", architecture: "ia32" }])("keeps unqualified $platform/$architecture targets legacy while preserving explicit native profiles", ({ platform, architecture }) => {
     const input = { adapterType: "codex_local", target: { driver: "local", platform, architecture } };
     expect(resolveNewAgentRunner(input).adapterType).toBe("codex_local");
     expect(() => resolveNewAgentRunner({ ...input, runner: "orchestrator" })).toThrow("unavailable");
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target: input.target };
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, target: input.target };
     expect(resolveNewAgentRunner(saved)).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
     expect(resolveNewAgentRunner({ ...saved, runner: "orchestrator" })).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
   });
@@ -322,11 +322,11 @@ describe("server-owned Codex runner selection", () => {
     expect(agentRunnerAvailability("codex_local", target).defaultRunner).toBe("legacy");
     expect(resolveNewAgentRunner({ adapterType: "codex_local", target }).adapterType).toBe("codex_local");
     state.overridden.clear();
-    state.overridden.add("paperclip_runner");
+    state.overridden.add("orchestrator_runner");
     expect(resolveNewAgentRunner({ adapterType: "codex_local", target }).adapterType).toBe("codex_local");
   });
   it.each(qualifiedTargets)("does not select a disabled runner on $platform/$architecture", target => {
-    state.disabled = ["paperclip_runner"];
+    state.disabled = ["orchestrator_runner"];
     expect(resolveNewAgentRunner({ adapterType: "codex_local", target }).adapterType).toBe("codex_local");
     expect(() => resolveNewAgentRunner({ adapterType: "codex_local", target, runner: "orchestrator" })).toThrow("unavailable");
     state.disabled = ["codex_local"];
@@ -372,7 +372,7 @@ describe("server-owned Codex runner selection", () => {
       warmHandleIdleMs: 0, acpWarmHandleIdleMs: 30_000 };
     expect(buildCodexAcpConfig(adapterConfig)).toMatchObject({ mode: "persistent", nonInteractivePermissions: "deny", warmHandleIdleMs: 0 });
     const resolved = resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target });
-    expect(resolved).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { codexPermissionMode: "never" } });
+    expect(resolved).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { codexPermissionMode: "never" } });
     for (const field of Object.keys(adapterConfig)) expect(resolved.adapterConfig).not.toHaveProperty(field);
     expect(resolveNewAgentRunner(resolved)).toEqual(resolved);
     expect(resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target, runner: "legacy" }))
@@ -383,7 +383,7 @@ describe("server-owned Codex runner selection", () => {
     const adapterConfig = { engine: "acp", acpMode: " persistent ", acpNonInteractivePermissions: " deny ", acpWarmHandleIdleMs: 0 };
     expect(buildCodexAcpConfig(adapterConfig)).toMatchObject({ mode: "persistent", nonInteractivePermissions: "deny", warmHandleIdleMs: 0 });
     const resolved = resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target });
-    expect(resolved.adapterType).toBe("paperclip_runner");
+    expect(resolved.adapterType).toBe("orchestrator_runner");
     for (const field of Object.keys(adapterConfig)) expect(resolved.adapterConfig).not.toHaveProperty(field);
     expect(resolveNewAgentRunner(resolved)).toEqual(resolved);
   });
@@ -452,7 +452,7 @@ describe("server-owned Codex runner selection", () => {
     expect(buildCodexAcpConfig({ ...adapterConfig, env: { ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: literal } }))
       .toMatchObject({ env: { ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: "true" } });
     const resolved = resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target });
-    expect(resolved.adapterType).toBe("paperclip_runner");
+    expect(resolved.adapterType).toBe("orchestrator_runner");
     expect(resolved.adapterConfig.env).toEqual(adapterConfig.env);
     expect(resolveNewAgentRunner(resolved)).toEqual(resolved);
   });
@@ -460,13 +460,13 @@ describe("server-owned Codex runner selection", () => {
   it("keeps a saved native profile and an explicitly selected Legacy CLI's unused ACP flag unchanged", () => {
     const adapterConfig = { engine: "cli", env: { ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: "false" } };
     expect(resolveCodexExecutionEngine(adapterConfig).engine).toBe("cli");
-    expect(resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target }).adapterType).toBe("paperclip_runner");
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", env: adapterConfig.env } };
+    expect(resolveNewAgentRunner({ adapterType: "codex_local", adapterConfig, target }).adapterType).toBe("orchestrator_runner");
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", env: adapterConfig.env } };
     expect(resolveNewAgentRunner(saved)).toEqual(saved);
   });
 
   it("preserves explicit historical native profiles, including managed configurations", () => {
-    for (const config of [{ provider: "acpx", acpxAgent: "claude", model: "claude-sonnet-5" }, { provider: "claude_managed", managedProfileId: "profile", managedAgentsRetentionAcknowledged: true }, { provider: "aws_agentcore", agentCoreProfileId: "profile" }]) expect(resolveNewAgentRunner({ adapterType: "paperclip_runner", adapterConfig: config })).toEqual({ adapterType: "paperclip_runner", adapterConfig: config });
+    for (const config of [{ provider: "acpx", acpxAgent: "claude", model: "claude-sonnet-5" }, { provider: "claude_managed", managedProfileId: "profile", managedAgentsRetentionAcknowledged: true }, { provider: "aws_agentcore", agentCoreProfileId: "profile" }]) expect(resolveNewAgentRunner({ adapterType: "orchestrator_runner", adapterConfig: config })).toEqual({ adapterType: "orchestrator_runner", adapterConfig: config });
   });
   it("advertises Legacy for a forced Kubernetes target before lazy environment creation", async () => {
     state.settings = { general: { executionMode: "kubernetes" } };
@@ -502,7 +502,7 @@ describe("server-owned Codex runner selection", () => {
     state.settings = { general: { executionMode: "kubernetes" } };
     for (const input of [
       { adapterType: "codex_local", runner: "legacy" as const, adapterConfig: { extraArgs: ["--search"] } },
-      { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } },
+      { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } },
     ]) {
       expect(await resolveNewAgentRunnerForCompany({} as never, "company", input))
         .toEqual({ adapterType: input.adapterType, adapterConfig: input.adapterConfig });
@@ -532,20 +532,20 @@ describe("server-owned Codex runner selection", () => {
     state.ssh.mockResolvedValue({ stdout: "Linux\naarch64\n" });
     const result = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "codex_local", defaultEnvironmentId: null });
     expect(state.getEnvironment).toHaveBeenCalledWith("default"); expect(state.bindings).toHaveBeenCalledWith("default");
-    expect(result.adapterType).toBe("paperclip_runner");
+    expect(result.adapterType).toBe("orchestrator_runner");
   });
   it.each([
-    ["Linux\nx86_64\n", "orchestrator", "paperclip_runner"],
-    ["Darwin\narm64\n", "orchestrator", "paperclip_runner"],
-    ["Darwin\nx86_64\n", "orchestrator", "paperclip_runner"],
-    ["Linux\naarch64\n", "orchestrator", "paperclip_runner"],
-    ["Linux\narm64\n", "orchestrator", "paperclip_runner"],
-    ["Linux\nx86_64\nglibc\n", "orchestrator", "paperclip_runner"],
-    ["Linux\naarch64\nglibc\n", "orchestrator", "paperclip_runner"],
+    ["Linux\nx86_64\n", "orchestrator", "orchestrator_runner"],
+    ["Darwin\narm64\n", "orchestrator", "orchestrator_runner"],
+    ["Darwin\nx86_64\n", "orchestrator", "orchestrator_runner"],
+    ["Linux\naarch64\n", "orchestrator", "orchestrator_runner"],
+    ["Linux\narm64\n", "orchestrator", "orchestrator_runner"],
+    ["Linux\nx86_64\nglibc\n", "orchestrator", "orchestrator_runner"],
+    ["Linux\naarch64\nglibc\n", "orchestrator", "orchestrator_runner"],
     ["Linux\nx86_64\nglibc\nglibc 2.38\n", "legacy", "codex_local"],
     ["Linux\naarch64\nglibc\nglibc 2.38\n", "legacy", "codex_local"],
-    ["Linux\nx86_64\nglibc\nglibc 2.39\n", "orchestrator", "paperclip_runner"],
-    ["Linux\naarch64\nglibc\nglibc 3.0\n", "orchestrator", "paperclip_runner"],
+    ["Linux\nx86_64\nglibc\nglibc 2.39\n", "orchestrator", "orchestrator_runner"],
+    ["Linux\naarch64\nglibc\nglibc 3.0\n", "orchestrator", "orchestrator_runner"],
     ["Linux\nx86_64\nglibc\nmalformed\n", "legacy", "codex_local"],
     ["Linux\nx86_64\nmusl\n", "legacy", "codex_local"],
     ["Linux\naarch64\nmusl\n", "legacy", "codex_local"],
@@ -562,14 +562,14 @@ describe("server-owned Codex runner selection", () => {
     expect(state.ssh).toHaveBeenCalledWith({}, AGENT_RUNNER_SSH_PLATFORM_COMMAND, { timeoutMs: 10_000 });
   });
   it("preserves recorded explicit native execution without rechecking creation defaults", async () => {
-    const recorded = { adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, runner: "orchestrator" as const };
+    const recorded = { adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" }, runner: "orchestrator" as const };
     expect(await resolveNewAgentRunnerForCompany({} as never, "company", recorded)).toEqual({ adapterType: recorded.adapterType, adapterConfig: recorded.adapterConfig });
     expect(state.getEnvironment).not.toHaveBeenCalled();
     expect(state.ssh).not.toHaveBeenCalled();
   });
   it.each([
-    [{ platform: "linux", architecture: "x64", libc: "glibc", glibcVersion: "2.39" }, "paperclip_runner"],
-    [{ platform: "linux", architecture: "arm64", libc: "glibc", glibcVersion: "3.0" }, "paperclip_runner"],
+    [{ platform: "linux", architecture: "x64", libc: "glibc", glibcVersion: "2.39" }, "orchestrator_runner"],
+    [{ platform: "linux", architecture: "arm64", libc: "glibc", glibcVersion: "3.0" }, "orchestrator_runner"],
     [{ platform: "linux", architecture: "arm64", libc: "glibc", glibcVersion: "2.38" }, "codex_local"],
     [{ platform: "linux", architecture: "x64", libc: "glibc" }, "codex_local"],
     [{ platform: "linux", architecture: "arm64", libc: "musl" }, "codex_local"],
@@ -578,7 +578,7 @@ describe("server-owned Codex runner selection", () => {
     state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config: { provider: "daytona" } });
     state.sandboxQualification.mockResolvedValue(facts);
     const selectedTarget = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
-    expect(agentRunnerAvailability("codex_local", selectedTarget).defaultRunner).toBe(expected === "paperclip_runner" ? "orchestrator" : "legacy");
+    expect(agentRunnerAvailability("codex_local", selectedTarget).defaultRunner).toBe(expected === "orchestrator_runner" ? "orchestrator" : "legacy");
     const result = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "codex_local", defaultEnvironmentId: "sandbox" });
     expect(result.adapterType).toBe(expected);
     expect(state.ssh).not.toHaveBeenCalled();
@@ -595,16 +595,16 @@ describe("server-owned Codex runner selection", () => {
   it.each(["codex_local", "claude_local", "opencode_local"])("selects %s on a managed Cloud image without saved platform qualification", async adapterType => {
     vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", JSON.stringify({ ...managedCloudConfig, environments: [{ name: "Orchestrator Sandbox", provider: "daytona", config: {} }] }));
     state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active",
-      config: { provider: "daytona", snapshot: "replacement-snapshot" }, metadata: { managedByPaperclip: true } });
+      config: { provider: "daytona", snapshot: "replacement-snapshot" }, metadata: { managedByOrchestrator: true } });
     state.resolveEnvironment.mockRejectedValue(new Error("Saved provider secret is unavailable."));
     const selected = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
     expect(agentRunnerAvailability(adapterType, selected, state.disabled).defaultRunner).toBe("orchestrator");
     expect(await resolveNewAgentRunnerForCompany({} as never, "company", {
       adapterType, defaultEnvironmentId: "sandbox", adapterConfig: { model: adapterType === "opencode_local" ? "provider/model" : undefined },
-    })).toMatchObject({ adapterType: "paperclip_runner" });
+    })).toMatchObject({ adapterType: "orchestrator_runner" });
     expect(state.sandboxQualification).not.toHaveBeenCalled();
     expect(state.resolveEnvironment).not.toHaveBeenCalled();
-    state.disabled.push("paperclip_runner");
+    state.disabled.push("orchestrator_runner");
     expect(agentRunnerAvailability(adapterType, selected, state.disabled).defaultRunner).toBe("legacy");
   });
   it.each(["self-hosted", "custom-environment", "captured-template", "stale-marker"])("keeps qualification for a %s sandbox", async kind => {
@@ -613,7 +613,7 @@ describe("server-owned Codex runner selection", () => {
     vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", undefined);
     state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active",
       config: { provider: "daytona", snapshot: "custom-snapshot" },
-      metadata: { managedByPaperclip: kind !== "custom-environment" } });
+      metadata: { managedByOrchestrator: kind !== "custom-environment" } });
     state.activeTemplate.mockResolvedValue(kind === "captured-template" ? { id: "template", provider: "daytona", templateRef: "custom-snapshot" } : null);
     const selected = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
     expect(agentRunnerAvailability("codex_local", selected, state.disabled).defaultRunner).toBe("legacy");
@@ -622,7 +622,7 @@ describe("server-owned Codex runner selection", () => {
   it("ignores a stale captured image and preserves a matching custom image without resolving credentials", async () => {
     vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", JSON.stringify({ ...managedCloudConfig, environments: [{ name: "Orchestrator Sandbox", provider: "daytona", config: {} }] }));
     const config = { provider: "daytona", snapshot: "replacement-snapshot", reuseLease: false, apiKey: "a6b9e7d0-f886-471a-b461-640dd03e8d0f" };
-    state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config, metadata: { managedByPaperclip: true } });
+    state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config, metadata: { managedByOrchestrator: true } });
     state.resolveEnvironment.mockRejectedValue(new Error("Saved provider secret is unavailable."));
     const template = { id: "template", provider: "daytona", templateRef: "custom-snapshot",
       sourceEnvironmentConfigFingerprint: fingerprint({ ...config, snapshot: "previous-snapshot" }, { excludePaths: ["apiKey"] }) };
@@ -630,13 +630,13 @@ describe("server-owned Codex runner selection", () => {
     const current = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
     expect(agentRunnerAvailability("codex_local", current, state.disabled).defaultRunner).toBe("orchestrator");
     expect(await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "codex_local", runner: "orchestrator", defaultEnvironmentId: "sandbox" }))
-      .toMatchObject({ adapterType: "paperclip_runner" });
+      .toMatchObject({ adapterType: "orchestrator_runner" });
     expect(state.sandboxQualification).not.toHaveBeenCalled();
     state.activeTemplate.mockResolvedValue({ ...template, sourceEnvironmentConfigFingerprint: fingerprint(config, { excludePaths: ["apiKey"] }) });
     const custom = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
     expect(agentRunnerAvailability("codex_local", custom, state.disabled).defaultRunner).toBe("legacy");
     expect(state.sandboxQualification).toHaveBeenCalled();
-    state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config: { ...config, timeoutMs: "invalid" }, metadata: { managedByPaperclip: true } });
+    state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active", config: { ...config, timeoutMs: "invalid" }, metadata: { managedByOrchestrator: true } });
     const invalid = await resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox");
     expect(agentRunnerAvailability("codex_local", invalid, state.disabled).defaultRunner).toBe("legacy");
     expect(state.resolveEnvironment).not.toHaveBeenCalled();
@@ -644,7 +644,7 @@ describe("server-owned Codex runner selection", () => {
   it("checks company access before trusting a managed Cloud image", async () => {
     vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", "{}");
     state.getEnvironment.mockResolvedValue({ id: "sandbox", driver: "sandbox", status: "active",
-      config: { provider: "daytona" }, metadata: { managedByPaperclip: true } });
+      config: { provider: "daytona" }, metadata: { managedByOrchestrator: true } });
     state.bindings.mockResolvedValue(["another-company"]);
     await expect(resolveAgentRunnerTargetForCompany({} as never, "company", "sandbox"))
       .rejects.toMatchObject({ status: 403, details: { code: "environment_company_mismatch" } });
@@ -660,7 +660,7 @@ describe("Grok runner migration", () => {
     const adapterConfig = { model: "grok-4.7", reasoningEffort: "high", command: "grok", aiConnection, cwd: "/workspace" };
     expect(orchestratorRunnerProfileForHarness("grok_local")).toEqual({ provider: "acpx", acpxAgent: "grok" });
     expect(resolveNewAgentRunner({ adapterType: "grok_local", runner: "orchestrator", adapterConfig, target }))
-      .toEqual({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "grok-4.7", reasoningEffort: "high", disableWebSearch: true, aiConnection, cwd: "/workspace", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn" } });
+      .toEqual({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "grok-4.7", reasoningEffort: "high", disableWebSearch: true, aiConnection, cwd: "/workspace", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn" } });
   });
   it.each([undefined, "", "grok-build"])("resolves legacy default model %s before native admission", model => {
     expect(resolveNewAgentRunner({ adapterType: "grok_local", runner: "orchestrator", target, adapterConfig: { model } }).adapterConfig)
@@ -687,7 +687,7 @@ describe("Grok runner migration", () => {
       adapterConfig: { ...selected.adapterConfig, acpxPermissionMode: "deny-all" } })).toThrow("cannot honor");
   });
   it.each(["modelReasoningEffort", "effort"])("preserves native %s when switching to Legacy", key => {
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "grok-4.7", [key]: "high" } };
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "grok-4.7", [key]: "high" } };
     expect(resolveNewAgentRunner({ ...saved, runner: "legacy", target })).toEqual({
       adapterType: "grok_local", adapterConfig: { model: "grok-4.7", reasoningEffort: "high", disableWebSearch: false },
     });
@@ -706,12 +706,12 @@ describe("Codex creation runner contract", () => {
     expect(orchestratorRunnerProfileForHarness("opencode_local")).toEqual({ provider: "opencode" });
     expect(orchestratorRunnerProfileForHarness("pi_local")).toEqual({ provider: "acpx", acpxAgent: "pi" });
     for (const harness of ["cursor", "process"]) expect(orchestratorRunnerProfileForHarness(harness)).toBeUndefined();
-    expect(agentHarnessType("paperclip_runner", { provider: "codex" })).toBe("codex_local");
-    expect(agentHarnessType("paperclip_runner", { provider: "acpx", acpxAgent: "claude" })).toBe("claude_local");
-    expect(agentHarnessType("paperclip_runner", { provider: "unknown" })).toBe("unknown");
-    expect(agentHarnessType("paperclip_runner", { provider: "acpx", acpxAgent: "unknown" })).toBe("acpx:unknown");
+    expect(agentHarnessType("orchestrator_runner", { provider: "codex" })).toBe("codex_local");
+    expect(agentHarnessType("orchestrator_runner", { provider: "acpx", acpxAgent: "claude" })).toBe("claude_local");
+    expect(agentHarnessType("orchestrator_runner", { provider: "unknown" })).toBe("unknown");
+    expect(agentHarnessType("orchestrator_runner", { provider: "acpx", acpxAgent: "unknown" })).toBe("acpx:unknown");
     expect(agentRunner("codex_local")).toBe("legacy");
-    expect(agentRunner("paperclip_runner")).toBe("orchestrator");
+    expect(agentRunner("orchestrator_runner")).toBe("orchestrator");
   });
   it("qualifies only the Codex daemon targets shipped in public server packages", () => {
     for (const { platform, architecture } of qualifiedTargets) expect(orchestratorRunnerSupportsPlatform("codex_local", platform, architecture)).toBe(true);
@@ -773,9 +773,9 @@ describe("Runner-only plugin environments", () => {
 
   it("saves a Claude agent on the plugin environment as Orchestrator Runner", async () => {
     const saved = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "claude_local", defaultEnvironmentId: "computer" });
-    expect(saved).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude" } });
+    expect(saved).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude" } });
     const explicit = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "claude_local", runner: "orchestrator", defaultEnvironmentId: "computer" });
-    expect(explicit.adapterType).toBe("paperclip_runner");
+    expect(explicit.adapterType).toBe("orchestrator_runner");
   });
   it.each([
     ["a driver without Runner tasks", plugin({})],
@@ -801,7 +801,7 @@ describe("Claude runner defaults", () => {
   it.each(qualifiedTargets)("defaults Claude to the qualified $platform $architecture profile", target => {
     expect(agentRunnerAvailability("claude_local", target)).toEqual({ supportedRunners: ["orchestrator", "legacy"], defaultRunner: "orchestrator" });
     expect(resolveNewAgentRunner({ adapterType: "claude_local", target })).toEqual({
-      adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", acpxPermissionMode: "approve-all" },
+      adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", acpxPermissionMode: "approve-all" },
     });
     expect(resolveNewAgentRunner({ adapterType: "claude_local", target, runner: "legacy", adapterConfig: { model: "custom", dangerouslySkipPermissions: true } }))
       .toEqual({ adapterType: "claude_local", adapterConfig: { model: "custom", dangerouslySkipPermissions: true } });
@@ -813,8 +813,8 @@ describe("Claude runner defaults", () => {
     expect(resolveNewAgentRunner({ adapterType: "claude_local", target, adapterConfig: config })).toEqual({ adapterType: "claude_local", adapterConfig: config });
     const assets = { runnerRemoteProviderPackPath: "/operator/mac-pack", runnerRemoteBinaryPath: "/operator/mac-daemon" };
     expect(resolveNewAgentRunner({ adapterType: "claude_local", target, runner: "orchestrator", adapterConfig: assets }))
-      .toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { ...assets, provider: "acpx", acpxAgent: "claude" } });
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { ...assets, provider: "acpx", acpxAgent: "claude" }, target };
+      .toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { ...assets, provider: "acpx", acpxAgent: "claude" } });
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { ...assets, provider: "acpx", acpxAgent: "claude" }, target };
     expect(resolveNewAgentRunner(saved)).toEqual({ adapterType: saved.adapterType, adapterConfig: saved.adapterConfig });
   });
   it.each(["x64", "arm64"])("keeps incompatible Linux Claude %s targets legacy", architecture => {
@@ -826,7 +826,7 @@ describe("Claude runner defaults", () => {
   it("saves native Claude with Opus 5.5, preserving credentials and shared settings", () => {
     const config = { env: { ANTHROPIC_API_KEY: { type: "secret_ref", secretId: "key" } }, instructionsFilePath: "/workspace/AGENTS.md", timeoutSec: 180, dangerouslySkipPermissions: true };
     const result = resolveNewAgentRunner({ adapterType: "claude_local", target: mac, adapterConfig: config });
-    expect(result).toEqual({ adapterType: "paperclip_runner", adapterConfig: { env: config.env, instructionsFilePath: config.instructionsFilePath, timeoutSec: 180, provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", acpxPermissionMode: "approve-all" } });
+    expect(result).toEqual({ adapterType: "orchestrator_runner", adapterConfig: { env: config.env, instructionsFilePath: config.instructionsFilePath, timeoutSec: 180, provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", acpxPermissionMode: "approve-all" } });
     expect(resolveNewAgentRunner(result)).toEqual(result);
     expect(config.dangerouslySkipPermissions).toBe(true);
   });
@@ -860,17 +860,17 @@ describe("Claude runner defaults", () => {
     expect(() => resolveNewAgentRunner({ adapterType: "claude_local", target: mac, adapterConfig: { [key]: "unrecognized" } })).toThrow(key);
   });
   it("retains saved native Claude and allows an explicit compatible Legacy switch", () => {
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "custom", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn" } };
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "custom", acpxPermissionMode: "approve-all", lifecycleMode: "per_turn" } };
     expect(resolveNewAgentRunner(saved)).toEqual(saved);
     expect(resolveNewAgentRunner({ ...saved, runner: "legacy" })).toEqual({ adapterType: "claude_local", adapterConfig: { model: "custom", dangerouslySkipPermissions: true } });
     expect(() => resolveNewAgentRunner({ ...saved, runner: "legacy", adapterConfig: { ...saved.adapterConfig, acpxPermissionMode: "deny-all" } })).toThrow("cannot honor");
   });
   it.each(["maxTurnsPerRun", "chrome", "warmHandleIdleMs", "acpWarmHandleIdleMs"])("warns and ignores obsolete Claude %s on conversion and native saves", field => {
-    for (const adapterType of ["claude_local", "paperclip_runner"]) {
+    for (const adapterType of ["claude_local", "orchestrator_runner"]) {
       const onConfigurationWarnings = vi.fn();
       const result = resolveNewAgentRunner({ adapterType, target: mac, runner: "orchestrator",
         adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5", [field]: 1000 }, onConfigurationWarnings });
-      expect(result.adapterType).toBe("paperclip_runner");
+      expect(result.adapterType).toBe("orchestrator_runner");
       expect(result.adapterConfig).not.toHaveProperty(field);
       expect(onConfigurationWarnings).toHaveBeenCalledWith([expect.objectContaining({ field, code: "runner_option_ignored" })]);
     }

@@ -189,12 +189,12 @@ describeEmbeddedPostgres("resetPostgresDatabase", () => {
 type MergedHistoryEntry = { idx: number; version: string; when: number; tag: string; breakpoints: boolean };
 const mergedMasterTail = [
   { file: "0344_wide_blue_marvel.sql", when: 1791930226792, hash: "2df2e0b867f9ed65eb931b342e7f31fe8c59901da3108466c069b68cb3892f16" },
-  { file: "0345_luxuriant_carmella_unuscione.sql", when: 1791978393174, hash: "d1b360d9e6acf060a67e91b5d6dc3952f9804da3d512c7097a928b30360f6426" },
+  { file: "0345_luxuriant_carmella_unuscione.sql", when: 1791978393174, hash: "f24975efd906b7877c977869ce0d73947be705f1e5cd9b3f544725f801e31f22" },
   { file: "0346_cloudy_whiplash.sql", when: 1791989860950, hash: "a77d0b71eb96b4de14bbc60f5e5f00043bffacc09905ffc782f5f0cb818c4252" },
 ] as const;
 const canonicalMasterTail = [
-  { file: "0347_flippant_imperial_guard.sql", when: 1792100545989, hash: "e159aba238be8e27e16adec236adee0febe29191ff1b4cf9cbb8d254910f4f8f" },
-  { file: "0348_agent_skill_runtime_hooks.sql", when: 1792101163248, hash: "22115f83622ba83f2f494a4637f3ce404afbdf8717a5dea106421223e64d0b93" },
+  { file: "0347_flippant_imperial_guard.sql", when: 1792100545989, hash: "5909465f37e4b3ec6b2461f042a9634702e7e3deb7cdcca593e2312d1afb5771" },
+  { file: "0348_agent_skill_runtime_hooks.sql", when: 1792101163248, hash: "3c7a5148521479c57fad401ef10cb2699d20465e52ecc58c73d4bd70f74d3169" },
 ] as const;
 const mergedMuseTail = [
   { file: "0349_oval_dragon_lord.sql", oldFile: "0344_perpetual_eternity.sql", when: 1791904391794, hash: "5c422698d40da1d6cdc587134553e371f7c807ce9617e07d7ff77eb05810ae49" },
@@ -259,9 +259,21 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
   async function seedRetainedRows(sql: ReturnType<typeof postgres>, withMuse: boolean) {
     const userId = randomUUID(), clientId = `migration-client-${randomUUID()}`;
     const [company] = await sql`INSERT INTO companies (name, issue_prefix) VALUES ('Retained migration company', 'MRG') RETURNING id`;
+    const [secret] = await sql`
+      INSERT INTO company_secrets (company_id, key, name)
+      VALUES (${company.id}, 'migration_secret', 'Retained secret') RETURNING id
+    `;
+    const [app] = await sql`
+      INSERT INTO tool_applications (company_id, name, type)
+      VALUES (${company.id}, 'Retained plugin', 'orchestrator_plugin') RETURNING id
+    `;
+    const [connection] = await sql`
+      INSERT INTO tool_connections (company_id, application_id, name, uid, transport, config)
+      VALUES (${company.id}, ${app.id}, 'Retained connection', ${randomUUID()}, 'mcp_remote', '{"type":"orchestrator_plugin"}') RETURNING id
+    `;
     const [agent] = await sql`
       INSERT INTO agents (company_id, name, adapter_type, adapter_config)
-      VALUES (${company.id}, 'Retained Muse', 'paperclip_runner', '{"provider":"muse"}'::jsonb) RETURNING id
+      VALUES (${company.id}, 'Retained Muse', 'orchestrator_runner', '{"provider":"muse","orchestratorSkillSync":{"desiredSkills":["example"]}}'::jsonb) RETURNING id
     `;
     const [task] = await sql`
       INSERT INTO issues (company_id, title, assignee_agent_id)
@@ -270,7 +282,7 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
     const [run] = await sql`
       INSERT INTO heartbeat_runs (company_id, agent_id, invocation_source, trigger_detail, status, runtime_mode, native_issue_id, context_snapshot)
       VALUES (${company.id}, ${agent.id}, 'assignment', 'system', 'failed', 'native', ${task.id},
-        ${JSON.stringify({ paperclipIssue: { id: task.id }, issueId: task.id })}::jsonb) RETURNING id
+        ${sql.json({ orchestratorIssue: { id: task.id }, orchestratorWake: { reason: "assignment" }, orchestratorWorkspace: { cwd: "/work" }, issueId: task.id })}::jsonb) RETURNING id
     `;
     await sql`INSERT INTO "user" (id, name, email, created_at, updated_at) VALUES (${userId}, 'Migration operator', ${`${userId}@example.test`}, now(), now())`;
     await sql`INSERT INTO mcp_oauth_clients (id, name, redirect_uris) VALUES (${clientId}, 'Synthetic migration client', '["https://example.test/callback"]'::jsonb)`;
@@ -283,12 +295,19 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
       VALUES (${company.id}, ${agent.id}, ${userId}, ${grant.id}, 'connected') RETURNING id
     ` : [];
     return async () => {
+      const [storage] = await sql`
+        SELECT s.managed_mode, c.credential_source, c.config->>'type' AS config_type, a.type
+        FROM company_secrets s JOIN tool_connections c ON c.company_id = s.company_id
+        JOIN tool_applications a ON a.id = c.application_id
+        WHERE s.id = ${secret.id} AND c.id = ${connection.id}
+      `;
+      const [adapter] = await sql`SELECT adapter_type, adapter_config FROM agents WHERE id = ${agent.id}`;
       const [companyRow] = await sql`SELECT to_jsonb(c) AS row FROM companies c WHERE id = ${company.id}`;
       const [taskRow] = await sql`SELECT to_jsonb(t) AS row FROM issues t WHERE id = ${task.id}`;
       const [runRow] = await sql`SELECT to_jsonb(r) AS row FROM heartbeat_runs r WHERE id = ${run.id}`;
       const [grantRow] = await sql`SELECT to_jsonb(g) AS row FROM mcp_oauth_grants g WHERE id = ${grant.id}`;
       const [bindingRow] = binding ? await sql`SELECT to_jsonb(b) AS row FROM muse_agent_bindings b WHERE id = ${binding.id}` : [];
-      return { company: companyRow.row, task: taskRow.row, run: runRow.row, grant: grantRow.row, binding: bindingRow?.row ?? null };
+      return { storage, adapter, company: companyRow.row, task: taskRow.row, run: runRow.row, grant: grantRow.row, binding: bindingRow?.row ?? null };
     };
   }
 
@@ -311,7 +330,7 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
         entry, file: `${entry.tag}.sql`, when: entry.when, hash: await migrationHash(`${entry.tag}.sql`),
       })));
       const prefixIdentity = common.map(({ entry, hash }) => [entry.idx, entry.version, entry.when, entry.tag, entry.breakpoints, hash]);
-      expect(createHash("sha256").update(JSON.stringify(prefixIdentity)).digest("hex")).toBe("18063d01d91c172c556ee0bc7e84eaa35dc7c4b00b07e817c471cdf392393454");
+      expect(createHash("sha256").update(JSON.stringify(prefixIdentity)).digest("hex")).toBe("80305a53e8a07d878b12c323eaa397b03ef4626412d9cdabb08bc93551eeb518");
       for (const entry of [...mergedMasterTail, ...canonicalMasterTail]) {
         expect(await migrationHash(entry.file)).toBe(entry.hash);
         expect(journal.entries.find(candidate => `${candidate.tag}.sql` === entry.file)?.when).toBe(entry.when);
@@ -325,7 +344,27 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
       const retainedRows = baseline === "fresh" ? null : await seedRetainedRows(sql, baseline === "muse0348");
       const beforeRows = await retainedRows?.();
       const expectedRetainedRows = beforeRows
-        ? { ...beforeRows, run: { ...beforeRows.run, legacy_process_settlement: null }, grant: { ...beforeRows.grant, revocation_index_receipt: null, revocation_revision: 0 } }
+        ? {
+            ...beforeRows,
+            storage: {
+              managed_mode: "orchestrator_managed",
+              credential_source: "orchestrator_vault",
+              config_type: "orchestrator_plugin",
+              type: "orchestrator_plugin",
+            },
+            adapter: { adapter_type: "orchestrator_runner", adapter_config: { provider: "muse", orchestratorSkillSync: { desiredSkills: ["example"] } } },
+            run: {
+              ...beforeRows.run,
+              context_snapshot: {
+                issueId: beforeRows.task.id,
+                orchestratorIssue: { id: beforeRows.task.id },
+                orchestratorWake: { reason: "assignment" },
+                orchestratorWorkspace: { cwd: "/work" },
+              },
+              legacy_process_settlement: null,
+            },
+            grant: { ...beforeRows.grant, revocation_index_receipt: null, revocation_revision: 0 },
+          }
         : beforeRows;
       const state = await inspectMigrations(connectionString);
       expect(state.status).toBe("needsMigrations");
@@ -364,12 +403,21 @@ describeEmbeddedPostgres("merged Muse migration histories", () => {
         SELECT c.relname, i.indisvalid, i.indisready, pg_get_indexdef(c.oid) AS definition
         FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'public' AND c.relname IN (
-          'heartbeat_runs_company_ctx_paperclip_issue_created_idx', 'heartbeat_runs_company_origin_issue_idx', 'grok_dispatch_assignment_kind_idx'
+          'heartbeat_runs_company_ctx_orchestrator_issue_created_idx', 'heartbeat_runs_company_origin_issue_idx', 'grok_dispatch_assignment_kind_idx'
         ) ORDER BY c.relname
       `;
       expect(indexes).toHaveLength(3);
       for (const index of indexes) expect(index).toMatchObject({ indisvalid: true, indisready: true });
       expect(indexes.find(index => index.relname === "heartbeat_runs_company_origin_issue_idx")!.definition).toContain("COALESCE");
+      const installedTriggers = await sql`
+        SELECT tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+        WHERE c.relnamespace = 'public'::regnamespace AND NOT t.tgisinternal AND c.relname = 'issues'
+          AND tgname IN ('orchestrator_issue_status_version_trigger', 'orchestrator_issue_assignment_version_trigger')
+        ORDER BY tgname
+      `;
+      expect(installedTriggers.map(row => row.tgname)).toEqual([
+        "orchestrator_issue_assignment_version_trigger", "orchestrator_issue_status_version_trigger",
+      ]);
       const finalShape = await schemaShape(sql);
       expect(finalShape).toEqual(await schemaShape(reference));
       await applyPendingMigrations(connectionString);
@@ -2156,7 +2204,7 @@ describeEmbeddedPostgres("applyPendingMigrations", () => {
             (
               SELECT count(*)::int
               FROM pg_trigger
-              WHERE tgname = 'paperclip_issue_status_version_trigger'
+              WHERE tgname = 'orchestrator_issue_status_version_trigger'
                 AND NOT tgisinternal
             ) AS trigger_count,
             (
@@ -2192,7 +2240,7 @@ describeEmbeddedPostgres("applyPendingMigrations", () => {
         expect(await replaySql`SELECT status_version::int FROM issues WHERE id = ${issueId}`)
           .toEqual([{ status_version: 3 }]);
         expect(await replaySql`SELECT count(*)::int AS count FROM pg_trigger
-          WHERE tgname = 'paperclip_issue_assignment_version_trigger' AND NOT tgisinternal`)
+          WHERE tgname = 'orchestrator_issue_assignment_version_trigger' AND NOT tgisinternal`)
           .toEqual([{ count: 1 }]);
         await replaySql`UPDATE issues SET assignee_user_id = null WHERE id = ${issueId}`;
         expect(await replaySql`SELECT status_version::int FROM issues WHERE id = ${issueId}`)

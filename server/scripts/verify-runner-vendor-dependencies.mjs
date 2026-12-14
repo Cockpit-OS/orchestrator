@@ -125,7 +125,7 @@ function explainMissingDependencies(missing, runnerDependencyNames) {
     const range = runnerDependencyNames.get(name);
     return range
       ? `  "${name}": "${range}"  (matches packages/orchestrator-runner/package.json)`
-      : `  "${name}"  (not declared as a orchestrator-runner dependency either -- check for a missing or mistyped dependency there first)`;
+      : `  "${name}"  (not declared as an orchestrator-runner dependency either -- check for a missing or mistyped dependency there first)`;
   });
   return (
     `orchestrator-runner vendor check: server/package.json is missing the runtime ` +

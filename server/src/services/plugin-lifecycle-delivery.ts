@@ -98,7 +98,7 @@ export function registerPluginLifecycleDelivery(
           if (!types) continue;
           const { plugin, companyId } = target;
           if (types.includes("agent_runtime") && !refreshedRuntimeCompanies.has(companyId)) {
-            await db.execute(sql`SELECT paperclip_invalidate_company_agent_runtimes(${companyId}::uuid)`);
+            await db.execute(sql`SELECT orchestrator_invalidate_company_agent_runtimes(${companyId}::uuid)`);
             refreshedRuntimeCompanies.add(companyId);
           }
           const inbox = pluginLifecycleInbox(db, plugin.id);
@@ -221,7 +221,7 @@ export function registerPluginLifecycleDelivery(
       if (disposed || held || isIdleTaskDrainActive()) return;
       try {
         listenerClient ??= createOwnedDatabaseListener(db);
-        listening ??= await listenerClient.listen("paperclip_plugin_lifecycle", wake, wake);
+        listening ??= await listenerClient.listen("orchestrator_plugin_lifecycle", wake, wake);
         listenerFailure = false;
       } catch (error) { listenerFailure = true; throw error; }
     });

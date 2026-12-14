@@ -34,7 +34,7 @@ function observations() {
     const eventType = direct.eventType;
     return { ...binding, seq: index + 1, eventType, protocolSchemaVersion: 1,
       sourceSeq: index + 1, sourceEventId: `event-${index}`, sourceInstanceId: "runner",
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
         priority: 0, emittedAt: "2026-11-04T04:00:00.000Z",
         runId: "run", normalizedSessionId: "session", turnId: "turn", itemId: "item",
         sourceSeq: index + 1, sourceEventId: `event-${index}`, sourceInstanceId: "runner", eventType, payload } } };

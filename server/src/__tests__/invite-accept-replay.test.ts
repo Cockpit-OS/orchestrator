@@ -8,7 +8,7 @@ import {
 
 describe("assertLegacyAgentInviteAdapterType", () => {
   it("rejects native runner for new and pending agent-invite onboarding", () => {
-    expect(() => assertLegacyAgentInviteAdapterType("paperclip_runner")).toThrow(
+    expect(() => assertLegacyAgentInviteAdapterType("orchestrator_runner")).toThrow(
       "Orchestrator Runner is not available through agent invite onboarding.",
     );
     expect(() => assertLegacyAgentInviteAdapterType("claude_local")).not.toThrow();

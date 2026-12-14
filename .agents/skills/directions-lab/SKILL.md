@@ -266,7 +266,7 @@ Tonio says yes.
 - Copy the artifact lab's `html:not(.dark)` token idiom; new labs put light
   values in the base block and dark ones under `.dark [data-direction=…]`.
 - Edit the motion block in a lab. A different rise or fan is Tonio's decision.
-- Add comments, `package.json` scripts, lockfile changes, PAP ids or localhost
+- Add comments, `package.json` scripts, lockfile changes, ORC ids or localhost
   URLs to anything that goes in the PR.
 
 ## Maintaining the skill

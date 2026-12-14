@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.command.v3"
+      "const": "orchestrator.prp.command.v3"
     },
     "commandId": {
       "type": "string",

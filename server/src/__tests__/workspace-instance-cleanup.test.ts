@@ -93,7 +93,7 @@ describe("worktree instance cleanup", () => {
   it("removes an instance directory inside the managed worktree instances root", async () => {
     const worktreesDir = await makeTempRoot("orchestrator-managed-worktrees-");
     const workspacePath = await makeTempRoot("orchestrator-cleanup-workspace-");
-    const instanceId = "pap-16075";
+    const instanceId = "orc-16075";
     const instanceRoot = path.join(worktreesDir, "instances", instanceId);
     await fs.mkdir(path.join(instanceRoot, "db"), { recursive: true });
     await fs.writeFile(path.join(instanceRoot, "marker"), "remove me", "utf8");

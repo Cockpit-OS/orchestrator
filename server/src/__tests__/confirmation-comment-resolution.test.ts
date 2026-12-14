@@ -30,7 +30,7 @@ const support = await getEmbeddedPostgresTestSupport();
       await db.insert(authUsers).values({ id: "operator", name: "Operator", email: "operator@example.test", createdAt: new Date(), updatedAt: new Date() }).onConflictDoNothing();
       await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: "operator", status: "active", membershipRole: "member" });
     }
-    await db.insert(agents).values({ id: agentId, companyId, name: "Planner", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Planner", adapterType: "orchestrator_runner" });
     const [issue] = await db.insert(issues).values({ id: issueId, companyId, title: "Proposal", status: "in_progress", assigneeAgentId: agentId,
       ...(conversation ? { conversationAgentId: agentId, conversationUserId: "operator", conversationState: "active", conversationSessionGeneration: 1 } : {}) }).returning();
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId, status: "running", runtimeMode: "native", contextSnapshot: { issueId, conversationSessionGeneration: 1 } });
@@ -263,7 +263,7 @@ const support = await getEmbeddedPostgresTestSupport();
     if (kind === "other-addressee") await card({ addresseeUserId: "somebody-else" });
     if (kind === "human-created") await card({ createdByAgentId: null, createdByUserId: "operator", sourceRunId: null });
     if (kind === "other-agent-created") {
-      const [other] = await db.insert(agents).values({ companyId: f.companyId, name: "Other", adapterType: "paperclip_runner" }).returning();
+      const [other] = await db.insert(agents).values({ companyId: f.companyId, name: "Other", adapterType: "orchestrator_runner" }).returning();
       await card({ createdByAgentId: other.id, sourceRunId: null });
     }
     if (kind === "inherited-default") await card({ resolverPolicyProvenance: "inherited" });

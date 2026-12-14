@@ -75,7 +75,7 @@ if (optedIn && !live) {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("pap17158-live");
+    tempDb = await startEmbeddedPostgresTestDatabase("orc17158-live");
     db = createDb(tempDb.connectionString);
   }, 60_000);
 
@@ -85,13 +85,13 @@ if (optedIn && !live) {
   }, 60_000);
 
   it("upgrades a pre-existing HTTP workspace in place to a browser-trusted HTTPS URL", async () => {
-    const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "pap17158-live-"));
-    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "pap17158-live-home-"));
+    const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orc17158-live-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orc17158-live-home-"));
     const previousHome = process.env.ORCHESTRATOR_HOME;
     const previousInstance = process.env.ORCHESTRATOR_INSTANCE_ID;
     const previousMode = process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
     process.env.ORCHESTRATOR_HOME = orchestratorHome;
-    process.env.ORCHESTRATOR_INSTANCE_ID = `pap17158-live-${randomUUID()}`;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `orc17158-live-${randomUUID()}`;
 
     // An ephemeral legacy port rather than the real template's 45439, so this
     // never contends with the live workspace runtime on the same host.

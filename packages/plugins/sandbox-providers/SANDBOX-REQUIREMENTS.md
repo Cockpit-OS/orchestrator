@@ -31,7 +31,7 @@ Orchestrator protects two authorities across the boundary:
 Sandbox code holds each authority through one surface only:
 
 1. **Outbound workspace synchronization.** Orchestrator copies sandbox files to
-   host paths that the Orchestrator orchestrator selects.
+   host paths that Orchestrator selects.
 2. **The Orchestrator HTTP bridge.** Sandbox code calls the Orchestrator API through
    the bridge.
 

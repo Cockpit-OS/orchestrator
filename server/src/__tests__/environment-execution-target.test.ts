@@ -106,7 +106,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
 
   it("forwards the physical task binding through the plugin task target", async () => {
     const task = vi.fn(async () => ({ kind: "accepted" as const, taskId: "physical-task" }));
-    const target = await resolveEnvironmentExecutionTarget({ db: {} as never, companyId: "company", adapterType: "paperclip_runner",
+    const target = await resolveEnvironmentExecutionTarget({ db: {} as never, companyId: "company", adapterType: "orchestrator_runner",
       environment: { id: "environment", driver: "plugin", config: {} }, leaseMetadata: {},
       lease: { id: "lease", companyId: "company", environmentId: "environment", providerLeaseId: "physical-task", metadata: {} } as never,
       environmentRuntime: { supportsTasks: async () => true, task } as never });
@@ -153,7 +153,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
     });
   });
 
-  it("keeps sandbox targets on bridge mode even when lease metadata includes a Orchestrator API URL", async () => {
+  it("keeps sandbox targets on bridge mode even when lease metadata includes an Orchestrator API URL", async () => {
     mockResolveEnvironmentDriverConfigForRuntime.mockResolvedValue({
       driver: "sandbox",
       config: {
@@ -1381,7 +1381,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
     expect(execSpan!.parent).toBeNull();
   });
 
-  it("opens an unparented exec span for a orchestrator bridge continuation", async () => {
+  it("opens an unparented exec span for an orchestrator bridge continuation", async () => {
     const execSpan = await runContinuationExec("bridge.orchestrator", { wrap: true });
     expect(execSpan).toBeTruthy();
     expect(execSpan!.parent).toBeNull();

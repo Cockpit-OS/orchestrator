@@ -72,7 +72,7 @@ task-supplied broker overrides are excluded. A working connector tool alone does
 not prove that the terminal received its broker transport.
 
 Without a managed identity, local commits default to
-`Orchestrator <noreply@paperclip.ing>`. The launcher writes this token-free default
+`Orchestrator <noreply@orchestrator.invalid>`. The launcher writes this token-free default
 to a private per-operation global Git configuration file, removed on exit.
 Repository identity and `git -c user.name=... -c user.email=...` override it.
 The launcher leaves author/committer environment variables unset instead of

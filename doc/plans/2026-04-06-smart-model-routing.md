@@ -58,7 +58,7 @@ Orchestrator already has the right execution shape for adapter-specific routing,
 
 Current implementation facts:
 
-- `server/src/services/heartbeat.ts` builds rich run context, including `paperclipWake`, workspace metadata, and session handoff context
+- `server/src/services/heartbeat.ts` builds rich run context, including `orchestratorWake`, workspace metadata, and session handoff context
 - each adapter receives a single resolved `config` object and executes once
 - built-in local adapters read one `config.model` and pass it directly to the underlying CLI
 - UI config today exposes one main `model` field plus adapter-specific thinking-effort controls
@@ -77,7 +77,7 @@ Orchestrator should implement smart model routing as an adapter-local, opt-in ex
 V1 decision:
 
 1. Do not add a global server-side router that tries to understand every adapter.
-2. Do not copy Hermes' prompt-keyword classifier as Paperclip's default routing policy.
+2. Do not copy Hermes' prompt-keyword classifier as Orchestrator's default routing policy.
 3. Add an adapter-specific "cheap preflight" phase for supported adapters.
 4. Keep the primary model as the canonical work model.
 5. Persist only the primary session unless an adapter can prove that cross-model session resume is safe.

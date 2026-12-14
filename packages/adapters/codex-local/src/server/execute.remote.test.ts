@@ -124,7 +124,7 @@ describe("codex remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
           strategy: "git_worktree",
@@ -288,7 +288,7 @@ describe("codex remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -370,7 +370,7 @@ describe("codex remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -443,7 +443,7 @@ describe("codex remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -518,7 +518,7 @@ describe("codex remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -579,7 +579,7 @@ describe("codex remote execution", () => {
       runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
       config: { engine: "cli", command: "codex", env: { CODEX_HOME: codexHomeDir } },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "task_session",
         },
@@ -678,7 +678,7 @@ describe("codex remote execution", () => {
       },
       context: {
         ...createPromptContextFixture(),
-        paperclipWorkspace: { cwd: workspaceDir, source: "project_primary" },
+        orchestratorWorkspace: { cwd: workspaceDir, source: "project_primary" },
       },
       onLog: async () => {},
     });

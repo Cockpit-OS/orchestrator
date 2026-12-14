@@ -239,7 +239,7 @@ export function actorMiddleware(db: Db, opts: ActorMiddlewareOptions): RequestHa
       return;
     }
 
-    const runIdHeader = req.header("x-orchestrator-run-id") ?? req.header("x-paperclip-run-id");
+    const runIdHeader = req.header("x-orchestrator-run-id");
 
     const authHeader = req.header("authorization");
     const hasBearerCredentials = /^bearer(?:\s|$)/i.test(authHeader ?? "");

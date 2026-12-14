@@ -92,7 +92,7 @@ Each `changes` entry has `from` and `to` values. Requested no-ops are omitted, s
 ```json
 {
   "id": "issue-99",
-  "identifier": "PAP-99",
+  "identifier": "ORC-99",
   "title": "Implement caching layer",
   "priority": "high",
   "updatedAt": "2026-07-30T12:01:00.000Z",
@@ -125,7 +125,7 @@ The server sets `Preference-Applied: return=minimal` and returns exactly:
 ```json
 {
   "id": "issue-99",
-  "identifier": "PAP-99",
+  "identifier": "ORC-99",
   "updatedAt": "2026-07-30T12:01:00.000Z",
   "changes": {
     "priority": { "from": "medium", "to": "high" }

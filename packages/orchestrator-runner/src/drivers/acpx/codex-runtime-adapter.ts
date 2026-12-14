@@ -2341,7 +2341,7 @@ function requireIdentity(handle: AcpRuntimeHandle): AcpxRuntimePortIdentity {
     backendSessionId,
     // ACPX agents do not all advertise a distinct native thread identity.
     // In that case the backend ID is the real ACP protocol session, so retain
-    // it explicitly rather than inventing a Orchestrator-owned identifier.
+    // it explicitly rather than inventing an Orchestrator-owned identifier.
     agentSessionId:
       nonEmptyRuntimeIdentity(handle.agentSessionId) ?? backendSessionId,
   };

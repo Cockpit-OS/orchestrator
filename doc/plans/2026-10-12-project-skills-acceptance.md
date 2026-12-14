@@ -9,7 +9,7 @@ gated on its exact head. This report separates real outcomes from test fixtures.
 ## Environment and artifacts
 
 Implementation checkout: `~/.codex/worktrees/4631/orchestrator`, branch
-`codex/project-repository-skills`, PR [#16066](https://github.com/paperclipai/paperclip/pull/16066).
+`codex/project-repository-skills`, PR #16066.
 The isolated instance uses embedded PostgreSQL and a retained disposable data
 directory outside the checkout. Doctor verified the served source revision and
 loopback port ownership before the live journeys. No production company data was

@@ -52,7 +52,7 @@ export const CONTROL_PLANE_CONFORMANCE_RESULT: PrpStructuredRunResult = {
 };
 
 export const CONTROL_PLANE_CONFORMANCE_TERMINAL: PrpTerminalState = {
-  schema: "paperclip.prp.terminal.v1",
+  schema: "orchestrator.prp.terminal.v1",
   turnTerminalState: "completed",
   runTerminalState: "succeeded",
   reportedWorkDisposition: "done",
@@ -60,7 +60,7 @@ export const CONTROL_PLANE_CONFORMANCE_TERMINAL: PrpTerminalState = {
 
 function event(sourceSeq: number, eventType: PrpEvent["eventType"], payload: Record<string, unknown>): PrpEvent {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `00000000-0000-4000-8000-000000000005:event:${sourceSeq}`,
     sourceSeq,
     sourceInstanceId: "00000000-0000-4000-8000-000000000005",

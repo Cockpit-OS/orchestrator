@@ -6,7 +6,7 @@ import { isUuidLike } from "@cockpit-orchestrator/shared";
 type IssueRow = typeof issues.$inferSelect;
 type HeartbeatRunRow = typeof heartbeatRuns.$inferSelect;
 type CreationSourceRun = Pick<HeartbeatRunRow, "id" | "companyId" | "agentId" | "scopeKind" | "nativeIssueId" | "issueId"> & {
-  contextSnapshot: { issueId: unknown; taskId: unknown; taskKey: unknown; paperclipIssue: { id: unknown } } | null;
+  contextSnapshot: { issueId: unknown; taskId: unknown; taskKey: unknown; orchestratorIssue: { id: unknown } } | null;
 };
 
 /** The task that created another task, and the run that did so when one did. */
@@ -29,14 +29,14 @@ function readNonEmptyString(value: unknown): string | null {
 /**
  * The issue a heartbeat run is bound to: native run identity first, then the
  * run's issue scope, then the persisted legacy task context. Returns a UUID or
- * an issue identifier such as `PAP-168`; the caller resolves identifiers.
+ * an issue identifier such as `ORC-168`; the caller resolves identifiers.
  */
 export function runBoundIssueReference(run: Pick<HeartbeatRunRow, "nativeIssueId" | "issueId" | "contextSnapshot">): string | null {
   const context = run.contextSnapshot && typeof run.contextSnapshot === "object"
     ? (run.contextSnapshot as Record<string, unknown>)
     : null;
-  const orchestratorIssue = context?.paperclipIssue && typeof context.paperclipIssue === "object"
-    ? (context.paperclipIssue as Record<string, unknown>)
+  const orchestratorIssue = context?.orchestratorIssue && typeof context.orchestratorIssue === "object"
+    ? (context.orchestratorIssue as Record<string, unknown>)
     : null;
   return (
     run.nativeIssueId ??
@@ -127,7 +127,7 @@ async function loadIssueCreationRun(
           'issueId', ${heartbeatRuns.contextSnapshot}->'issueId',
           'taskId', ${heartbeatRuns.contextSnapshot}->'taskId',
           'taskKey', ${heartbeatRuns.contextSnapshot}->'taskKey',
-          'paperclipIssue', jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}->'paperclipIssue'->'id')
+          'orchestratorIssue', jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}->'orchestratorIssue'->'id')
         ) end`,
     })
     .from(heartbeatRuns)

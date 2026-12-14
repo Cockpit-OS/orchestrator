@@ -159,7 +159,7 @@
         "surface": "Orchestrator browser action Test dialog",
         "actor_label": "Connector Tester",
         "tool": "firecrawl_scrape",
-        "url": "https://paperclip.ing",
+        "url": "https://orchestrator.ing",
         "expected": "Orchestrator public site markdown; title and sourceURL; HTTP 200",
         "latency_seconds": 0.6,
         "reload": "persisted",
@@ -369,5 +369,5 @@
     "GSC Wizard underlying Google data scopes and identity-flow completion provenance were not independently verified; no purchase was performed.",
     "Tests ran against isolated qualification state; credentials, codes, provider response data, and private account identifiers are omitted."
   ],
-  "repository_checks": "Full repository typecheck and build passed locally. Focused catalog, generator, OAuth/session/callback, and UI checks were run; latest CI results and any local-suite limitations are recorded in https://github.com/paperclipai/paperclip/pull/15621."
+  "repository_checks": "Full repository typecheck and build passed locally. Focused catalog, generator, OAuth/session/callback, and UI checks were run; latest CI results and any local-suite limitations are recorded in https://github.com/Cockpit-OS/orchestrator/pull/15621."
 }

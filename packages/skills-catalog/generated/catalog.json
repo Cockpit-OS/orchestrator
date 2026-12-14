@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@cockpit-orchestrator/skills-catalog",
   "packageVersion": "0.3.1",
-  "generatedAt": "2026-12-11T23:13:33.579Z",
+  "generatedAt": "2026-12-12T21:14:47.617Z",
   "skills": [
     {
       "id": "cockpit-orchestrator:bundled:docs:doc-maintenance",
@@ -103,10 +103,10 @@
           "path": "SKILL.md",
           "kind": "skill",
           "sizeBytes": 12082,
-          "sha256": "7175e13a64021bd6034071838ddd587f6c0968e42874342d4a80ddd02dee2654"
+          "sha256": "1f86e39c50600af85cf1ae09977db39906270eca1af1ce0d1fdce43e91617fd1"
         }
       ],
-      "contentHash": "sha256:ecb25a99c4ad471a0d0a8143bb45e23fe28e37d03e2d748e22d18312fefba00d"
+      "contentHash": "sha256:d9e1893a125ca3522a7596caabd44d523f983f96302c50bc5396d3b057322b12"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:status-card-query",
@@ -251,8 +251,8 @@
         {
           "path": "references/generator-workflows.md",
           "kind": "reference",
-          "sizeBytes": 4389,
-          "sha256": "be6cc43eab5bd770114ee49dad19969155c788c7960743e1783957303eac04b6"
+          "sizeBytes": 4390,
+          "sha256": "00552adb7421b54e887e84177569779378580ff3869c2b650b5d9910954766e3"
         },
         {
           "path": "references/hero-capsule-bank.md",
@@ -273,7 +273,7 @@
           "sha256": "d9402cf726738caaf18b5c23fe2e968c93a513c2cccd4b5fda129a3580d97e71"
         }
       ],
-      "contentHash": "sha256:eb0107207dfb8a400aff599521388c43ece0bfa674b2c91b735ecb0f76ccd7ec"
+      "contentHash": "sha256:59a3b28afc2177a15ea644127a37886cecbfe541c7826a94a7b7541b0a06b453"
     },
     {
       "id": "cockpit-orchestrator:bundled:product:wireframe",
@@ -410,10 +410,10 @@
           "path": "SKILL.md",
           "kind": "skill",
           "sizeBytes": 3979,
-          "sha256": "2e094ef85936e0ca72bc8db555e4ef5017edb1d41e3f431a5b7d63ab9461b2ba"
+          "sha256": "395c27b1e328f9b8e23660b007d5ff2613e685f97819e5ddca1ab21441a6843d"
         }
       ],
-      "contentHash": "sha256:3e63e7ac75a003eef3eb370e8b2724c924d75ee3f60236a7e06be12fbe0337fb"
+      "contentHash": "sha256:6d82a2a3f432119a878b47bc3f2cc0907b076d8ff8114e7ee4459ead15db1aed"
     },
     {
       "id": "cockpit-orchestrator:optional:browser:agent-browser",
@@ -1155,11 +1155,11 @@
         {
           "path": "examples/notion-mcp-research-gate.md",
           "kind": "markdown",
-          "sizeBytes": 1915,
-          "sha256": "de10cb4cb298a618c0bef77450e7f95826d79ccdd79e4c96c7c6a5f244956249"
+          "sizeBytes": 1914,
+          "sha256": "77410fe76d483c3537d166cb6f351ee66d1991ebb89436279485e48ff71ae2fd"
         }
       ],
-      "contentHash": "sha256:8afd2538d3a79394866c6fec3bdc2c4c9dae9eb99d0e3662e7b051dddc0693af"
+      "contentHash": "sha256:c012f0be557260dd4fec7752ec1442356b85c8c8fbec194b94e14ec223d33c5f"
     }
   ]
 }

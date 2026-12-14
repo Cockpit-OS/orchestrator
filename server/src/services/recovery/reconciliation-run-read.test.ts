@@ -11,8 +11,8 @@ describe.skipIf(!support.supported)("reconciliation source PostgreSQL reads", ()
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   let companyId: string, agentId: string;
-  const launchKeys = ["executionContinuation", "paperclipWake", "orchestratorWakeComment", "orchestratorTaskMarkdown",
-    "orchestratorTaskMarkdownCompact", "orchestratorTaskAssignment", "orchestratorTaskAssignmentCompact", "paperclipWorkspace",
+  const launchKeys = ["executionContinuation", "orchestratorWake", "orchestratorWakeComment", "orchestratorTaskMarkdown",
+    "orchestratorTaskMarkdownCompact", "orchestratorTaskAssignment", "orchestratorTaskAssignmentCompact", "orchestratorWorkspace",
     "orchestratorEnvironment", "orchestratorContinuationSummary"];
   beforeAll(async () => {
     temporary = await startEmbeddedPostgresTestDatabase("reconciliation-source-");

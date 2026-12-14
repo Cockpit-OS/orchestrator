@@ -502,7 +502,7 @@ fn send_opencode_proxy_runtime_question(state: &FakeState) -> io::Result<()> {
         "method": "orchestrator/runtimeRequest",
         "params": {
             "request": {
-                "schema": "paperclip.runtime_request.v2",
+                "schema": "orchestrator.runtime_request.v2",
                 "requestKind": "runtime",
                 "requestId": "opencode-question-1",
                 "type": "input",

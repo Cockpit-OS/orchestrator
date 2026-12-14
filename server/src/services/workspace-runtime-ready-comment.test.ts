@@ -18,9 +18,9 @@ function workspace(
     repoUrl: null,
     repoRef: "main",
     strategy: "git_worktree",
-    cwd: "/repo/.orchestrator/worktrees/PAP-16051",
-    branchName: "PAP-16051-workspace-ready-notice",
-    worktreePath: "/repo/.orchestrator/worktrees/PAP-16051",
+    cwd: "/repo/.orchestrator/worktrees/ORC-16051",
+    branchName: "ORC-16051-workspace-ready-notice",
+    worktreePath: "/repo/.orchestrator/worktrees/ORC-16051",
     warnings: [],
     created: true,
     branchCreatedByRuntime: true,
@@ -45,7 +45,7 @@ function runtimeService(
     scopeId: "run-id",
     reuseKey: null,
     command: "pnpm dev",
-    cwd: "/repo/.orchestrator/worktrees/PAP-16051",
+    cwd: "/repo/.orchestrator/worktrees/ORC-16051",
     port: 3100,
     url: "http://localhost:3100",
     provider: "local_process",
@@ -70,7 +70,7 @@ describe("workspace-ready comment builders", () => {
     expect(buildWorkspaceReadyPresentation(input)).toEqual({
       kind: "system_notice",
       tone: "info",
-      title: "Workspace ready · PAP-16051-workspace-ready-notice",
+      title: "Workspace ready · ORC-16051-workspace-ready-notice",
       density: "compact",
       detailsDefaultOpen: false,
     });
@@ -132,8 +132,8 @@ describe("workspace-ready comment builders", () => {
           title: "Workspace",
           rows: [
             { type: "key_value", label: "Strategy", value: "git_worktree" },
-            { type: "key_value", label: "Branch", value: "PAP-16051-workspace-ready-notice" },
-            { type: "key_value", label: "CWD", value: "/repo/.orchestrator/worktrees/PAP-16051" },
+            { type: "key_value", label: "Branch", value: "ORC-16051-workspace-ready-notice" },
+            { type: "key_value", label: "CWD", value: "/repo/.orchestrator/worktrees/ORC-16051" },
           ],
         },
         {
@@ -165,7 +165,7 @@ describe("workspace-ready comment builders", () => {
     const input = {
       workspace: workspace({
         cwd: "/repo/runtime",
-        worktreePath: "/repo/.orchestrator/worktrees/PAP-16051",
+        worktreePath: "/repo/.orchestrator/worktrees/ORC-16051",
         warnings: ["Warning text"],
       }),
       runtimeServices: [runtimeService({ reused: true })],
@@ -175,18 +175,18 @@ describe("workspace-ready comment builders", () => {
       title: "Workspace",
       rows: [
         { type: "key_value", label: "Strategy", value: "git_worktree" },
-        { type: "key_value", label: "Branch", value: "PAP-16051-workspace-ready-notice" },
+        { type: "key_value", label: "Branch", value: "ORC-16051-workspace-ready-notice" },
         { type: "key_value", label: "CWD", value: "/repo/runtime" },
-        { type: "key_value", label: "Worktree", value: "/repo/.orchestrator/worktrees/PAP-16051" },
+        { type: "key_value", label: "Worktree", value: "/repo/.orchestrator/worktrees/ORC-16051" },
       ],
     });
     expect(buildWorkspaceReadyComment(input)).toBe([
       "## Workspace Ready",
       "",
       "- Strategy: `git_worktree`",
-      "- Branch: `PAP-16051-workspace-ready-notice`",
+      "- Branch: `ORC-16051-workspace-ready-notice`",
       "- CWD: `/repo/runtime`",
-      "- Worktree: `/repo/.orchestrator/worktrees/PAP-16051`",
+      "- Worktree: `/repo/.orchestrator/worktrees/ORC-16051`",
       "- Warning: Warning text",
       "- Service: web: http://localhost:3100 (reused)",
     ].join("\n"));

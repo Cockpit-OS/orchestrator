@@ -51,7 +51,7 @@ export function orchestratorRunnerSupportsPlatform(harness: string, platform: st
 }
 
 export function agentHarnessType(adapterType: string, config: Record<string, unknown> = {}): string {
-  if (adapterType !== "paperclip_runner") return adapterType;
+  if (adapterType !== "orchestrator_runner") return adapterType;
   if (config.provider === undefined || config.provider === "codex") return "codex_local";
   if (config.provider === "opencode") return "opencode_local";
   if (config.provider === "acpx") {
@@ -62,7 +62,7 @@ export function agentHarnessType(adapterType: string, config: Record<string, unk
 }
 
 export function agentRunner(adapterType: string): AgentRunner {
-  return adapterType === "paperclip_runner" ? "orchestrator" : "legacy";
+  return adapterType === "orchestrator_runner" ? "orchestrator" : "legacy";
 }
 
 /** Stable configuration group across native and legacy execution backends. */

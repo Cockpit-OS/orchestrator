@@ -8,6 +8,7 @@ use orchestrator_runner_core::acpx_provider_session::{
 };
 use orchestrator_runner_core::acpx_provider_state::AcpxProviderStateEvent;
 use orchestrator_runner_core::acpx_sidecar_transport::AcpxSidecarTransportConfig;
+use orchestrator_runner_core::generated_acpx_sidecar_contract::GENERATED_ACPX_SIDECAR_PROTOCOL_VERSION;
 use orchestrator_runner_core::provider_bridge::{
     authorized_tool_catalog_digest, AuthorizedTool, AuthorizedToolSet, ToolResult,
 };
@@ -25,7 +26,7 @@ fn tool_set() -> AuthorizedToolSet {
         response_schema: json!({"type":"object"}),
     }];
     AuthorizedToolSet {
-        schema: "paperclip.runner.authorized-tools.v1".to_owned(),
+        schema: "orchestrator.runner.authorized-tools.v1".to_owned(),
         schema_version: 1,
         catalog_digest: authorized_tool_catalog_digest(&operations).unwrap(),
         operations,
@@ -267,7 +268,7 @@ fn fake_sidecar_rejects_the_unsupported_permission_resolution_command() {
             stdin,
             "{}",
             json!({
-                "protocolVersion":"paperclip.runner.acpx-sidecar.v1",
+                "protocolVersion":GENERATED_ACPX_SIDECAR_PROTOCOL_VERSION,
                 "id":1,
                 "command":"permission.resolve",
                 "params":{"requestId":"permission-1","resolution":"approved"}

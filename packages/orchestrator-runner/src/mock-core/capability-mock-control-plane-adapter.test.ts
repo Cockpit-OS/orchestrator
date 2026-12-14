@@ -314,7 +314,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
     await adapter.start();
     await adapter.openFixtureRun(OPEN);
     const event = (sourceSeq: number) => ({
-      schema: "paperclip.prp.event.v1" as const,
+      schema: "orchestrator.prp.event.v1" as const,
       sourceEventId: `fixture-source:event:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: "fixture-source",
@@ -397,7 +397,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
     });
 
     const terminal = {
-      schema: "paperclip.prp.terminal.v1" as const,
+      schema: "orchestrator.prp.terminal.v1" as const,
       turnTerminalState: "completed" as const,
       runTerminalState: "succeeded" as const,
       reportedWorkDisposition: "done" as const,
@@ -418,7 +418,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
       artifacts: [],
     };
     await adapter.appendEvent({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "fixture-source:terminal:1",
       sourceSeq: 1,
       sourceInstanceId: "fixture-source",
@@ -484,7 +484,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
     expect(adapter.snapshot().faults[0]?.remaining).toBe(1);
 
     await adapter.appendEvent({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "fixture-source:terminal:completion-retry",
       sourceSeq: 1,
       sourceInstanceId: "fixture-source",
@@ -1234,7 +1234,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
       },
     });
     await completedBlockerAdapter.appendEvent({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "fixture-source:terminal:completed-blocker-requester",
       sourceSeq: 1,
       sourceInstanceId: "fixture-source",

@@ -19,7 +19,7 @@ import {
 } from "../auth/workspace-login-handoff-exchange.js";
 
 const ROOT_SECRET = "root-secret-for-tests";
-const INSTANCE_ID = "pap-17572-workspace-abc123def456";
+const INSTANCE_ID = "orc-17572-workspace-abc123def456";
 const EXECUTION_WORKSPACE_ID = "ews-1111-2222";
 const COMPANY_ID = "company-1111";
 const ORIGIN = "https://workspace.example.ts.net:42013";
@@ -112,7 +112,7 @@ describe("workspace handoff key derivation", () => {
 
 describe("verifyWorkspaceHandoffTicket", () => {
   it("accepts a ticket bound to this workspace", () => {
-    const { ticket, payload } = mintTicket({ next: "/PAP/issues/PAP-1" });
+    const { ticket, payload } = mintTicket({ next: "/ORC/issues/ORC-1" });
     const result = verifyWorkspaceHandoffTicket({ ticket, key: KEY, expected: EXPECTED });
     expect(result).toEqual({ ok: true, payload });
   });
@@ -253,11 +253,11 @@ describe("verifyWorkspaceHandoffTicket", () => {
 
 describe("exchangeWorkspaceHandoffTicket", () => {
   it("creates exactly one session for a valid ticket", async () => {
-    const { ticket } = mintTicket({ next: "/PAP/issues/PAP-2" });
+    const { ticket } = mintTicket({ next: "/ORC/issues/ORC-2" });
     const deps = exchangeDeps();
     const result = await exchangeWorkspaceHandoffTicket({ ticket, key: KEY, expected: EXPECTED, deps });
     expect(result.ok).toBe(true);
-    expect(result.ok && result.redirectTo).toBe("/PAP/issues/PAP-2");
+    expect(result.ok && result.redirectTo).toBe("/ORC/issues/ORC-2");
     expect(deps.createSession).toHaveBeenCalledTimes(1);
     expect(deps.createSession).toHaveBeenCalledWith(USER_ID);
   });
@@ -363,7 +363,7 @@ describe("exchangeWorkspaceHandoffTicket", () => {
 
 describe("handoff URL handling", () => {
   it("reduces a landing target to a same-origin path", () => {
-    expect(sanitizeWorkspaceHandoffRedirectPath("/PAP/issues/PAP-1")).toBe("/PAP/issues/PAP-1");
+    expect(sanitizeWorkspaceHandoffRedirectPath("/ORC/issues/ORC-1")).toBe("/ORC/issues/ORC-1");
     expect(sanitizeWorkspaceHandoffRedirectPath("https://attacker.example.com/")).toBe("/");
     expect(sanitizeWorkspaceHandoffRedirectPath("//attacker.example.com")).toBe("/");
     expect(sanitizeWorkspaceHandoffRedirectPath("/\\attacker.example.com")).toBe("/");

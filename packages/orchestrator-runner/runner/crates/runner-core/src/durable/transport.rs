@@ -21,11 +21,11 @@ use tungstenite::{accept_hdr_with_config, client_tls_with_config, Connector, Mes
 use super::state::{open_private_regular_file, Command, DurableState};
 use super::{
     BootstrapTicket, DurableRunnerConfig, DurableRunnerError, Secret, PROTOCOL,
-    ORCHESTRATOR_PRP_NAME_ENV, ORCHESTRATOR_PRP_PROTOCOL, PROTOCOL_MIN_VERSION,
+    PROTOCOL_MIN_VERSION,
     PROTOCOL_VERSION,
 };
 
-const SECURE_FRAME_SCHEMA: &str = "paperclip.runner.secure-frame.v1";
+const SECURE_FRAME_SCHEMA: &str = "orchestrator.runner.secure-frame.v1";
 const AUTH_TIMEOUT: Duration = Duration::from_secs(2);
 const WELCOME_TIMEOUT: Duration = CONNECT_TOTAL_TIMEOUT;
 const RUNTIME_READ_TIMEOUT: Duration = Duration::from_millis(250);
@@ -706,11 +706,11 @@ impl CredentialMaterial {
             credential_id: format!(
                 "sha256:{}",
                 hex_encode(&digest_domain(
-                    "paperclip-runner-credential-id-v1",
+                    "orchestrator-runner-credential-id-v1",
                     &[token.as_bytes()]
                 ))
             ),
-            auth_key: digest_domain("paperclip-runner-auth-key-v1", &[token.as_bytes()]),
+            auth_key: digest_domain("orchestrator-runner-auth-key-v1", &[token.as_bytes()]),
         }
     }
 }
@@ -793,7 +793,7 @@ impl SecureChannel {
         server_direction: bool,
     ) -> Result<Self, DurableRunnerError> {
         let session_binding = digest_domain(
-            "paperclip-runner-session-binding-v1",
+            "orchestrator-runner-session-binding-v1",
             &[challenge, server_proof, client_proof],
         );
         let client_to_server = hmac_domain(
@@ -925,8 +925,6 @@ impl SecureChannel {
 }
 
 pub(crate) struct AuthenticatedTransport {
-    wire_protocol: &'static str,
-    branded_message_schemas: bool,
     socket: RunnerSocket,
     secure_channel: SecureChannel,
     max_frame_bytes: usize,
@@ -1003,19 +1001,10 @@ impl AuthenticatedTransport {
             return Ok(None);
         };
         let mut auth_response_send_started = false;
-        let wire_protocol = if std::env::var(ORCHESTRATOR_PRP_NAME_ENV).ok().as_deref()
-            == Some(ORCHESTRATOR_PRP_PROTOCOL)
-            || credential_selects_orchestrator_protocol(credential_token, credential_kind)
-        {
-            ORCHESTRATOR_PRP_PROTOCOL
-        } else {
-            PROTOCOL
-        };
-
         let authenticate = || -> Result<(Self, Welcome), DurableRunnerError> {
             let client_nonce = random_nonce()?;
             let mut hello = json!({
-                "protocol": wire_protocol,
+                "protocol": PROTOCOL,
                 "version": PROTOCOL_VERSION,
                 "kind": "auth_hello",
                 "payload": {
@@ -1041,9 +1030,7 @@ impl AuthenticatedTransport {
                     },
                 },
             });
-            if wire_protocol == ORCHESTRATOR_PRP_PROTOCOL {
-                hello["payload"]["messageSchemaVersion"] = json!(1);
-            }
+            hello["payload"]["messageSchemaVersion"] = json!(1);
             if let Some(transition) = &state.warm_transition {
                 hello["payload"]["warmTransitionId"] = json!(transition.receipt.transition_id);
             }
@@ -1055,9 +1042,9 @@ impl AuthenticatedTransport {
             )?;
 
             let challenge_deadline = socket.configure_auth_timeouts(connect_deadline)?;
-            let mut challenge_value =
+            let challenge_value =
                 receive_plain_until(&mut socket, config.max_frame_bytes, challenge_deadline)?;
-            normalize_protocol_envelope(&mut challenge_value, wire_protocol)?;
+            validate_protocol_envelope(&challenge_value)?;
             let challenge: AuthChallenge = serde_json::from_value(
                 challenge_value
                     .get("payload")
@@ -1081,19 +1068,12 @@ impl AuthenticatedTransport {
                 &client_nonce,
                 expected_lease,
             )?;
-            let signed_name = (wire_protocol == ORCHESTRATOR_PRP_PROTOCOL).then_some(wire_protocol);
-            if challenge.protocol_name.as_deref() != signed_name {
+            if challenge.protocol_name.as_deref() != Some(PROTOCOL) {
                 return Err(DurableRunnerError::invalid("challenge protocol name does not match"));
             }
-            let branded_message_schemas = match challenge.message_schema_version {
-                Some(1) if wire_protocol == ORCHESTRATOR_PRP_PROTOCOL => true,
-                None => false,
-                _ => {
-                    return Err(DurableRunnerError::invalid(
-                        "invalid PRP message schema negotiation",
-                    ));
-                }
-            };
+            if !matches!(challenge.message_schema_version, None | Some(1)) {
+                return Err(DurableRunnerError::invalid("invalid PRP message schema negotiation"));
+            }
             let signing_bytes = challenge_signing_bytes(&challenge);
             verify_hmac_hex(
                 &credential.auth_key,
@@ -1109,7 +1089,7 @@ impl AuthenticatedTransport {
             send_auth_response_plain(
                 &mut socket,
                 &json!({
-                    "protocol": wire_protocol,
+                    "protocol": PROTOCOL,
                     "version": challenge.selected_version,
                     "kind": "auth_response",
                     "payload": {
@@ -1130,8 +1110,6 @@ impl AuthenticatedTransport {
                 client_proof.as_bytes(),
             )?;
             let mut transport = Self {
-                wire_protocol,
-                branded_message_schemas,
                 socket,
                 secure_channel,
                 max_frame_bytes: config.max_frame_bytes,
@@ -1178,23 +1156,6 @@ impl AuthenticatedTransport {
     }
 
     pub(crate) fn send_json(&mut self, value: &Value) -> Result<(), DurableRunnerError> {
-        let mut branded;
-        let value = if self.wire_protocol == PROTOCOL {
-            value
-        } else {
-            branded = value.clone();
-            branded["protocol"] = json!(self.wire_protocol);
-            if self.branded_message_schemas
-                && branded.get("kind").and_then(Value::as_str) == Some("event")
-            {
-                change_message_schema(
-                    &mut branded["payload"],
-                    "paperclip.prp.event.v",
-                    "orchestrator.prp.event.v",
-                )?;
-            }
-            &branded
-        };
         let bytes = serde_json::to_vec(value)
             .map_err(|error| DurableRunnerError::invalid(error.to_string()))?;
         if bytes.len() > self.max_frame_bytes {
@@ -1219,81 +1180,15 @@ impl AuthenticatedTransport {
                 Some(frame) => frame,
                 None => return Ok(None),
             };
-        let mut envelope = self.secure_channel.decrypt(&frame, false)?;
-        normalize_protocol_envelope(&mut envelope, self.wire_protocol)?;
-        if self.branded_message_schemas {
-            normalize_controller_message_schemas(&mut envelope)?;
-        }
+        let envelope = self.secure_channel.decrypt(&frame, false)?;
+        validate_protocol_envelope(&envelope)?;
         Ok(Some(envelope))
     }
 }
 
-/// The journal keeps the same schema across reconnects and controller rollbacks.
-fn change_message_schema(
-    message: &mut Value,
-    expected: &str,
-    replacement: &str,
-) -> Result<(), DurableRunnerError> {
-    let version = message
-        .get("schema")
-        .and_then(Value::as_str)
-        .and_then(|schema| schema.strip_prefix(expected))
-        .filter(|version| matches!(*version, "1" | "2" | "3"))
-        .ok_or_else(|| {
-            DurableRunnerError::invalid(
-                "PRP message schema does not match the negotiated namespace",
-            )
-        })?;
-    message["schema"] = json!(format!("{replacement}{version}"));
-    Ok(())
-}
-
-fn normalize_controller_message_schemas(envelope: &mut Value) -> Result<(), DurableRunnerError> {
-    match envelope.get("kind").and_then(Value::as_str) {
-        Some("command") => change_message_schema(
-            &mut envelope["payload"],
-            "orchestrator.prp.command.v",
-            "paperclip.prp.command.v",
-        )?,
-        Some("welcome") => {
-            if let Some(commands) = envelope["payload"]["pendingCommands"].as_array_mut() {
-                for command in commands {
-                    change_message_schema(
-                        command,
-                        "orchestrator.prp.command.v",
-                        "paperclip.prp.command.v",
-                    )?;
-                }
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-
-fn credential_selects_orchestrator_protocol(credential: &str, kind: &str) -> bool {
-    let uuid = match kind {
-        "bootstrap" => credential.strip_prefix("bootstrap_"),
-        "lease" => credential.strip_prefix("lease_"),
-        _ => None,
-    };
-    // Controllers tag only the UUID version nibble. Unmarked retained
-    // credentials and launch environments continue to use the old name.
-    uuid.and_then(|value| uuid::Uuid::parse_str(value).ok())
-        .is_some_and(|value| value.get_version_num() == 8 && value.get_variant() == uuid::Variant::RFC4122)
-}
-
-/// Keep the chosen wire name fixed for this connection. The durable state
-/// machine and retained outbox use the original stored representation.
-fn normalize_protocol_envelope(
-    envelope: &mut Value,
-    wire_protocol: &str,
-) -> Result<(), DurableRunnerError> {
-    if envelope.get("protocol").and_then(Value::as_str) != Some(wire_protocol) {
+fn validate_protocol_envelope(envelope: &Value) -> Result<(), DurableRunnerError> {
+    if envelope.get("protocol").and_then(Value::as_str) != Some(PROTOCOL) {
         return Err(DurableRunnerError::invalid("PRP wire protocol name does not match"));
-    }
-    if wire_protocol != PROTOCOL {
-        envelope["protocol"] = json!(PROTOCOL);
     }
     Ok(())
 }
@@ -1435,6 +1330,8 @@ fn validate_challenge(
 
 fn challenge_signing_bytes(challenge: &AuthChallenge) -> Vec<u8> {
     let mut body = json!({
+        "protocolName": PROTOCOL,
+        "messageSchemaVersion": 1,
         "credentialId": challenge.credential_id,
         "credentialKind": challenge.credential_kind,
         "clientNonce": challenge.client_nonce,
@@ -1894,71 +1791,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn negotiated_message_schemas_only_change_envelope_payload_discriminators() {
-        let mut command = json!({
-            "kind": "command",
-            "payload": {
-                "schema": "orchestrator.prp.command.v2",
-                "payload": { "schema": "orchestrator.prp.command.v2" },
-            },
-        });
-        normalize_controller_message_schemas(&mut command).unwrap();
-        assert_eq!(command["payload"]["schema"], "paperclip.prp.command.v2");
-        assert_eq!(
-            command["payload"]["payload"]["schema"],
-            "orchestrator.prp.command.v2"
-        );
-        assert!(normalize_controller_message_schemas(&mut command).is_err());
-
-        let retained = json!({
-            "schema": "paperclip.prp.event.v3",
-            "payload": { "schema": "paperclip.prp.event.v3" },
-        });
-        let mut outgoing = retained.clone();
-        change_message_schema(&mut outgoing, "paperclip.prp.event.v", "orchestrator.prp.event.v")
-            .unwrap();
-        assert_eq!(outgoing["schema"], "orchestrator.prp.event.v3");
-        assert_eq!(outgoing["payload"], retained["payload"]);
-        assert_eq!(retained["schema"], "paperclip.prp.event.v3");
-
-        let mut welcome = json!({
-            "kind": "welcome",
-            "payload": { "pendingCommands": [{ "schema": "orchestrator.prp.command.v3" }] }
-        });
-        normalize_controller_message_schemas(&mut welcome).unwrap();
-        assert_eq!(
-            welcome["payload"]["pendingCommands"][0]["schema"],
-            "paperclip.prp.command.v3"
-        );
-    }
-
-    #[test]
-    fn wire_name_is_checked_before_normalizing_for_the_persisted_outbox() {
-        let mut envelope = json!({ "protocol": ORCHESTRATOR_PRP_PROTOCOL });
-        assert!(normalize_protocol_envelope(&mut envelope, PROTOCOL).is_err());
-        normalize_protocol_envelope(&mut envelope, ORCHESTRATOR_PRP_PROTOCOL).unwrap();
-        assert_eq!(envelope["protocol"], PROTOCOL);
-        normalize_protocol_envelope(&mut envelope, PROTOCOL).unwrap();
-    }
-
-    #[test]
-    fn only_tagged_credentials_for_the_matching_kind_select_the_current_wire_name() {
-        assert!(credential_selects_orchestrator_protocol(
-            "bootstrap_f68d329b-7223-8299-a2d8-36d3326af174",
-            "bootstrap",
-        ));
-        assert!(credential_selects_orchestrator_protocol(
-            "lease_f68d329b-7223-8299-a2d8-36d3326af174",
-            "lease",
-        ));
-        for credential in [
-            "lease_f68d329b-7223-8299-a2d8-36d3326af174",
-            "bootstrap_f68d329b-7223-4299-a2d8-36d3326af174",
-            "bootstrap_f68d329b-7223-8299-f2d8-36d3326af174",
-            "bootstrap_invalid",
-        ] {
-            assert!(!credential_selects_orchestrator_protocol(credential, "bootstrap"));
-        }
+    fn wire_name_must_match_the_runner_protocol() {
+        assert!(validate_protocol_envelope(&json!({"protocol":"unknown.runner"})).is_err());
+        validate_protocol_envelope(&json!({"protocol":"orchestrator.runner"})).unwrap();
     }
 
     fn config(port: u16) -> DurableRunnerConfig {
@@ -2010,8 +1845,8 @@ mod tests {
         assert_eq!(payload["credentialId"], credential.credential_id);
         assert_eq!(payload["credentialKind"], server_credential.kind);
         let mut challenge = AuthChallenge {
-            protocol_name: None,
-            message_schema_version: None,
+            protocol_name: Some(PROTOCOL.to_owned()),
+            message_schema_version: Some(1),
             credential_id: credential.credential_id.clone(),
             credential_kind: server_credential.kind.to_owned(),
             client_nonce: payload["clientNonce"].as_str().unwrap().to_owned(),
@@ -2048,6 +1883,8 @@ mod tests {
                 "version": PROTOCOL_VERSION,
                 "kind": "auth_challenge",
                 "payload": {
+                    "protocolName": PROTOCOL,
+                    "messageSchemaVersion": 1,
                     "credentialId": &challenge.credential_id,
                     "credentialKind": &challenge.credential_kind,
                     "clientNonce": &challenge.client_nonce,
@@ -2715,8 +2552,8 @@ mod tests {
             assert_eq!(payload["credentialId"], credential.credential_id);
             let expires = current_unix_ms().unwrap() + 60_000;
             let mut challenge = AuthChallenge {
-                protocol_name: None,
-                message_schema_version: None,
+                protocol_name: Some(PROTOCOL.to_owned()),
+                message_schema_version: Some(1),
                 credential_id: credential.credential_id.clone(),
                 credential_kind: "bootstrap".to_owned(),
                 client_nonce: payload["clientNonce"].as_str().unwrap().to_owned(),
@@ -2753,6 +2590,8 @@ mod tests {
                     "version": PROTOCOL_VERSION,
                     "kind": "auth_challenge",
                     "payload": {
+                        "protocolName": PROTOCOL,
+                        "messageSchemaVersion": 1,
                         "credentialId": challenge.credential_id,
                         "credentialKind": challenge.credential_kind,
                         "clientNonce": challenge.client_nonce,
@@ -2908,7 +2747,7 @@ mod tests {
         let mut expires =
             current_unix_ms().unwrap() + if renewal_reply_lost { 2_000 } else { 60_000 };
         let open_command = json!({
-            "schema": "paperclip.prp.command.v1",
+            "schema": "orchestrator.prp.command.v1",
             "commandId": "command_open",
             "controllerSeq": 1,
             "type": "session.open",
@@ -2916,7 +2755,7 @@ mod tests {
             "payload": {},
         });
         let shutdown_command = json!({
-            "schema": "paperclip.prp.command.v1",
+            "schema": "orchestrator.prp.command.v1",
             "commandId": "command_shutdown",
             "controllerSeq": 2,
             "type": "runner.shutdown",

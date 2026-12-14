@@ -70,7 +70,7 @@ effect occurred.
 An older session can retain its exact pack manifest while the current server
 image contains a different pack. When neither the staged nor the preinstalled
 pack verifies, the normal uploader resolves the selected historical code from
-`ghcr.io/Cockpit-OS/orchestrator`. It uses the manifest's recorded source revision
+`ghcr.io/cockpit-os/orchestrator`. It uses the manifest's recorded source revision
 and Linux architecture. The full source-SHA image tag is a lookup hint; a tag
 name alone does not prove the code identity.
 

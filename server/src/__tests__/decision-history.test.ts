@@ -15,7 +15,7 @@ describe("decision receipt navigation", () => {
   });
   it("pins the reviewed document and interaction and ignores arbitrary custom URLs", () => {
     const target = decisionHistoryTarget({ target: { type: "issue_document", key: "launch copy", revisionId: "old-revision", href: "https://untrusted.example" } });
-    expect(decisionHistoryHref("PAP", "PAP-1", "issue_thread_interaction", "interaction", target)).toBe("/PAP/issues/PAP-1#document-launch%20copy&revision=old-revision&interaction=interaction");
+    expect(decisionHistoryHref("ORC", "ORC-1", "issue_thread_interaction", "interaction", target)).toBe("/ORC/issues/ORC-1#document-launch%20copy&revision=old-revision&interaction=interaction");
     expect(decisionHistoryTarget({ target: { type: "custom", href: "javascript:alert(1)" } })).toBeNull();
   });
   it("rejects malformed or incompatible pagination cursors", () => {
@@ -25,7 +25,7 @@ describe("decision receipt navigation", () => {
   it("preserves the owning task while the receipt points to its origin interaction", () => {
     const target = decisionHistoryTarget({ target: { type: "issue_document", issueId: "task-b", key: "plan", revisionId: "b-v1" } });
     expect(target).toEqual({ kind: "issue_document", issueId: "task-b", key: "plan", revisionId: "b-v1" });
-    expect(decisionHistoryHref("PAP", "PAP-A", "issue_thread_interaction", "review-a", target)).toBe("/PAP/issues/PAP-A#document-plan&revision=b-v1&interaction=review-a&documentIssue=task-b");
+    expect(decisionHistoryHref("ORC", "ORC-A", "issue_thread_interaction", "review-a", target)).toBe("/ORC/issues/ORC-A#document-plan&revision=b-v1&interaction=review-a&documentIssue=task-b");
   });
 });
 

@@ -17,9 +17,9 @@ describe("task and event section ownership", () => {
     const context = createPromptContextFixture();
     const { taskContextNote, wakePrompt } = selectSections(context);
     expect(taskContextNote).toContain(context.orchestratorTaskMarkdownAssignment);
-    expect(taskContextNote).toContain(context.paperclipWake.issue.description);
+    expect(taskContextNote).toContain(context.orchestratorWake.issue.description);
     expect(taskContextNote).not.toContain("comment-first");
-    expect(wakePrompt).not.toContain(context.paperclipWake.issue.description);
+    expect(wakePrompt).not.toContain(context.orchestratorWake.issue.description);
     expect(wakePrompt).not.toContain('"objective":');
     expect(wakePrompt).toContain('"objectiveSource":{"kind":"description","id":"issue-1"');
     for (const message of context.executionContinuation.messages) {
@@ -49,8 +49,8 @@ describe("task and event section ownership", () => {
   it("retains old input fields and the wake description when no assignment was provided", () => {
     const context = createPromptContextFixture();
     expect(selectSections({ orchestratorTaskMarkdown: "Legacy assignment" }).taskContextNote).toBe("Legacy assignment");
-    const sections = selectSections({ paperclipWake: context.paperclipWake });
+    const sections = selectSections({ orchestratorWake: context.orchestratorWake });
     expect(sections.taskContextNote).toBe("");
-    expect(sections.wakePrompt).toContain(context.paperclipWake.issue.description);
+    expect(sections.wakePrompt).toContain(context.orchestratorWake.issue.description);
   });
 });

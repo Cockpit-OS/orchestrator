@@ -248,7 +248,7 @@ export function isControlPlaneGovernedResponseWait(
       );
     });
   return (
-    envelope.schema === "paperclip.prp.event.v1" &&
+    envelope.schema === "orchestrator.prp.event.v1" &&
     envelope.eventType === "run.result.accepted" &&
     envelope.sourceKind === "control_plane" &&
     result.schema === "orchestrator.run_result.v1" &&

@@ -211,8 +211,8 @@ export function createHeartbeatInstructionWorkingCopy(input: InstructionWorkingC
         }
         runtimeConfig = { ...runtimeConfig, instructionsFilePath: path.join(instructionCopy.localRoot, instructionCopy.entryFile) };
         if (isAgentDirectoryCopy(instructionCopy)) {
-          const workspace = parseObject(context.paperclipWorkspace);
-          context.paperclipWorkspace = { ...workspace, agentHome: instructionCopy.executionRoot,
+          const workspace = parseObject(context.orchestratorWorkspace);
+          context.orchestratorWorkspace = { ...workspace, agentHome: instructionCopy.executionRoot,
             // Keep the pre-existing permission root stable for ACP session
             // identity. The per-run copy is already under the company root.
             agentHomeForPermissions: workspace.agentHome,

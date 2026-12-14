@@ -38,7 +38,7 @@ async function failedNativePreparation(db: Db, run: Run, coordinator: Coordinato
   const preparationFailure = run.errorCode === "setup_failed" || historicalRetryAncestor && run.errorCode === "adapter_failed";
   if (run.status !== "failed" || !run.finishedAt || run.runtimeMode !== "legacy" || run.runtimeModeResolvedAt
     || !preparationFailure || run.executionStage !== "preparing"
-    || claimedAdapterType(run) !== "paperclip_runner" || coordinator
+    || claimedAdapterType(run) !== "orchestrator_runner" || coordinator
     || recovery?.kind !== "bootstrap" || recovery.providerWorkStarted !== false
     || run.processPid || run.processGroupId || run.processStartedAt || run.sessionIdAfter
     || run.nativeIssueId || run.nativeSessionId || run.runnerProfileJson?.nativeExecutionInput != null
@@ -126,7 +126,7 @@ export function isInterruptedNativePreparationCandidate(run: Run): boolean {
     : run.errorCode === "server_shutdown_interrupted" || lostPreparation;
   return Boolean(systemInterruption && (run.status === "interrupted" || lostPreparation) && run.finishedAt
     && run.runtimeMode === "legacy" && !run.runtimeModeResolvedAt && run.executionStage === "preparing"
-    && claimedAdapterType(run) === "paperclip_runner" && !run.processPid && !run.processGroupId
+    && claimedAdapterType(run) === "orchestrator_runner" && !run.processPid && !run.processGroupId
     && !run.processStartedAt && !run.sessionIdAfter && !run.nativeIssueId && !run.nativeSessionId
     && run.runnerProfileJson?.nativeExecutionInput == null && recovery?.providerWorkStarted !== true);
 }
@@ -225,7 +225,7 @@ async function isCancelledUnclaimedWorkspaceWaitRetry(db: Db, run: Run): Promise
     ...[heartbeatRuns.processPid, heartbeatRuns.processGroupId, heartbeatRuns.processStartedAt,
       heartbeatRuns.nativeIssueId, heartbeatRuns.nativeSessionId, heartbeatRuns.sessionIdAfter].map(column => isNull(column)),
     noProviderOutputPredicate(),
-    sql`${heartbeatRuns.runnerProfileJson} #>> '{adapterDispatch,adapterType}' = 'paperclip_runner'`,
+    sql`${heartbeatRuns.runnerProfileJson} #>> '{adapterDispatch,adapterType}' = 'orchestrator_runner'`,
     sql`(${heartbeatRuns.runnerProfileJson} - 'adapterDispatch' - 'chatControlRecoveryAdmission') = '{}'::jsonb`,
     sql`${heartbeatRuns.resultJson}->'executionRecovery'->>'kind' = 'workspace_wait'`,
     sql`${heartbeatRuns.resultJson}->'executionRecovery'->'providerWorkStarted' = 'false'::jsonb`,
@@ -257,14 +257,14 @@ export async function isCancelledNativeStartup(db: Db, run: Run, coordinator: Co
   // server boot; neither a missing PID nor mutable agent settings is proof.
   const historicalBeforeSelection = run.runtimeMode === "legacy" && !run.runtimeModeResolvedAt &&
     run.executionStage === "preparing" && !run.nativeIssueId && !run.nativeSessionId && !coordinator &&
-    claimedAdapterType(run) === "paperclip_runner" && run.errorCode === "operator_interrupted" &&
+    claimedAdapterType(run) === "orchestrator_runner" && run.errorCode === "operator_interrupted" &&
     (run.resultJson === null || cancellation?.beforeNativeSelection === true) &&
     Boolean(run.controllerBootId && run.controllerBootId !== legacyControllerBootId &&
       run.controllerLeaseExpiresAt && run.controllerLeaseExpiresAt <= new Date());
   const beforeReviewDispatch = isPreDispatchReviewWait(run) && !coordinator;
   const unclaimedWorkspaceRetry = !coordinator && await isCancelledUnclaimedWorkspaceWaitRetry(db, run);
   const beforeSelection = beforeReviewDispatch || unclaimedWorkspaceRetry || historicalBeforeSelection || run.runtimeMode === "legacy" && !run.runtimeModeResolvedAt &&
-    !run.nativeSessionId && !coordinator && claimedAdapterType(run) === "paperclip_runner" &&
+    !run.nativeSessionId && !coordinator && claimedAdapterType(run) === "orchestrator_runner" &&
     cancellation?.beforeNativeSelection === true;
   const neverClaimed = run.runtimeMode === "native" && coordinator &&
     ["observed", "terminal_failure"].includes(coordinator.phase) && coordinator.attempt === 0 &&

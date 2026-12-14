@@ -134,7 +134,7 @@ describeEmbeddedPostgres("native Codex server vertical slice", () => {
       name: "Native Codex",
       role: "engineer",
       status: "active",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" },
       runtimeConfig: {},
       permissions: {},
@@ -245,7 +245,7 @@ describeEmbeddedPostgres("native Codex server vertical slice", () => {
             },
           },
           terminal: {
-            schema: "paperclip.prp.terminal.v1",
+            schema: "orchestrator.prp.terminal.v1",
             runTerminalState: "succeeded",
           },
         },

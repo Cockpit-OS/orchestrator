@@ -1621,7 +1621,6 @@ export type {
   PluginObjectReferenceRefreshPolicy,
   PluginObjectReferenceProviderDeclaration,
   OrchestratorPluginManifestV1,
-  OrchestratorPluginManifestV1 as PaperclipPluginManifestV1,
   PluginRecord,
   PluginDatabaseNamespaceRecord,
   PluginMigrationRecord,

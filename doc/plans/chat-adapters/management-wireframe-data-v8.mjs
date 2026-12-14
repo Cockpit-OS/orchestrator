@@ -5,7 +5,7 @@ export const permissionModel = [
   ],
   [
     "Orchestrator enablement",
-    "Orchestrator responds only in provider resources that a Orchestrator administrator has enabled for this connection. Invitation or installation alone is not permission to create a task."
+    "Orchestrator responds only in provider resources that an Orchestrator administrator has enabled for this connection. Invitation or installation alone is not permission to create a task."
   ],
   [
     "Effective reach",
@@ -49,9 +49,9 @@ export const providerManagement = {
     conversationsSubtitle: "Conversations created through this connection.",
     openProvider: "Open Slack",
     conversations: [
-      ["#customer-support · Refund timeout", "PAP-1842 · Refund workflow is failing", "Working · 18s"],
-      ["#incidents · Queue delay", "PAP-1838 · Investigate queue delay", "Waiting · 12m"],
-      ["Direct message · Ari Chen", "PAP-1831 · Customer export", "Completed · 2h"]
+      ["#customer-support · Refund timeout", "ORC-1842 · Refund workflow is failing", "Working · 18s"],
+      ["#incidents · Queue delay", "ORC-1838 · Investigate queue delay", "Waiting · 12m"],
+      ["Direct message · Ari Chen", "ORC-1831 · Customer export", "Completed · 2h"]
     ]
   },
   GitHub: {
@@ -83,9 +83,9 @@ export const providerManagement = {
     conversationsSubtitle: "Conversations created through this connection.",
     openProvider: "Open GitHub",
     conversations: [
-      ["acme/api · Issue #482", "PAP-1850 · Retry API timeouts", "Working · 3m"],
-      ["acme/web · Pull request #912", "PAP-1846 · Review checkout change", "Waiting · 22m"],
-      ["acme/api · Review thread", "PAP-1829 · Fix response typing", "Completed · 1d"]
+      ["acme/api · Issue #482", "ORC-1850 · Retry API timeouts", "Working · 3m"],
+      ["acme/web · Pull request #912", "ORC-1846 · Review checkout change", "Waiting · 22m"],
+      ["acme/api · Review thread", "ORC-1829 · Fix response typing", "Completed · 1d"]
     ]
   },
   "Microsoft Teams": {
@@ -120,9 +120,9 @@ export const providerManagement = {
     conversationsSubtitle: "Conversations created through this connection.",
     openProvider: "Open Teams",
     conversations: [
-      ["Support / General · Refund timeout", "PAP-1861 · Fix refund timeout", "Working · 42s"],
-      ["Engineering / Incidents · Queue delay", "PAP-1857 · Diagnose queue delay", "Waiting · 8m"],
-      ["Personal chat · Ari Chen", "PAP-1841 · Export account history", "Completed · 4h"]
+      ["Support / General · Refund timeout", "ORC-1861 · Fix refund timeout", "Working · 42s"],
+      ["Engineering / Incidents · Queue delay", "ORC-1857 · Diagnose queue delay", "Waiting · 8m"],
+      ["Personal chat · Ari Chen", "ORC-1841 · Export account history", "Completed · 4h"]
     ]
   },
   Telegram: {
@@ -156,9 +156,9 @@ export const providerManagement = {
     conversationsSubtitle: "Conversations created through this connection.",
     openProvider: "Open Telegram",
     conversations: [
-      ["Operations group · Deployment alert", "PAP-1870 · Check deployment alert", "Working · 25s"],
-      ["Support forum / Refunds", "PAP-1866 · Trace missing refund", "Waiting · 6m"],
-      ["Private chat · Ari Chen", "PAP-1852 · Prepare customer export", "Completed · 3h"]
+      ["Operations group · Deployment alert", "ORC-1870 · Check deployment alert", "Working · 25s"],
+      ["Support forum / Refunds", "ORC-1866 · Trace missing refund", "Waiting · 6m"],
+      ["Private chat · Ari Chen", "ORC-1852 · Prepare customer export", "Completed · 3h"]
     ]
   }
 };

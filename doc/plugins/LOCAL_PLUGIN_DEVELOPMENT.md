@@ -1,6 +1,6 @@
 # Local Plugin Development
 
-This is the short happy-path guide for developing a Orchestrator plugin from a folder on your machine. You will scaffold a plugin, run it in watch mode, install it into a running Orchestrator instance from an absolute local path, and edit code with the plugin worker reloading after each rebuild.
+This is the short happy-path guide for developing an Orchestrator plugin from a folder on your machine. You will scaffold a plugin, run it in watch mode, install it into a running Orchestrator instance from an absolute local path, and edit code with the plugin worker reloading after each rebuild.
 
 For the full alpha surface — manifest fields, capabilities, managed agents/projects/routines/skills, UI slots, scoped API routes — see [`PLUGIN_AUTHORING_GUIDE.md`](./PLUGIN_AUTHORING_GUIDE.md).
 
@@ -126,7 +126,7 @@ The five-step loop above assumes one Orchestrator on `http://127.0.0.1:3100`. Th
 - a new field in an existing response the plugin reads,
 - a new managed-resource capability the worker reconciles.
 
-If you install the plugin into a long-lived control-plane host that is still on older code, the route or field is missing there. The plugin falls back or errors, and it *looks* like a plugin bug when the real problem is that you tested against the wrong runtime. To verify "what the published plugin will actually do," install into a Orchestrator service that is **serving your branch**.
+If you install the plugin into a long-lived control-plane host that is still on older code, the route or field is missing there. The plugin falls back or errors, and it *looks* like a plugin bug when the real problem is that you tested against the wrong runtime. To verify "what the published plugin will actually do," install into an Orchestrator service that is **serving your branch**.
 
 ### How the CLI chooses its target
 
@@ -224,4 +224,4 @@ When you are done iterating locally, publish the package and reinstall the npm-p
 - **Edits do not seem to reload.** Confirm `pnpm dev` is still running and writing to `dist/`. If you renamed entry files, update the `orchestratorPlugin.manifest` / `orchestratorPlugin.worker` / `orchestratorPlugin.ui` fields in `package.json` so the watcher targets them.
 - **Worker restarts but UI is stale.** Hard-reload the page. If you want HMR, run `pnpm dev:ui` and set `devUiUrl` in your manifest to `http://127.0.0.1:4177` during development.
 - **Path arguments fail on Windows.** Quote paths that contain spaces, and prefer absolute paths over `~`-prefixed paths in non-bash shells.
-- **Plugin behaves as if a route or field is missing (e.g. `API route not found`, empty data, or a fallback path triggering unexpectedly).** You are probably installed into a Orchestrator instance that does not run your branch code. Run `cockpit-orchestrator plugin target` and compare the reported API URL and `version` against the branch service you meant to test. See [Targeting a branch / issue-workspace runtime](#targeting-a-branch--issue-workspace-runtime) to run the branch server and point the CLI at it explicitly.
+- **Plugin behaves as if a route or field is missing (e.g. `API route not found`, empty data, or a fallback path triggering unexpectedly).** You are probably installed into an Orchestrator instance that does not run your branch code. Run `cockpit-orchestrator plugin target` and compare the reported API URL and `version` against the branch service you meant to test. See [Targeting a branch / issue-workspace runtime](#targeting-a-branch--issue-workspace-runtime) to run the branch server and point the CLI at it explicitly.

@@ -147,7 +147,7 @@ describe("automatic retained workspace recovery", () => {
           async *events() {
             await turnStarted;
             const current = await run(identity.runId);
-            yield { schema: "paperclip.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 1,
+            yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 1,
               sourceInstanceId: current.runnerInstanceId!, sourceKind: "runner", runId: identity.runId,
               normalizedSessionId: identity.sessionId, turnId, eventType: "turn.completed", schemaVersion: 1,
               priority: 0, emittedAt: new Date().toISOString(), payload: {} } satisfies PrpEvent;

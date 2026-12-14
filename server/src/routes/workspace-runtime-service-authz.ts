@@ -27,7 +27,7 @@ export type WorkspaceRuntimeControlAuthorization = {
 function readRunIssueId(context: Record<string, unknown> | null) {
   const directIssueId = context?.issueId;
   if (typeof directIssueId === "string" && isUuidLike(directIssueId)) return directIssueId;
-  const orchestratorIssue = readObject(context?.paperclipIssue);
+  const orchestratorIssue = readObject(context?.orchestratorIssue);
   const nestedIssueId = orchestratorIssue?.id;
   return typeof nestedIssueId === "string" && isUuidLike(nestedIssueId) ? nestedIssueId : null;
 }

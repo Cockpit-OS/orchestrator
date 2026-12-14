@@ -39,7 +39,7 @@ const present = (value: unknown): value is string => typeof value === "string" &
 const revisionId = (point?: SettingsSnapshot) => point?.file?.revision?.id;
 function snapshotBound(point: SettingsSnapshot | undefined, scope: AgentSettingsScope, entry?: string) {
   return Boolean(point && point.agent?.id === scope.agentId && point.agent.companyId === scope.companyId
-    && point.agent.name === scope.agentName && point.agent.adapterType === "paperclip_runner"
+    && point.agent.name === scope.agentName && point.agent.adapterType === "orchestrator_runner"
     && point.agent.adapterConfig?.provider === scope.provider && point.agent.adapterConfig?.model === scope.model
     && point.bundle?.agentId === scope.agentId && point.bundle.companyId === scope.companyId
     && point.bundle.mode === "managed" && point.bundle.editable === true && present(point.bundle.entryFile)

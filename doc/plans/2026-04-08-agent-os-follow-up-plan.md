@@ -123,7 +123,7 @@ Exit criteria:
 
 Objective:
 
-- introduce a Orchestrator-native capability vocabulary without coupling the product to `agent-os`
+- introduce an Orchestrator-native capability vocabulary without coupling the product to `agent-os`
 
 Suggested scope:
 

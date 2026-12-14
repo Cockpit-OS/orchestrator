@@ -149,7 +149,7 @@ runner binaries share SHA256
 `f7c1273cce29e521e820ad947d657e500da28477f563053148e764cdfb3730cd`.
 The restarted server reports `2026.831.0+413.git.26b6df7c1` at
 `http://127.0.0.1:3103`; its log is `server-native-checkpoint-16.log`.
-Maya remains `paperclip_runner`, provider `codex`, model `gpt-5.6-luna`.
+Maya remains `orchestrator_runner`, provider `codex`, model `gpt-5.6-luna`.
 
 The staged Rust-backed Codex transport suite passed **71/71** in
 `upstream-runner-staged-driver-03.log`, including cold restoration with a changed
@@ -310,7 +310,7 @@ prevent the conflicting claim.
 
 Commit `062cfcacc` is pushed and deployed on the isolated live instance. Health
 reports that exact revision, startup recovery ready, and the agent remains
-`paperclip_runner` / `codex` / `gpt-5.6-luna`. No credentials were regenerated.
+`orchestrator_runner` / `codex` / `gpt-5.6-luna`. No credentials were regenerated.
 The new follow-up in the original Discord conversation succeeded as run
 `b9fc4be1-3a22-44c8-9198-4527fc8b90c4`: native execution took **12.85 s** and
 the final publication followed **0.75 s** later. Its new normalized session is
@@ -541,7 +541,7 @@ of full production readiness should omit this remaining race.
 ### Live follow-up qualification on `9c2c65ed3` (September 8, 05:33 UTC)
 
 The server reported this exact clean revision after startup at 05:29:53 UTC.
-Maya's runtime settings still showed `paperclip_runner`, Codex, and
+Maya's runtime settings still showed `orchestrator_runner`, Codex, and
 `gpt-5.6-luna`; no fallback to Terra was made. The frozen native matrix passed
 **1,371/1,371**, 36 files, 161.29 seconds
 (`native-followup-root-tests-02.log`). Full chat integration passed
@@ -1401,7 +1401,7 @@ the current answer were checked beyond the deterministic test results.
 ### Live Slack cancellation and Discord DM isolation — 2026-09-08
 
 These tests used the deployed `78a7e668e` server and the same Maya E2E
-`paperclip_runner` agent configured with `gpt-5.6-luna`; both new Discord
+`orchestrator_runner` agent configured with `gpt-5.6-luna`; both new Discord
 runs and both Slack runs use `codex_app_server`. No model substitution,
 provider API shortcut, or direct database mutation was used.
 
@@ -1569,7 +1569,7 @@ webhook proxy remain running.
 
 ### Busy-thread follow-up qualification — 2026-09-08
 
-The live Maya configuration was re-read: `paperclip_runner`, model
+The live Maya configuration was re-read: `orchestrator_runner`, model
 `gpt-5.6-luna`; actual new runs use `codex_app_server`. No legacy adapter or
 Terra substitution was used. On the running `27c6dc4f8` code, a Slack picnic
 request was sent at 10:11:51.174Z and a replacement request at 10:11:58.362Z
@@ -1719,7 +1719,7 @@ at 10:31:20.672Z, **15.890s** end to end. Its working message
 `1788863466.965279` was updated in place, once; final publication
 `35675ea4-14cc-454f-9ba6-9490eb255462` took **346ms** from creation to
 published settlement. All these real runs use `codex_app_server`; Maya's
-persisted adapter/model remain `paperclip_runner` / `gpt-5.6-luna`.
+persisted adapter/model remain `orchestrator_runner` / `gpt-5.6-luna`.
 
 The fresh deterministic browser suite passed **9/9** on isolated port 3199.
 No external provider account was accessed by that Playwright suite.
@@ -1822,7 +1822,7 @@ a separate cadence-limited progress phase.
 Actual rollout contexts for all three clean-build runs confirm
 `gpt-5.6-luna` and `codex_app_server`. All four active provider endpoints
 (Slack, Discord, Telegram, GitHub) remain assigned to Maya's
-`paperclip_runner` / Luna configuration. Terra was not substituted.
+`orchestrator_runner` / Luna configuration. Terra was not substituted.
 GitHub's App delivery settings still show the six-digit Confirm access gate;
 the pending private-image delivery is not declared qualified. Teams Developer
 Portal still shows its Microsoft sign-in gate. These provider gates and the

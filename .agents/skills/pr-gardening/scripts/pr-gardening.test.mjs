@@ -22,7 +22,7 @@ test("origin selection prioritizes work products then comment mentions", () => {
   const issues = [
     {
       issueId: "recent",
-      identifier: "PAP-2",
+      identifier: "ORC-2",
       title: "Recent",
       status: "in_progress",
       assigneeAgentId: "agent-2",
@@ -32,7 +32,7 @@ test("origin selection prioritizes work products then comment mentions", () => {
     },
     {
       issueId: "origin",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       title: "Origin",
       status: "done",
       assigneeAgentId: "agent-1",
@@ -54,7 +54,7 @@ function discoveryFixture() {
         results: [
           {
             issueId: "issue-1",
-            identifier: "PAP-1",
+            identifier: "ORC-1",
             title: "Source",
             status: "done",
             assigneeAgentId: "agent-1",
@@ -136,7 +136,7 @@ test("capped match sets are recorded instead of aborting discovery", async () =>
   });
   assert.deepEqual(result.candidates.map((candidate) => candidate.number), [1]);
   assert.equal(result.source.truncated, true);
-  assert.deepEqual(result.source.truncatedIssues.map((issue) => issue.identifier), ["PAP-1"]);
+  assert.deepEqual(result.source.truncatedIssues.map((issue) => issue.identifier), ["ORC-1"]);
 });
 
 test("--include-community disables the author filter", async () => {
@@ -217,7 +217,7 @@ test("drafts are report-only and missing Greptile blocks normal PRs", () => {
     checks: { checks: [{}], pending: [], failing: [] },
     greptile: { present: false, pending: false, clean: false },
     behindBy: 0,
-    originatingIssue: { status: "done", identifier: "PAP-1" },
+    originatingIssue: { status: "done", identifier: "ORC-1" },
   };
   assert.equal(readinessVerdict(base).verdict, "needs_gardening");
   assert.equal(readinessVerdict({ ...base, pullRequest: { ...base.pullRequest, isDraft: true } }).verdict, "report_only");
@@ -229,7 +229,7 @@ test("unresolved nullable mergeability is reported instead of crashing", () => {
     checks: { checks: [{}], pending: [], failing: [] },
     greptile: { present: true, pending: false, clean: true },
     behindBy: 0,
-    originatingIssue: { status: "done", identifier: "PAP-1" },
+    originatingIssue: { status: "done", identifier: "ORC-1" },
   });
   assert.equal(result.verdict, "needs_gardening");
   assert.equal(result.reasons[0].code, "mergeability_unknown");
@@ -247,7 +247,7 @@ test("renders scope, purpose, confidence groups, and immutable guardrail", () =>
     verdict: "ready",
     confidence: "high",
     headSha: "abc",
-    originatingIssue: { identifier: "PAP-1", status: "done" },
+    originatingIssue: { identifier: "ORC-1", status: "done" },
     checks: { checks: [{}], pending: [], failing: [] },
     greptile: { clean: true, present: true },
     behindBy: 0,

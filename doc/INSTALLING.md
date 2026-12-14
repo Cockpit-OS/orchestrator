@@ -4,30 +4,18 @@ Cockpit installs Orchestrator as part of its backend runtime. For a source build
 check out the pinned fork commit and follow the [build instructions](../README.md).
 Use the CLI bundled with Cockpit when following the [CLI reference](CLI.md).
 
-## Upstream Orchestrator installations
+## Standalone CLI installation
 
-The commands below document the upstream Orchestrator installer. Use them for an
-upstream Orchestrator deployment, including recovery of a legacy installation.
+For a standalone deployment, use the installer from the reviewed fork checkout
+on macOS, Linux, or WSL2. The installer resolves `cockpit-orchestrator` from
+the public npm registry. Confirm that your intended version is published
+before running it. Cockpit builds its bundled runtime from the pinned submodule.
 
-
-Orchestrator supports a managed installation, an ephemeral `npx` tryout, a
-traditional global npm installation, and development from a source checkout.
-The managed installation is recommended because it provides atomic updates,
-rollback, git-ref installs, and a stable entrypoint for the background service.
-
-## Recommended Install
-
-On macOS, Linux, or WSL2:
+From the root of the Orchestrator checkout, preview the commands first.
 
 ```sh
-curl -fsSLO https://paperclip.ing/install.sh
-curl -fsSLO https://paperclip.ing/install.sh.sha256
-if command -v sha256sum >/dev/null 2>&1; then
-  sha256sum -c install.sh.sha256
-else
-  shasum -a 256 -c install.sh.sha256
-fi
-bash install.sh
+bash scripts/install.sh --dry-run
+bash scripts/install.sh
 ```
 
 The bootstrap script:
@@ -40,33 +28,13 @@ The bootstrap script:
 The script prints and confirms any command that requires elevated privileges.
 Third-party Node.js bootstrap scripts are pinned and SHA-256 verified before
 execution; the installer stops if a published script changes unexpectedly.
-The `paperclip.ing` checksum detects transfer or publishing mistakes, but it is
-served from the same origin as the script and is not an independent
-authenticity proof. For an independently hosted source, download a release-tag
-or commit-pinned copy from GitHub, review it, and run that local file.
 
-Use `--no-prompt` for automation and `--no-onboard` to stop after installing.
-The piped form only proceeds when supported Node.js, npm, and npx are already
-installed; if Node.js bootstrap is required, download the script first so the
-privileged commands are inspectable before execution:
+Use `--no-prompt` for automation and `--no-onboard` to skip onboarding.
 
 ```sh
-curl -fsSL https://paperclip.ing/install.sh | bash -s -- --no-prompt --no-onboard
+bash scripts/install.sh --no-prompt --no-onboard
 cockpit-orchestrator onboard --yes
 ```
-
-If the vanity installer endpoint is unavailable, fetch the same
-release-controlled source from GitHub raw content:
-
-```sh
-raw_base=https://raw.githubusercontent.com/Cockpit-OS/orchestrator
-curl -fsSL "$raw_base/master/scripts/install.sh" | bash
-```
-
-For audits or incident response, pin the raw URL to a release tag or commit SHA
-instead of `master` and download it first. That immutable GitHub URL provides a
-separate delivery path from `paperclip.ing`; do not treat a checksum served by
-the same origin as the artifact as an independent trust anchor.
 
 Each installer flag also has a `ORCHESTRATOR_INSTALL_*` environment-variable
 equivalent. This helps where passing arguments through a pipe is awkward.
@@ -297,9 +265,7 @@ server version.
 
 The CLI and server also print a non-blocking startup warning when Node.js is
 below the supported minimum. Upgrade Node.js with a version manager or follow
-the downloaded `install.sh` workflow under **Recommended Install**. Do not use
-the piped form for this repair because it requires a supported Node.js runtime
-before it starts.
+the [standalone CLI installation](#standalone-cli-installation) instructions.
 
 ## Uninstall
 

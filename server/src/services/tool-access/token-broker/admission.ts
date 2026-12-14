@@ -94,7 +94,7 @@ export function createTokenBrokerAdmission(db: Db, now: () => Date) {
       throw forbidden("Agent run is not active");
     }
     const snapshot = asRecord(run.contextSnapshot);
-    const orchestratorIssue = asRecord(snapshot.paperclipIssue);
+    const orchestratorIssue = asRecord(snapshot.orchestratorIssue);
     const responsibleUserId = run.activeIdentityContextId
       ? run.responsibleUserId
       : (runSnapshotString(

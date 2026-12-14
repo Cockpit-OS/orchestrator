@@ -37,7 +37,7 @@ export async function findNativeChatWorkspaceScope(
   },
 ): Promise<NativeChatWorkspaceScope | null> {
   if (
-    input.adapterType !== "paperclip_runner" ||
+    input.adapterType !== "orchestrator_runner" ||
     input.environmentDriver !== "local" ||
     !input.issueId
   )

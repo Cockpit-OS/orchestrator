@@ -54,9 +54,10 @@ test("runtime activity is a closed Runner notification in every supported event 
   const happy = await fixture("replay/happy-path.json");
   const base = happy.events[0];
   for (const [version, validate] of [[1, event => validators.fixture({ ...happy, events: [event] })], [2, validators.eventV2], [3, validators.eventV3]]) {
-    const event = { ...base, schema: `paperclip.prp.event.v${version}`, schemaVersion: version,
+    const event = { ...base, schema: `orchestrator.prp.event.v${version}`, schemaVersion: version,
       eventType: "runtime.activity.recorded", priority: 1, sourceKind: "runner", payload: { namespace: "example.runtime", activityKey: "desktop.used" } };
     assert.equal(validate(event), true);
+    assert.equal(validate({ ...event, schema: `unknown.prp.event.v${version}` }), false);
     assert.equal(validate({ ...event, sourceKind: "control_plane" }), false);
     for (const payload of [{ ...event.payload, runId: "caller-run" }, { ...event.payload, activityKey: "" },
       { ...event.payload, activityKey: "x".repeat(161) }, { ...event.payload, namespace: "invalid\nkey" }]) {
@@ -83,7 +84,7 @@ test("unknown required versions and schemas fail closed", async () => {
   assert.throws(() => assertReplayFixtureCompatibility(eventVersion), /unsupported_required_version/);
 
   const commandSchema = structuredClone(await fixture("replay/happy-path.json"));
-  commandSchema.commands[0].schema = "paperclip.prp.command.v4";
+  commandSchema.commands[0].schema = "orchestrator.prp.command.v4";
   assert.throws(() => assertReplayFixtureCompatibility(commandSchema), /unsupported_required_schema/);
 });
 
@@ -92,6 +93,15 @@ test("accepted fixtures satisfy the complete JSON Schemas", async () => {
   const validators = compileProtocolValidators(schemas);
   const happyPath = await fixture("replay/happy-path.json");
   assert.doesNotThrow(() => assertSchemaInstance(validators.fixture, happyPath, "happy-path"));
+
+  const unknown = structuredClone(happyPath);
+  unknown.commands[0].schema = "other.prp.command.v1";
+  assert.throws(() => assertReplayFixtureCompatibility(unknown), /unsupported_required_schema/);
+  assert.equal(validators.fixture(unknown), false);
+  const interrupted = await fixture("replay/interrupted-run.json");
+  assertSchemaInstance(validators.fixture, interrupted, "prior-request");
+  interrupted.requests[0].schema = "orchestrator.runtime_request.v9";
+  assert.equal(validators.fixture(interrupted), false);
 
   const missingRequiredField = structuredClone(happyPath);
   delete missingRequiredField.commands[0].commandId;
@@ -111,12 +121,12 @@ test("PRP v3 external operations are closed and external providers have no nativ
   const binding = { companyId: "company", agentId: "agent", bindingId: "binding", bindingGeneration: 1,
     runId: happy.identity.runId, normalizedSessionId: happy.identity.normalizedSessionId, turnId: "turn", assignmentRevision: 1 };
   const { companyId, agentId, ...commandBinding } = binding;
-  const command = { ...happy.commands[0], schema: "paperclip.prp.command.v3", type: "external_provider.operation",
+  const command = { ...happy.commands[0], schema: "orchestrator.prp.command.v3", type: "external_provider.operation",
     payload: { ...commandBinding, requestId: "request", digest: "sha256:" + "a".repeat(64), action: "tool", input: { name: "write_document", arguments: {} } } };
   assert.equal(validators.commandV3(command), true);
   assert.equal(validators.commandV3({ ...command, payload: { ...command.payload, apiKey: "hidden" } }), false);
   assert.equal(validators.commandV3({ ...command, payload: { ...command.payload, input: { ...command.payload.input, unexpected: true } } }), false);
-  const event = { ...happy.events[0], schema: "paperclip.prp.event.v3", schemaVersion: 3,
+  const event = { ...happy.events[0], schema: "orchestrator.prp.event.v3", schemaVersion: 3,
     eventType: "external_provider.dispatch_requested", payload: { binding, kind: "authority_revoked", externalStopConfirmed: false } };
   assert.equal(validators.eventV3(event), true);
   assert.equal(validators.eventV3({ ...event, payload: { ...event.payload, externalStopConfirmed: true } }), false);

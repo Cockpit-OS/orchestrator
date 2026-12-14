@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -37,7 +38,7 @@ describe("durable task Retry admission", () => {
   async function seed() {
     const companyId = randomUUID(), issueId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Retry company", issuePrefix: `T${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner", status: "idle" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner", status: "idle" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue saved work", status: "blocked", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId, status: "failed",
       contextSnapshot: { issueId }, finishedAt: new Date() });
@@ -48,7 +49,7 @@ describe("durable task Retry admission", () => {
       const input = await seed();
       await db.update(issues).set({ status: "todo" }).where(eq(issues.id, input.issueId));
       const [source] = await db.update(heartbeatRuns).set({ runtimeMode: "legacy", errorCode: "setup_failed",
-        executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+        executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
         resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
       }).where(eq(heartbeatRuns.id, input.observedRunId)).returning();
       const receipt = await requestTaskRetry(input), successorRunId = randomUUID();
@@ -93,7 +94,7 @@ describe("durable task Retry admission", () => {
     const input = await seed();
     await db.update(issues).set({ status: "todo" }).where(eq(issues.id, input.issueId));
     const [source] = await db.update(heartbeatRuns).set({ runtimeMode: "legacy", errorCode: "setup_failed",
-      executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
     }).where(eq(heartbeatRuns.id, input.observedRunId)).returning();
     const receipt = await requestTaskRetry(input), parentId = randomUUID();
@@ -114,7 +115,7 @@ describe("durable task Retry admission", () => {
     const now = new Date();
     const [parent] = await db.update(heartbeatRuns).set({ runtimeMode: "legacy", status: "failed", responsibleUserId: input.actorId,
       errorCode: "remote_workspace_restore_failed", executionStage: "preparing", startedAt: now, finishedAt: now,
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
         remoteWorkspaceRestore: { step: "snapshot_download", retryable: true } },
       contextSnapshot: { issueId: input.issueId, wakeReason: "task_retry", taskRetryRequestId: receipt.requestId,
@@ -198,7 +199,7 @@ describe("durable task Retry admission", () => {
     const [source] = await db.update(heartbeatRuns).set({
       runtimeMode: "legacy", errorCode: "setup_failed", executionStage: "preparing",
       createdAt: new Date(now - 3000), finishedAt: new Date(now - 2000),
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
     }).where(eq(heartbeatRuns.id, input.observedRunId)).returning();
     const [hold] = await db.insert(issueRecoveryActions).values({ companyId: input.companyId, sourceIssueId: input.issueId,
@@ -265,7 +266,7 @@ describe("durable task Retry admission", () => {
     const workspaceId = randomUUID(), leaseId = randomUUID(), snapshotId = randomUUID();
     const snapshotOperationId = randomUUID(), recoveryOperationId = randomUUID();
     const providerLeaseId = `fixture-sandbox-${randomUUID()}`, sha256 = "a".repeat(64);
-    const restore = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] };
+    const restore = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] };
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId: input.companyId,
       sourceIssueId: input.issueId, mode: "isolated_workspace", strategyType: "isolated_workspace", name: "Recovered work",
       metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId,
@@ -280,7 +281,7 @@ describe("durable task Retry admission", () => {
     await db.insert(environmentLeases).values({ id: leaseId, companyId: input.companyId, issueId: input.issueId,
       heartbeatRunId: source.id, executionWorkspaceId: workspaceId, provider: "daytona", providerLeaseId,
       status: "expired", leasePolicy: "ephemeral", releasedAt: new Date(), cleanupStatus: "success",
-      metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: input.companyId,
+      metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: input.companyId,
         runId: source.id, leaseId, provider: "daytona", providerLeaseId, state: "destroyed", confirmedAt: new Date().toISOString() } } });
     await db.insert(executionWorkspaceSnapshots).values({ id: snapshotId, companyId: input.companyId,
       executionWorkspaceId: workspaceId, sourceOperationId: snapshotOperationId, sourceRunId: source.id,
@@ -492,7 +493,7 @@ describe("durable task Retry admission", () => {
         provider: lease.provider, providerLeaseId: lease.providerLeaseId, confirmedAt };
       const metadata = { driver: "sandbox", pluginId, sandboxProviderPlugin: true, remoteCwd: "/work",
         ...(state === "missing_stop" ? {} : {
-          remoteExecutionTermination: { ...identity, schema: "paperclip.remote-termination.v1", state: state === "destroyed" ? "destroyed" : "stopped" },
+          remoteExecutionTermination: { ...identity, schema: "orchestrator.remote-termination.v1", state: state === "destroyed" ? "destroyed" : "stopped" },
           sandboxStopAndRetainReceipt: { ...identity, schema: "orchestrator.sandbox-stop-and-retain-receipt.v1",
             pluginId, method: "environmentStopLease", requestId: randomUUID() },
         }),

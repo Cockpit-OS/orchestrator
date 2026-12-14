@@ -212,7 +212,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
       sessionId: null,
       sessionParams: null,
       sessionDisplayId: null,
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
     },
     config: {
       engine: "acp",
@@ -224,7 +224,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
     context: {
       issueId: "issue-1",
       orchestratorTaskMarkdown: "Task context",
-      paperclipWorkspace: {
+      orchestratorWorkspace: {
         cwd: root,
         source: "project_workspace",
         workspaceId: "workspace-1",
@@ -465,7 +465,7 @@ describe("gemini_local ACP lane", () => {
         context: {
           issueId: "issue-1",
           orchestratorTaskMarkdown: "Task context",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -524,11 +524,11 @@ describe("gemini_local ACP lane", () => {
           env: { HOME: hostHome, GEMINI_API_KEY: SECRET_KEY },
           promptTemplate: "Do the assigned work.",
           orchestratorRuntimeSkills: [{ key: "company/review", runtimeName: "review", source: skillSource }],
-          paperclipSkillSync: { desiredSkills: ["company/review"] },
+          orchestratorSkillSync: { desiredSkills: ["company/review"] },
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -611,7 +611,7 @@ describe("gemini_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -658,7 +658,7 @@ describe("gemini_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",
@@ -717,7 +717,7 @@ describe("gemini_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
+          orchestratorWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
           kind: "remote",

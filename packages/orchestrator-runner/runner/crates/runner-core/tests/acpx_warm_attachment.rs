@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PROFILE_DIGEST: &str =
-    "sha256:443491f4e814501a5dc47347e4510e84faeec9c9382e2d4e53bfe69386d5aabc";
+    "sha256:a7d0698077d80f98afd2c0e12c419ad76c45d8b4fe5ce9a17b594845732e8657";
 
 struct Fixture(PathBuf);
 impl Drop for Fixture {
@@ -24,7 +24,7 @@ impl Drop for Fixture {
 
 fn command(sequence: u64, kind: &str, payload: Value) -> Command {
     Command {
-        schema: "paperclip.prp.command.v1".to_owned(),
+        schema: "orchestrator.prp.command.v1".to_owned(),
         command_id: format!("command-{sequence}"),
         controller_seq: sequence,
         command_type: kind.to_owned(),
@@ -121,7 +121,7 @@ fn checkpoints_the_sidecar_and_rebinds_consecutive_warm_runs_before_accepting_wo
                 "run.attach",
                 json!({
                     "provider": descriptor,
-                    "paperclipNextAuthority": {
+                    "orchestratorNextAuthority": {
                         "identity": {
                             "runnerInstanceId": config.runner_instance_id,
                             "environmentLeaseId": config.environment_lease_id,

@@ -251,7 +251,7 @@ describe("object-backed diagnostic recording", () => {
     await handlers.onPersistedNativeLog!(
       1,
       formatNativeRunLogEvent({
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         runId: row.id,
         sourceEventId: "source:1",

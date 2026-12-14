@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../workspace-restore-recovery-state.js";
 import { retireInheritedRemoteRunnerIdentity } from "../native-runtime/native-inherited-runner-retry.js";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
@@ -213,7 +214,7 @@ describePostgres("heartbeat recovery module ownership", () => {
 
   it.each([false, true])("delivers scoped recovery to a preparation without a runner PID or checkpoint (locally tracked=%s)", async tracked => {
     const run = await seedRun(), deps = callbacks(db);
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, run.agentId));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId,
       nativePhase: "observed", runnerProfileJson: { nativePreparationFencingVersion: 1 },
     }).where(eq(heartbeatRuns.id, run.id));
@@ -244,7 +245,7 @@ describePostgres("heartbeat recovery module ownership", () => {
   it("routes an expired pre-capability startup to cleanup before generic orphan ownership holds", async () => {
     const run = await seedRun(), leaseId = randomUUID(), environmentId = randomUUID(), leaseOwner = randomUUID();
     const deadlineAtMs = Date.now() - 1_000, contextId = randomUUID();
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, run.agentId));
     await db.update(issues).set({ executionRunId: run.id }).where(eq(issues.id, run.issueId!));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId, nativePhase: "observed",
       runnerInstanceId: randomUUID(), nativeSessionId: randomUUID(), runnerProfileJson: { nativeStartupContext: {
@@ -351,7 +352,7 @@ describePostgres("heartbeat recovery module ownership", () => {
       heartbeatRunId: fixture.run.id, issueId: fixture.run.issueId, status: "active", provider: "daytona",
       providerLeaseId: randomUUID(), metadata: target === "plugin_task" ? { runnerTaskLease: true } : {},
     }).returning();
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, fixture.run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, fixture.run.agentId));
     await db.update(issues).set({ executionRunId: fixture.run.id }).where(eq(issues.id, fixture.run.issueId!));
     await db.update(heartbeatRuns).set({ nativeSessionId: sessionId,
       ...(target === "remote_workspace" ? { processGroupId: null } : {}), runnerProfileJson: {
@@ -622,7 +623,7 @@ describePostgres("heartbeat recovery module ownership", () => {
     const child = await ownedProcess();
     const f = await nativeProcessFixture(child.pid, "local", status);
     try {
-      await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: { driver: "daytona" } })
+      await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: { driver: "daytona" } })
         .where(eq(agents.id, f.run.agentId));
       await createHeartbeatRecovery(db, f.deps).reapOrphanedRuns();
       expect(await f.current()).toMatchObject({ status, processPid: child.pid, processGroupId: child.pid,
@@ -793,7 +794,7 @@ describePostgres("heartbeat recovery module ownership", () => {
       expect(deps.scheduleBoundedRetryForRun).not.toHaveBeenCalled();
       expect((await deps.getRun(run.id))?.status).toBe("interrupted");
       const resultJson = outcome === "restore_failed" ? { workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [randomUUID()] } }
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [randomUUID()] } }
         : { workspaceRestored: true };
       await db.update(heartbeatRuns).set({ resultJson }).where(eq(heartbeatRuns.id, run.id));
       control.finish();
@@ -1363,7 +1364,7 @@ describePostgres("heartbeat recovery module ownership", () => {
   it("notifies a replacement after committing the departing controller's released lease", async () => {
     const run = await seedRun(), deps = callbacks(db);
     const identity = await currentNativeControllerIdentity();
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, run.agentId));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId }).where(eq(heartbeatRuns.id, run.id));
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: run.issueId!,
       phase: "observed", controllerBootId: identity.bootId, leaseOwner: "departing-server", leaseExpiresAt: new Date(Date.now() + 60_000) });
@@ -1388,7 +1389,7 @@ describePostgres("heartbeat recovery module ownership", () => {
     const deps = callbacks(db);
     const bootId = randomUUID();
     const expiresAt = new Date(Date.now() + 60_000);
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, run.agentId));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId }).where(eq(heartbeatRuns.id, run.id));
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: run.issueId!,
       phase: "observed", controllerBootId: bootId, leaseOwner: "other-server", leaseExpiresAt: expiresAt });
@@ -1406,7 +1407,7 @@ describePostgres("heartbeat recovery module ownership", () => {
 
   it("does not dispatch recovery for a run still preparing in this heartbeat process", async () => {
     const run = await seedRun();
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, run.agentId));
     await db.update(issues).set({ executionRunId: run.id }).where(eq(issues.id, run.issueId!));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId }).where(eq(heartbeatRuns.id, run.id));
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: run.issueId!, phase: "observed" });
@@ -1514,7 +1515,7 @@ describePostgres("heartbeat recovery module ownership", () => {
   it.each(["nativeWorkspaceSync", "remoteWorkspace"])("routes a due %s retry to remote ownership verification", async reference => {
     const run = await seedRun();
     const leaseId = randomUUID(), workspaceId = randomUUID();
-    await db.update(agents).set({ adapterType: "paperclip_runner", status: "active" }).where(eq(agents.id, run.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner", status: "active" }).where(eq(agents.id, run.agentId));
     await db.update(issues).set({ status: "in_progress", assigneeAgentId: run.agentId,
       executionRunId: null, checkoutRunId: null }).where(eq(issues.id, run.issueId!));
     const location = { workspaceId, leaseId, providerLeaseId: "retained-sandbox", remoteCwd: "/workspace", state: "prepared" };

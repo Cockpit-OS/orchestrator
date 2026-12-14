@@ -35,7 +35,7 @@ describe("heartbeat run scratch cleanup", () => {
       agentId: "agent-1",
       runId: "run-1",
       issueId: "issue-1",
-      issueIdentifier: "PAP-13071",
+      issueIdentifier: "ORC-13071",
       now: new Date("2026-07-08T00:00:00.000Z"),
     }));
     await fs.writeFile(path.join(scratch.dir, "tool-cache.txt"), "cache");

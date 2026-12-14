@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.runner-protocol-testops-contract/v1",
+  "schema": "orchestrator.runner-protocol-testops-contract/v1",
   "projectId": 1,
   "planId": 3,
   "planName": "Runner protocol qualification",

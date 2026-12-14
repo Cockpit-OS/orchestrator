@@ -193,7 +193,7 @@ it.each([["launch", "default"], ["adopt", "default"], ["adopt-denied", "default"
       permissions: provider.readOnly ? "orchestrator-runner-workspace-read-only" : "orchestrator-runner-workspace-only",
       conversationMode: provider.conversationMode,
       config: { include_collaboration_mode_instructions: provider.includeCollaborationModeInstructions !== false },
-    }, null, "You are a Orchestrator agent.");
+    }, null, "You are an Orchestrator agent.");
     const prepare = vi.fn(async (input: RunnerProviderLaunchRequirements) => ({ configurationId: input.identity.runId === fixture.identity.runId ? "new-source-incarnation" : "target-configuration", requirementsDigest: runnerLaunchRequirementsDigest(input),
       provider: createRunnerProviderLaunch(input, { options: fixture.options, root: fixture.root, cwd: provider.cwd,
         codexHome: join(fixture.root, "codex-home"), codexCommand: fakeCodex, providerNodeCommand: "", opencodeProxyPath: "", acpxSidecarPath: "" }) }));
@@ -317,7 +317,7 @@ it("retains replayed source tool inputs without dispatching business work or att
   try {
     const provider = await read(fixture.providerFile);
     provider.pendingEvents.push({ executorEventId: `codex_provider_${String(provider.nextProviderEventSeq++).padStart(16, "0")}`, eventType: "semantic_tool.input", priority: "p0", payload: { semantic_tool: {
-      schema: "paperclip.prp.semantic_tool.v1", schemaVersion: 1, phase: "input", callId: "retained-source-call", operationId: "get_task_context", input: {}, idempotencyKey: null,
+      schema: "orchestrator.prp.semantic_tool.v1", schemaVersion: 1, phase: "input", callId: "retained-source-call", operationId: "get_task_context", input: {}, idempotencyKey: null,
       correlation: { runId: fixture.identity.runId, normalizedSessionId: fixture.identity.normalizedSessionId, turnId: fixture.identity.turnId, itemId: fixture.identity.itemId },
       content: { digest: `sha256:${createHash("sha256").update("{}").digest("hex")}`, redactionDisposition: "digest_only", references: [] },
     } } });

@@ -129,7 +129,7 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
         name: "Native restart runner",
         role: "engineer",
         status: "active",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex" },
         runtimeConfig: {},
         permissions: {},

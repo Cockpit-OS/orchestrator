@@ -268,7 +268,7 @@ fs.writeFileSync(path.join(stateDir, "seed-manifest.json"), JSON.stringify({
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-17681",
+        identifier: "ORC-17681",
         title: "Recover ambient seed source",
       },
       agent: { id: "agent-1", name: "Coder", companyId: "company-1" },

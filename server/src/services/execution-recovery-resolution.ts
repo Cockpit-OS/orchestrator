@@ -419,7 +419,7 @@ function supersedingNativeWorkspaceHold(db: Db, input: {
     eq(supersedingWorkspaceHold.cause, "native_continuation_requires_reconciliation"),
     sql`${supersedingWorkspaceHold.evidence}->>'runId' = ${input.runId}::text`,
     sql`${supersedingWorkspaceHold.evidence}->'automaticRecovery'->>'replay' = 'blocked'`,
-    sql`${supersedingWorkspaceHold.evidence}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'`,
+    sql`${supersedingWorkspaceHold.evidence}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'`,
   ));
 }
 

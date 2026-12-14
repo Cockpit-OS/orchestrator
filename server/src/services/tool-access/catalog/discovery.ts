@@ -224,7 +224,7 @@ export function createToolCatalogDiscovery(db: Db, { now, audit, secrets, creden
     if (
       response.status === 401 &&
       connection.authKind === "oauth" &&
-      connection.credentialSource === "paperclip_vault"
+      connection.credentialSource === "orchestrator_vault"
     ) {
       headers = {
         ...projectedConnectionHeaders(connection),

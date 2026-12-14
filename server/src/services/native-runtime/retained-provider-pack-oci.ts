@@ -8,7 +8,7 @@ import { createGunzip } from "node:zlib";
 import tar from "tar-stream";
 import type { ProviderPackIdentity } from "./remote-provider-pack-verification.js";
 
-const repository = "Cockpit-OS/orchestrator";
+const repository = "cockpit-os/orchestrator";
 const registry = "https://ghcr.io";
 export const MAX_RETAINED_PACK_BYTES = 4 * 1024 ** 3;
 const maxMetadataBytes = 1024 * 1024;

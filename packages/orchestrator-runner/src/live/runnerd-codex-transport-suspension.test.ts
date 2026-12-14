@@ -179,7 +179,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
   };
 
   const terminal: PrpTerminalState = {
-    schema: "paperclip.prp.terminal.v1",
+    schema: "orchestrator.prp.terminal.v1",
     turnTerminalState: "completed",
     runTerminalState: "succeeded",
     reportedWorkDisposition: "done",
@@ -195,10 +195,10 @@ it("does not retry a real memoized transport close whose suspension proof is una
       executionWorkspaceId: "workspace-recovery",
     },
     task: {
-      identifier: "PAP-RECOVERY",
+      identifier: "ORC-RECOVERY",
       title: "Recover native work",
       description: null,
-      prompt: "# PAP-RECOVERY: Recover native work",
+      prompt: "# ORC-RECOVERY: Recover native work",
       workMode: "standard",
     },
     workspace: {
@@ -234,7 +234,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
     payload: Record<string, unknown> = {},
   ): PrpEvent {
     return {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `runner-recovery:${identity.runId}:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: "runner-recovery",
@@ -253,7 +253,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
     join(tmpdir(), "native-close-quarantine-"),
   );
   const readRunnerState = vi.fn(async () => ({
-    schema: "paperclip.runner.durable.state.v1",
+    schema: "orchestrator.runner.durable.state.v1",
     runnerInstanceId: "runner-close-quarantine",
     environmentLeaseId: "lease-close-quarantine",
     runId: identity.runId,
@@ -415,7 +415,7 @@ it.each(["not_suspended", "wrong_identity"] as const)(
       lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null },
       prpIdentity: identity,
       readRunnerState: async () => ({
-        schema: "paperclip.runner.durable.state.v1",
+        schema: "orchestrator.runner.durable.state.v1",
         ...identity,
         ...(mode === "wrong_identity" ? { runId: "some-other-run" } : {}),
         lifecycle: mode === "not_suspended" ? "ready" : "suspended",

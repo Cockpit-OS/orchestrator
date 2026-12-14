@@ -35,7 +35,7 @@ export async function createPluginWorkspaceFixture(
     name: "Worker",
     role: "engineer",
     status: "idle",
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
   });
   await db.insert(plugins).values({
     id: pluginId,

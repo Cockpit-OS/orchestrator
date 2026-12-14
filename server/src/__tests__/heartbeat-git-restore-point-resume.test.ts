@@ -162,7 +162,7 @@ describe.skipIf(!support.supported)("heartbeat resume of an idle-expired workspa
     expect(run).toMatchObject({ status: "succeeded" });
     expect(adapterExecute).toHaveBeenCalledTimes(1);
     expect(adapterExecute.mock.calls[0]?.[0]).toMatchObject({ context: { executionWorkspaceId: seeded.workspaceId,
-      paperclipWorkspace: { cwd: seeded.cwd } } });
+      orchestratorWorkspace: { cwd: seeded.cwd } } });
     expect(git(seeded.cwd, "rev-parse", "HEAD")).toBe(seeded.unpushed);
     expect(await fs.readFile(path.join(seeded.cwd, "notes.md"), "utf8")).toBe("uncommitted notes\n");
     const workspace = await seeded.workspace();
@@ -186,7 +186,7 @@ describe.skipIf(!support.supported)("heartbeat resume of an idle-expired workspa
     expect(run).toMatchObject({ status: "succeeded" });
     expect(adapterExecute).toHaveBeenCalledTimes(1);
     expect(adapterExecute.mock.calls[0]?.[0]).toMatchObject({ context: { executionWorkspaceId: seeded.workspaceId,
-      paperclipWorkspace: { cwd: seeded.cwd } } });
+      orchestratorWorkspace: { cwd: seeded.cwd } } });
     expect(git(seeded.cwd, "rev-parse", "HEAD")).toBe(seeded.unpushed);
     expect(await fs.readFile(path.join(seeded.cwd, "notes.md"), "utf8")).toBe("uncommitted notes\n");
     expect(await seeded.workspace()).toMatchObject({ status: "active", closedAt: null });
@@ -217,7 +217,7 @@ describe.skipIf(!support.supported)("heartbeat resume of an idle-expired workspa
     expect(context?.executionWorkspaceId).not.toBe(seeded.workspaceId);
     // The child starts from the project base, not the parent's unmerged changes,
     // and the parent's saved restore point was left as it was.
-    const childCwd = (context?.paperclipWorkspace as { cwd?: string } | undefined)?.cwd;
+    const childCwd = (context?.orchestratorWorkspace as { cwd?: string } | undefined)?.cwd;
     expect(childCwd).toBeTruthy();
     expect(childCwd).not.toBe(seeded.cwd);
     expect(git(childCwd!, "rev-parse", "HEAD")).not.toBe(seeded.unpushed);

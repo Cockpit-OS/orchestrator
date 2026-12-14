@@ -87,7 +87,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: `PAP-${companyId.slice(0, 8)}`,
+      issuePrefix: `ORC-${companyId.slice(0, 8)}`,
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -151,7 +151,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: `PAP-${companyId.slice(0, 8)}`,
+      issuePrefix: `ORC-${companyId.slice(0, 8)}`,
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -242,7 +242,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
       id: issueId,
       companyId: input.companyId,
       projectId: input.projectId,
-      identifier: `PAP-${input.issueNumber}`,
+      identifier: `ORC-${input.issueNumber}`,
       issueNumber: input.issueNumber,
       title: "Resume me",
       status: "todo",

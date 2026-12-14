@@ -314,7 +314,7 @@ export const workloadDefinitions: Record<WorkloadId, WorkloadDefinition> = {
   },
   R1: {
     id: "R1",
-    label: "Code change in a Orchestrator clone",
+    label: "Code change in an Orchestrator clone",
     usesRepository: true,
     fireWindowMs: [20_000, 90_000],
     budgetMs: 15 * 60_000,

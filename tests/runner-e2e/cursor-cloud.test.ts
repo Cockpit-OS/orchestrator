@@ -12,7 +12,7 @@ import { CursorCloudClientError } from "../../packages/orchestrator-runner/src/d
 const cells = runnerMatrix.filter(cell => cell.suite.id === "cursor-cloud");
 const agentId = "bc-11111111-1111-4111-8111-111111111111", runId = "run-22222222-2222-4222-8222-222222222222";
 function notice(ownerRunId = "local-run") {
-  return { runId: ownerRunId, protocolSchemaVersion: 1, payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, runId: ownerRunId,
+  return { runId: ownerRunId, protocolSchemaVersion: 1, payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, runId: ownerRunId,
     sourceKind: "runner", eventType: "provider.notice.recorded", payload: { summary: JSON.stringify({ schema: "orchestrator.cursor-cloud.remote-identity.v1", provider: "cursor_cloud", agentId, runId, ownerRunId, normalizedSessionId: "owned-session" }) } } } };
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });

@@ -46,11 +46,11 @@ const lifecycleRequirements = [
   ["secrets", "secret isolation and network restrictions", "src/live/clean-room-server.test.ts; runner/crates/runner-core/src/durable/runner.rs"],
   ["transcript-accounting", "assistant transcript capture, token usage, and cost inputs", "src/live/live-session.test.ts; src/cli/eval-session.ts"],
   ["state-reconstruction", "fixture and post-run state reconstruction", "src/scenarios/scenario-explorer.test.ts; src/live/live-session.test.ts"],
-  ["orchestrator-adapter-selection", "paperclip_runner is selectable without changing legacy adapter behavior", "server/src/services/native-runtime/runtime-mode.test.ts"],
+  ["orchestrator-adapter-selection", "orchestrator_runner is selectable without changing legacy adapter behavior", "server/src/services/native-runtime/runtime-mode.test.ts"],
   ["real-control-plane-binding", "advertised runner tools re-authorize the live company, issue, agent, and run before using real Orchestrator services", "server/src/services/native-runtime/orchestrator-runner-tool-authority.test.ts; server/src/services/native-runtime/orchestrator-runner-real-server.integration.test.ts"],
   ["shared-orchestrator-prp-route", "Rust runnerd authenticates to the shared Orchestrator server route and completes a real bound semantic tool call", "server/src/realtime/runner-prp-ws.test.ts; server/src/services/native-runtime/orchestrator-runner-real-server.integration.test.ts"],
   ["real-control-plane-idempotency", "real service mutations are replay-safe and reject conflicting idempotency-key reuse", "server/src/services/native-runtime/orchestrator-runner-tool-authority.test.ts"],
-  ["orchestrator-thread-projection", "committed PRP reasoning and semantic tool items render in the existing Orchestrator task chat", "ui/src/adapters/orchestrator-runner/index.test.ts; server/src/services/native-runtime/orchestrator-control-plane-port.test.ts"],
+  ["orchestrator-thread-projection", "Orchestrator persists PRP events and redacts private tool data before publishing chat updates", "server/src/services/chat-run-publications.test.ts; server/src/services/native-runtime/orchestrator-control-plane-port.test.ts"],
 ];
 
 const actions = catalog.map((action) => ({

@@ -42,7 +42,7 @@ describe("native external chat workspace boundary", () => {
   const boardIssue = "01000000-0000-4000-8000-000000000005";
   const runB = "01000000-0000-4000-8000-000000000006";
   const scopeInput = (issueId: string) => ({
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
     environmentDriver: "local",
     companyId,
     agentId,
@@ -70,7 +70,7 @@ describe("native external chat workspace boundary", () => {
       id: agentId,
       companyId,
       name: "Native agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       status: "active",
     });
     await db.insert(issues).values(

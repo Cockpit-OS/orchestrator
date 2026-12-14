@@ -18,7 +18,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
   it("reads recovered files on a cancelled run through the real batched query", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stopped workspace", issuePrefix: "SWP" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Reviewer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Reviewer", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Review current changes", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "cancelled", finishedAt: new Date(),
@@ -40,7 +40,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
   it("advertises Stop for a failed native retry from the real batched coordinator read", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Pending native retry", issuePrefix: "PNR" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Pending retry", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "failed", finishedAt: new Date(), contextSnapshot: { issueId } });
@@ -82,7 +82,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
     const stoppedRunId = randomUUID(), successorRunId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stopped predecessor", issuePrefix: "SPR" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Long foreground tool", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: stoppedRunId, companyId, agentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "cancelled", finishedAt: new Date(), contextSnapshot: { issueId } });
@@ -111,7 +111,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
     });
     // Another agent's held run on the same task is not this turn's predecessor.
     const otherAgentId = randomUUID(), otherRunId = randomUUID();
-    await db.insert(agents).values({ id: otherAgentId, companyId, name: "Other", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: otherAgentId, companyId, name: "Other", adapterType: "orchestrator_runner" });
     await db.insert(heartbeatRuns).values({ id: otherRunId, companyId, agentId: otherAgentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "cancelled", finishedAt: new Date(), contextSnapshot: { issueId } });
     await db.insert(nativeRunFinalizations).values({ companyId, issueId, runId: otherRunId, phase: "observed",

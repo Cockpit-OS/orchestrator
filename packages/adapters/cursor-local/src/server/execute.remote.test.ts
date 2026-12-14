@@ -123,7 +123,7 @@ describe("cursor remote execution", () => {
         command: "agent",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -241,7 +241,7 @@ describe("cursor remote execution", () => {
         command: "agent",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -292,7 +292,7 @@ describe("cursor remote execution", () => {
         command: "agent",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },

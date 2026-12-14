@@ -143,7 +143,7 @@ class TraceConformanceDriver implements HarnessDriver {
       payload: Record<string, unknown>,
       withTurn = true,
     ): PrpEvent => ({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `provider:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: "codex-trace-provider",

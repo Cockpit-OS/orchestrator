@@ -33,7 +33,7 @@ export async function probePluginRunnerEnvironment(context: AdapterEnvironmentTe
     if (profile.provider !== "codex" && profile.provider !== "opencode" && profile.provider !== "acpx") throw new Error("Plugin Runner setup requires a workspace harness");
     const environment = (context.config.env ?? {}) as NodeJS.ProcessEnv;
     if (!managed && (context.config.managedAiConnection || Object.values(environment).some(value => Boolean(value)))) {
-      return { adapterType: "paperclip_runner", status: "fail", testedAt,
+      return { adapterType: "orchestrator_runner", status: "fail", testedAt,
         checks: [{ code: "runner_account_selection_required", level: "error",
           message: "Select a saved AI account, or remove local environment overrides to test the installed account." }] };
     }
@@ -67,13 +67,13 @@ export async function probePluginRunnerEnvironment(context: AdapterEnvironmentTe
       },
       onCleanupConfirmed: async () => { rmSync(root, { recursive: true, force: true }); cleanupConfirmed = true; },
     });
-    return { adapterType: "paperclip_runner", status: "pass", testedAt,
+    return { adapterType: "orchestrator_runner", status: "pass", testedAt,
       checks: [{ code: "runner_hello_probe_passed", level: "info", message: `Runner verified ${result.providerDriver} with model ${result.effectiveModel}.` }] };
   } catch (error) {
     if (error instanceof NativeEnvironmentProbeCleanupError) throw error;
-    if (isRunnerRevisionMismatch(error)) return runnerRevisionMismatchTestResult("paperclip_runner", testedAt);
+    if (isRunnerRevisionMismatch(error)) return runnerRevisionMismatchTestResult("orchestrator_runner", testedAt);
     // Provider failures may contain credentials or private addressing.
-    return { adapterType: "paperclip_runner", status: "fail", testedAt,
+    return { adapterType: "orchestrator_runner", status: "fail", testedAt,
       checks: [{ code: "runner_hello_probe_failed", level: "error", message: "The selected plugin environment did not complete the Runner hello probe and confirmed cleanup. Check its runtime, account, and model access." }] };
   } finally {
     if (!probeStarted || cleanupConfirmed) rmSync(root, { recursive: true, force: true });

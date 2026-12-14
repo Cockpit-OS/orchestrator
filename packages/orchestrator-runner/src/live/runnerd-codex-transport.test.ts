@@ -1741,11 +1741,11 @@ it.each(["before", "after"] as const)(
       itemId: "item-external-next",
     };
     const controlPlaneState = {
-      schema: "paperclip.runner.durable.control-plane-state.v1",
+      schema: "orchestrator.runner.durable.control-plane-state.v1",
       identity: priorIdentity,
     };
     let activeRunnerState: Record<string, unknown> | null = {
-      schema: "paperclip.runner.durable.state.v1",
+      schema: "orchestrator.runner.durable.state.v1",
       ...priorIdentity,
       lifecycle: "suspended",
     };
@@ -1831,12 +1831,12 @@ describe("authority rotation after the prior controller state is restored", () =
   // The live controller state carries fields that a server checkpoint
   // restore does not reproduce, so a restored copy can differ in bytes.
   const controlPlaneState = {
-    schema: "paperclip.runner.durable.control-plane-state.v1",
+    schema: "orchestrator.runner.durable.control-plane-state.v1",
     identity: priorIdentity,
     ackedSourceSeq: 7,
   };
   const suspendedRunnerState = {
-    schema: "paperclip.runner.durable.state.v1",
+    schema: "orchestrator.runner.durable.state.v1",
     ...priorIdentity,
     lifecycle: "suspended",
   };
@@ -3545,7 +3545,7 @@ it.each(["missing", "changed"] as const)("reuses the recorded Codex command when
   core.persistRunAttachTemplate({ provider: { kind: "codex", command, args: [], model: "gpt-6.1-sol" }, workspace: { cwd: root } });
   await core.stop();
   await mkdir(join(root, "runner"), { mode: 0o700 });
-  await writeFile(join(root, "runner", "runner-state.json"), JSON.stringify({ schema: "paperclip.runner.durable.state.v1", ...priorIdentity, lifecycle: "suspended" }), { mode: 0o600 });
+  await writeFile(join(root, "runner", "runner-state.json"), JSON.stringify({ schema: "orchestrator.runner.durable.state.v1", ...priorIdentity, lifecycle: "suspended" }), { mode: 0o600 });
   const resolver = vi.spyOn(codexCommandRuntime, "resolveCodexCommand").mockImplementation(() => {
     if (discovery === "missing") throw new Error("The current dependency is missing");
     return replacement;
@@ -6247,7 +6247,7 @@ it.each([
     criteria: [{ id: "objective", requirement: "Keep this request unchanged." }],
   });
   let completionCalls = 0;
-  const feedback = "Include [Saved document](/PAP/issues/PAP-1#document-plan) in your final response.";
+  const feedback = "Include [Saved document](/ORC/issues/ORC-1#document-plan) in your final response.";
   const driver = new CodexAppServerDriver({
     taskEnvelope: task,
     conversationMode: "prepared",

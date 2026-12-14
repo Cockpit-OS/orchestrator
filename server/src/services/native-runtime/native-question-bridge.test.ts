@@ -135,7 +135,7 @@ describeEmbeddedPostgres("native question bridge", () => {
       id: agentId,
       companyId,
       name: "Native Codex",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       status: "running",
       adapterConfig: { provider: "codex" },
       runtimeConfig: {},
@@ -171,7 +171,7 @@ describeEmbeddedPostgres("native question bridge", () => {
 
   function runtimeRequestEvent(): PrpEvent {
     return {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "runtime-question-1",
       sourceSeq: 1,
       sourceInstanceId: runnerInstanceId,
@@ -186,7 +186,7 @@ describeEmbeddedPostgres("native question bridge", () => {
       emittedAt: "2026-08-25T18:00:00.000Z",
       payload: {
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestKind: "runtime",
           requestId: "request-1",
           type: "input",
@@ -228,7 +228,7 @@ describeEmbeddedPostgres("native question bridge", () => {
 
   function permissionRequestEvent(): PrpEvent {
     return { ...runtimeRequestEvent(), payload: { request: {
-      schema: "paperclip.runtime_request.v2", requestKind: "permission_approval",
+      schema: "orchestrator.runtime_request.v2", requestKind: "permission_approval",
       requestId: "permission-1", turnId: "turn-1", itemId: "item-1",
       type: "permission", status: "pending", prompt: "Allow editing src/example.ts?",
       choices: [{ key: "accept", label: "Allow once" }, { key: "decline", label: "Deny" }],

@@ -45,7 +45,7 @@ function company(overrides: Record<string, unknown> = {}) {
     name: "Orchestrator",
     description: null,
     status: "active",
-    issuePrefix: "PAP",
+    issuePrefix: "ORC",
     issueCounter: 1,
     budgetMonthlyCents: 0,
     spentMonthlyCents: 0,
@@ -392,8 +392,8 @@ describe("resolveCompanyImportApplyConfirmationMode", () => {
 
 describe("buildCompanyDashboardUrl", () => {
   it("preserves the configured base path when building a dashboard URL", () => {
-    expect(buildCompanyDashboardUrl("https://orchestrator.example/app/", "PAP")).toBe(
-      "https://orchestrator.example/app/PAP/dashboard",
+    expect(buildCompanyDashboardUrl("https://orchestrator.example/app/", "ORC")).toBe(
+      "https://orchestrator.example/app/ORC/dashboard",
     );
   });
 });
@@ -533,13 +533,13 @@ describe("renderCompanyImportResult", () => {
       },
       {
         targetLabel: "Imported Co (company-123)",
-        companyUrl: "https://orchestrator.example/PAP/dashboard",
+        companyUrl: "https://orchestrator.example/ORC/dashboard",
         infoMessages: ["Using claude-local adapter"],
       },
     );
 
     expect(rendered).toContain("Company");
-    expect(rendered).toContain("https://orchestrator.example/PAP/dashboard");
+    expect(rendered).toContain("https://orchestrator.example/ORC/dashboard");
     expect(rendered).toContain("3 agents total (1 created, 1 updated, 1 skipped)");
     expect(rendered).toContain("1 skill total (1 renamed)");
     expect(rendered).toContain("3 projects total (1 created, 1 updated, 1 skipped)");
@@ -618,7 +618,7 @@ describe("import selection catalog", () => {
       files: {
         "COMPANY.md": "# Source Co",
         "README.md": "# Readme",
-        ".orchestrator.yaml": "schema: paperclip/v1\n",
+        ".orchestrator.yaml": "schema: orchestrator/v1\n",
         "images/company-logo.png": {
           encoding: "base64",
           data: "",
@@ -694,7 +694,7 @@ describe("import selection catalog", () => {
         envInputs: [],
       },
       files: {
-        ".orchestrator.yaml": "schema: paperclip/v1\n",
+        ".orchestrator.yaml": "schema: orchestrator/v1\n",
       },
       envInputs: [],
       warnings: [],

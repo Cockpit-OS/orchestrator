@@ -348,7 +348,7 @@ generated(
           name: "Fixture owner",
           role: "engineer",
           status: "active",
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           adapterConfig: {},
           runtimeConfig: {},
           permissions: {},

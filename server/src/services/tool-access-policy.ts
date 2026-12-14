@@ -608,7 +608,7 @@ function evaluatePolicyConditions(
       return conditionGroupFail("trustBoundary", "Policy condition requires a remote HTTP MCP tool.");
     }
     if (boolCondition(boundary.orchestratorSelfOnly) === true && ctx.providerType !== "orchestrator_self") {
-      return conditionGroupFail("trustBoundary", "Policy condition requires a Orchestrator self tool.");
+      return conditionGroupFail("trustBoundary", "Policy condition requires an Orchestrator self tool.");
     }
     matchedGroups.push("trustBoundary");
   }

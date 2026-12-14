@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { createAdmissionTransactionScope, createWakeAdmissionReader, createWakeAdmissionWriter } from "../modules/wake-queue/adapters/postgres.js";
 import { createAdmitWakeBehindIssueExecution } from "../modules/wake-queue/application/use-cases.js";
 import { filterZombieCoalesceTarget, heartbeatService } from "./heartbeat.js";
@@ -256,7 +257,7 @@ describe("automatic retained workspace recovery", () => {
   it("recovers a protected retained source through the assembled environment runtime", async () => {
     const f = await seed();
     await db.update(environmentLeases).set({ metadata: { ...f.lease.metadata,
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", runId: f.runId },
+      workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, runId: f.runId },
       remoteExecutionTermination: remoteTerminationReceipt(f.lease, { providerLeaseId: f.providerLeaseId, state: "stopped" }),
     } }).where(eq(environmentLeases.id, f.lease.id));
     const runtime = f.input.environmentRuntime;
@@ -447,7 +448,7 @@ describe("automatic retained workspace recovery", () => {
         automaticRecovery: { policy: "preserve_without_replay_v1", runId: f.runId, replay: "blocked", actionOutcome: "unknown" } },
     }).where(eq(issueRecoveryActions.id, f.actionId));
     const newOwnerId = randomUUID();
-    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "orchestrator_runner",
       status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.update(issues).set({ assigneeAgentId: newOwnerId, status: "in_progress" }).where(eq(issues.id, f.issueId));
     // The new owner's queued wake reached the final dispatch gate after the hold appeared.
@@ -559,7 +560,7 @@ describe("automatic retained workspace recovery", () => {
     const f = await seed();
     await stopBeforeSessionOpen(f, { errorCode: "issue_reassigned" });
     const newOwnerId = randomUUID();
-    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "orchestrator_runner",
       status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.update(issues).set({ assigneeAgentId: newOwnerId }).where(eq(issues.id, f.issueId));
     const handoff = await queueFollowUp(f, newOwnerId);
@@ -732,7 +733,7 @@ describe("automatic retained workspace recovery", () => {
       evidence: { ...held.evidence, automaticRecovery: { policy: "preserve_without_replay_v1", runId: f.runId, replay: "blocked" } },
     }).where(eq(issueRecoveryActions.id, f.actionId));
     const newOwnerId = randomUUID();
-    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "paperclip_runner", status: "idle" });
+    await db.insert(agents).values({ id: newOwnerId, companyId: f.companyId, name: "Reviewer", adapterType: "orchestrator_runner", status: "idle" });
     await db.update(issues).set({ assigneeAgentId: newOwnerId, status: "in_progress" }).where(eq(issues.id, f.issueId));
     await recoverRetainedWorkspace(f.input);
     expect(readSystemRecovery((await action(f.actionId)).evidence)?.state).toBe("complete");
@@ -1031,7 +1032,7 @@ describe("automatic retained workspace recovery", () => {
       const [additional] = await db.insert(environmentLeases).values({ ...f.lease, id: randomUUID(),
         providerLeaseId: randomUUID(), status: "pending_cleanup", cleanupStatus: "failed", releasedAt: null }).returning();
       leaseIds.push(additional.id);
-      const recovery = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds };
+      const recovery = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds };
       await db.update(heartbeatRuns).set({ resultJson: sql`${heartbeatRuns.resultJson} || ${JSON.stringify({ workspaceRestoreRecovery: recovery })}::jsonb` })
         .where(eq(heartbeatRuns.id, f.runId));
       await db.update(issueRecoveryActions).set({ evidence: sql`${issueRecoveryActions.evidence} || ${JSON.stringify({ workspaceRestoreRecovery: recovery })}::jsonb` })

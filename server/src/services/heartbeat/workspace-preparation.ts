@@ -251,7 +251,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
     resolveReusedGitWorkspaceAnchor,
     appendRunEvent,
   } = input.services;
-  const pluginTaskWorkspace = selectedEnvironmentForConfig?.driver === "plugin" && agent.adapterType === "paperclip_runner";
+  const pluginTaskWorkspace = selectedEnvironmentForConfig?.driver === "plugin" && agent.adapterType === "orchestrator_runner";
   for (const workspaceId of new Set([existingExecutionWorkspace?.id, reusableExistingExecutionWorkspace?.id].filter(Boolean))) {
     const [workspace] = await db.select({ metadata: executionWorkspacesTable.metadata }).from(executionWorkspacesTable)
       .where(and(eq(executionWorkspacesTable.companyId, agent.companyId), eq(executionWorkspacesTable.id, workspaceId!)));
@@ -883,7 +883,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
       if (priorWorkspace) continuation.priorWorkspace = priorWorkspace;
       // The wake was assembled before filesystem preparation. Update that same
       // server-authored envelope so every adapter receives the verified paths.
-      const wake = context.paperclipWake as Record<string, unknown> | undefined;
+      const wake = context.orchestratorWake as Record<string, unknown> | undefined;
       if (wake) wake.executionContinuation = continuation;
     }
   }
@@ -910,7 +910,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
   // Native provider checkpoints bind to the workspace row, including ordinary
   // local shared workspaces. Persist that binding independently of the opt-in
   // isolated-workspace UI, just as warm sandbox continuity already does.
-  const nativeSharedWorkspace = agent.adapterType === "paperclip_runner" &&
+  const nativeSharedWorkspace = agent.adapterType === "orchestrator_runner" &&
     requestedExecutionWorkspaceMode === "shared_workspace";
   const bindIssueToPersistedExecutionWorkspace = async (
     workspace: ExecutionWorkspace | null,
@@ -1499,7 +1499,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
     const continuation = context.executionContinuation as import("@cockpit-orchestrator/shared").ExecutionContinuationEnvelope | null;
     if (continuation) {
       continuation.recoveredFiles = recoveredFiles;
-      const wake = context.paperclipWake as Record<string, unknown> | undefined;
+      const wake = context.orchestratorWake as Record<string, unknown> | undefined;
       if (wake) wake.executionContinuation = continuation;
     }
   }

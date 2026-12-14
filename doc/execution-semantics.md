@@ -1382,7 +1382,7 @@ A remote runner also keeps working while its controller is offline, and the host
 reattaches it within the remote runner reconnect grace (7 minutes). Daytona counts
 only SDK and lifecycle calls as activity, so with no controller its idle auto-stop
 runs during the outage; a shorter interval stops the sandbox and kills the runner
-while the host would still reattach it. For every `paperclip_runner` run on a
+while the host would still reattach it. For every `orchestrator_runner` run on a
 sandbox environment the host therefore also forwards `runnerReconnectGraceMs`,
 on acquisition and on recovery resume, under the same provider-only rules. Daytona
 keeps the effective `autoStopInterval` at least the grace plus 5 minutes (12
@@ -2448,7 +2448,7 @@ starts work, and the next run's log names what was recorded. Identity, source an
 ownership checks are unchanged. A failed attachment reports its original cause; the
 same run does not attach again. A later run may start a new provider thread, and the
 run's log and events link here when this happens. Whether a later run should keep
-that thread is tracked in [#19047](https://github.com/paperclipai/paperclip/issues/19047).
+that thread is tracked in #19047.
 
 ### Provider continuity and bounded finalization
 
@@ -4840,7 +4840,7 @@ Remote launch files reject symlinks and shared inodes. SSH file transfers publis
 a private replacement atomically; a failed transfer preserves the prior file.
 
 The staged controller format is
-`paperclip.runner.durable.control-plane-state.staged-attachment.v1`. It contains
+`orchestrator.runner.durable.control-plane-state.staged-attachment.v1`. It contains
 the source and target attachment tuples and one bound target attachment template
 inside the existing encrypted PRP authority, subject to its existing size limits.
 The header stores a bounded descriptor and digest. Before command delivery, the

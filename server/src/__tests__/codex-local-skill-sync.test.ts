@@ -46,11 +46,11 @@ describe("codex local skill sync", () => {
     const snapshot = await listCodexSkills({
       agentId: "agent-native",
       companyId: "company-1",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       config: {},
     });
 
-    expect(snapshot.adapterType).toBe("paperclip_runner");
+    expect(snapshot.adapterType).toBe("orchestrator_runner");
     expect(snapshot.desiredSkills).toEqual([]);
     expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("available");
   });
@@ -67,7 +67,7 @@ describe("codex local skill sync", () => {
         env: {
           CODEX_HOME: codexHome,
         },
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [orchestratorKey],
         },
       },
@@ -93,7 +93,7 @@ describe("codex local skill sync", () => {
         env: {
           CODEX_HOME: codexHome,
         },
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["orchestrator"],
         },
       },

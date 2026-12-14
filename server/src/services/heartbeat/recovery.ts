@@ -592,7 +592,7 @@ export function createHeartbeatRecovery(db: Db, dependencies: HeartbeatRecoveryD
     const nativeRunIds = activeRuns
       .filter(
         ({ run, adapterType }) =>
-          adapterType === "paperclip_runner" &&
+          adapterType === "orchestrator_runner" &&
           isNativeSessionId(run.nativeSessionId),
       )
       .map(({ run }) => run.id);
@@ -775,7 +775,7 @@ export function createHeartbeatRecovery(db: Db, dependencies: HeartbeatRecoveryD
         continue;
       }
 
-      if (run.runtimeMode === "native" && adapterType === "paperclip_runner") {
+      if (run.runtimeMode === "native" && adapterType === "orchestrator_runner") {
         classify(candidate, "skipped", "native_restart_recovery_owned", patch);
         continue;
       }
@@ -1180,7 +1180,7 @@ export function createHeartbeatRecovery(db: Db, dependencies: HeartbeatRecoveryD
       if (isNativeRunnerOwnershipHeld(run)) return;
       if (
         run.runtimeMode === "native" &&
-        agent.adapterType === "paperclip_runner"
+        agent.adapterType === "orchestrator_runner"
       ) {
         const [owner] = await db.select({ bootId: nativeRunFinalizations.controllerBootId })
           .from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, run.id));

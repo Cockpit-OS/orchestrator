@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { parseNativeExecutionInput } from "../vendor/orchestrator-runner/index.js";
 import { readNativeWorkspaceMigration, migratedNativeExecutionCwd, canRestoreMigratedNativeSession } from "./native-runtime/native-workspace-migration.js";
 import { buildNativeHarnessBackupManifest, verifyNativeHarnessBackup } from "./native-runtime/native-session-executor.js";
@@ -83,7 +84,7 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
       : { ...createStorageService(createLocalDiskStorageProvider(path.join(root, "objects"))), provider: "s3" };
     ids = Object.fromEntries(["company", "agent", "issue", "run", "environment", "lease"].map(key => [key, randomUUID()])) as typeof ids;
     await db.insert(companies).values({ id: ids.company, name: "Disposable remote workspace proof", issuePrefix: "RWP" });
-    await db.insert(agents).values({ id: ids.agent, companyId: ids.company, name: "Native worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: ids.agent, companyId: ids.company, name: "Native worker", adapterType: "orchestrator_runner" });
     await db.insert(environments).values({ id: ids.environment, name: `Independent filesystem execution ${ids.environment}`, driver: "sandbox", config: {} });
     await db.insert(issues).values({ id: ids.issue, companyId: ids.company, title: "Use a remote workspace", status: "in_progress", assigneeAgentId: ids.agent });
     await db.insert(heartbeatRuns).values({ id: ids.run, companyId: ids.company, agentId: ids.agent, nativeIssueId: ids.issue,
@@ -691,7 +692,7 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
         finalHostSha256: "c".repeat(64), workspaceId: local.id, leaseId: ids.lease, providerLeaseId: `allocation-${ids.lease}`,
         remoteCwd: remote.remoteCwd, resourceDisposition: "destroy",
       } } }).where(eq(heartbeatRuns.id, ids.run));
-    await db.insert(agentTaskSessions).values({ companyId: ids.company, agentId: ids.agent, adapterType: "paperclip_runner",
+    await db.insert(agentTaskSessions).values({ companyId: ids.company, agentId: ids.agent, adapterType: "orchestrator_runner",
       taskKey: ids.issue, lastRunId: ids.run });
     await db.update(issues).set({ executionWorkspaceId: local.id }).where(eq(issues.id, ids.issue));
     const backupRoot = path.join(root, "private-state"), current = path.join(backupRoot, "failover-backups", "current");
@@ -1545,7 +1546,7 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
     expect(failed).toMatchObject({ runtimeMode: "legacy", status: "failed", runnerProfileJson: {
       remoteWorkspace: { state: "prepared", snapshotId: null, workspaceId: reserved.id },
     }, resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-      schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [ids.lease],
+      schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [ids.lease],
     } } });
     expect(failed?.runnerProfileJson).not.toHaveProperty("nativeExecutionInput");
     expect(await db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, ids.run))).toHaveLength(0);
@@ -1736,12 +1737,12 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
 
   it("preserves enrolled workspaces after disabling enrollment and rejects a legacy writer", async () => {
     const reserved = await reserve({ kind: "empty" });
-    expect(shouldUseRemoteWorkspaces({ adapterType: "paperclip_runner", environmentDriver: "sandbox", experimentalEnabled: false, existingWorkspace: reserved })).toBe(true);
+    expect(shouldUseRemoteWorkspaces({ adapterType: "orchestrator_runner", environmentDriver: "sandbox", experimentalEnabled: false, existingWorkspace: reserved })).toBe(true);
     expect(() => shouldUseRemoteWorkspaces({ adapterType: "codex_local", environmentDriver: "sandbox", experimentalEnabled: false, existingWorkspace: reserved })).toThrow("native sandbox");
   });
 
   it("keeps enrollment conditional while enrolled authority fails closed when persistence disappears", async () => {
-    const candidate = { adapterType: "paperclip_runner", environmentDriver: "sandbox", experimentalEnabled: true };
+    const candidate = { adapterType: "orchestrator_runner", environmentDriver: "sandbox", experimentalEnabled: true };
     vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
     expect(shouldUseRemoteWorkspaces(candidate)).toBe(true);
     expect(shouldUseRemoteWorkspaces({ ...candidate, experimentalEnabled: false })).toBe(false);
@@ -1910,7 +1911,7 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
         await db.insert(issueRecoveryActions).values({ id: actionId, companyId: ids.company, sourceIssueId: ids.issue,
           kind: "active_run_watchdog", cause: "native_continuation_requires_reconciliation", ownerType: "system", status: "resolved", outcome: "blocked",
           fingerprint: `native-workspace:${ids.run}`, evidence: { runId: ids.run,
-            workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [ids.lease] },
+            workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [ids.lease] },
             automaticRecovery: { replay: "blocked" }, continuationDelivery: "invalidated",
             systemRecovery: { ...createSystemRecovery(ids.run), state: "complete", preservationOperationIds: [preservationId] },
             workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: ids.run, status: "recovered", stage: "saving_receipts", attempt: 1, requestIds: [] },

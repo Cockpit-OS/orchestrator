@@ -1,6 +1,6 @@
 # GitHub managed connection
 
-GitHub is a Orchestrator Cloud-managed GitHub App connection with an advanced PAT
+GitHub is an Orchestrator Cloud-managed GitHub App connection with an advanced PAT
 compatibility method. Cloud owns the fixed public OAuth callback and signed
 webhook inbox; provider tokens are sealed to the enrolled instance and stored
 only in its existing encrypted secret system.

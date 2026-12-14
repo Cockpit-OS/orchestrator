@@ -259,7 +259,7 @@ function createIssue(overrides: Record<string, unknown> = {}) {
     assigneeAgentId: ASSIGNEE_AGENT_ID,
     assigneeUserId: null,
     createdByUserId: "local-board",
-    identifier: "PAP-1714",
+    identifier: "ORC-1714",
     title: "Persist interactions",
     executionPolicy: null,
     executionState: null,
@@ -618,7 +618,7 @@ describe("issue thread interaction routes", () => {
     it("returns the owner's canonical records with bounded pagination and no writes or wake", async () => {
       const page = { items: [method === "list"
         ? { id: "interaction:decision-1", issueId: OTHER_ISSUE_ID }
-        : { id: `chat_handoff:${OTHER_ISSUE_ID}`, issueId: OTHER_ISSUE_ID, identifier: "PAP-1715",
+        : { id: `chat_handoff:${OTHER_ISSUE_ID}`, issueId: OTHER_ISSUE_ID, identifier: "ORC-1715",
             title: "Write the launch post", status: "todo", createdAt: "2026-10-26T15:00:00Z", sourceRunId: null, suggestionInteractionId: null }],
         nextCursor: "next-page" };
       list.mockResolvedValue(page);

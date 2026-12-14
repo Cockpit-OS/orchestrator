@@ -24,7 +24,7 @@ import {
 import { workspaceLoginHandoffPlugin } from "../auth/workspace-login-handoff-plugin.js";
 
 const ROOT_SECRET = "endpoint-test-root-secret";
-const INSTANCE_ID = "pap-17572-endpoint-1122334455";
+const INSTANCE_ID = "orc-17572-endpoint-1122334455";
 const EXECUTION_WORKSPACE_ID = "ews-endpoint-1";
 const COMPANY_ID = "company-endpoint-1";
 const ORIGIN = "http://workspace.localhost:42013";
@@ -146,10 +146,10 @@ afterEach(() => {
 describe("GET /api/auth/workspace-handoff/exchange", () => {
   it("redirects to the requested board path and sets exactly one session cookie", async () => {
     const { app, store } = createApp({});
-    const response = await exchange(app, mintTicket({ next: "/PAP/issues/PAP-17572" }));
+    const response = await exchange(app, mintTicket({ next: "/ORC/issues/ORC-17572" }));
 
     expect(response.status).toBe(302);
-    expect(response.headers.location).toBe(`${ORIGIN}/PAP/issues/PAP-17572`);
+    expect(response.headers.location).toBe(`${ORIGIN}/ORC/issues/ORC-17572`);
     // The ticket must not survive into the landing URL, the cache, or the referrer.
     expect(response.headers.location).not.toContain(WORKSPACE_HANDOFF_TICKET_QUERY_PARAM);
     expect(response.headers["cache-control"]).toContain("no-store");

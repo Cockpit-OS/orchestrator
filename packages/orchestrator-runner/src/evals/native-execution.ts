@@ -292,8 +292,8 @@ export function parseOrchestratorNativeExecution(
   if (events.length === 0) fail("bundle.events", "must contain native events");
 
   const terminal = record(bundle.terminal, "bundle.terminal") as unknown as PrpTerminalState;
-  if (terminal.schema !== "paperclip.prp.terminal.v1") {
-    fail("bundle.terminal.schema", "must be paperclip.prp.terminal.v1");
+  if (terminal.schema !== "orchestrator.prp.terminal.v1") {
+    fail("bundle.terminal.schema", "must be orchestrator.prp.terminal.v1");
   }
   const terminalEvents = events.filter((event) => event.eventType === "run.terminal");
   if (terminalEvents.length !== 1) {
@@ -518,13 +518,13 @@ function semanticToolEnvelope(
   const payload = record(event.payload, `${path}.payload`);
   const envelope = record(payload.semantic_tool, `${path}.payload.semantic_tool`);
   if (
-    envelope.schema !== "paperclip.prp.semantic_tool.v1"
+    (envelope.schema !== "orchestrator.prp.semantic_tool.v1")
     || envelope.schemaVersion !== 1
     || envelope.phase !== phase
   ) {
     fail(
       `${path}.payload.semantic_tool`,
-      `must be a paperclip.prp.semantic_tool.v1 ${phase} envelope`,
+      `must be an orchestrator.prp.semantic_tool.v1 ${phase} envelope`,
     );
   }
   const correlation = record(envelope.correlation, `${path}.payload.semantic_tool.correlation`);

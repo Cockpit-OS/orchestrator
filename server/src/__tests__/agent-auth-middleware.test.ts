@@ -511,7 +511,7 @@ describe("agent auth middleware", () => {
       run: { id: runId, companyId, agentId, responsibleUserId: "user-claim" },
     });
 
-    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-12899-worktree";
+    process.env.ORCHESTRATOR_INSTANCE_ID = "orc-12899-worktree";
     const forkToken = createLocalAgentJwt(agentId, companyId, "codex_local", runId, "user-claim");
     expect(forkToken).not.toBeNull();
 

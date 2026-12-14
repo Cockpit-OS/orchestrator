@@ -33,7 +33,7 @@
   ],
   "failed": [
     "Fresh B2 retained continuation rejected after B1 completed because durable control journal has a null-goal snapshot after run.terminal",
-    "Final 98f05fc live probe still rejects actual paperclip.prp.event.v2 because proposed guard accepts only v1"
+    "Final 98f05fc live probe still rejects actual orchestrator.prp.event.v2 because proposed guard accepts only v1"
   ],
   "notQualified": [
     "Complete A/B/A native installed-application startup/rollback gate",

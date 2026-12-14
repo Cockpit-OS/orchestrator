@@ -37,7 +37,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       db = createDb(temporary.connectionString);
     }
     await db.insert(companies).values({ id: companyId, name: "Restart isolation", issuePrefix: companyId.slice(0, 8) });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Engineer", adapterType: "orchestrator_runner" });
     runtimeRoot = await mkdtemp(resolve(tmpdir(), "restart-isolation-authority-"));
     vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "83".repeat(32));
   }, 30_000);

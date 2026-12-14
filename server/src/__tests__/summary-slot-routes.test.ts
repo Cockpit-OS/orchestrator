@@ -51,7 +51,7 @@ function slot(overrides: Record<string, unknown> = {}) {
 function generatingIssue(overrides: Record<string, unknown> = {}) {
   return {
     id: generatingIssueId,
-    identifier: "PAP-1000",
+    identifier: "ORC-1000",
     title: "Summarize project",
     status: "todo",
     assigneeAgentId: agentId,

@@ -29,7 +29,7 @@ export function grokBotRoutes(db: Db, resourceUrl: string) {
   async function scope(req: Request, write = false) {
     const input = { ...await companyScope(req, write), agentId: z.uuid().parse(req.params.agentId) };
     const agent = await agentService(db).getById(input.agentId);
-    if (!agent || agent.companyId !== input.companyId || agent.adapterType !== "paperclip_runner" || agent.adapterConfig.provider !== "grok_bot") throw notFound("Grok agent not found");
+    if (!agent || agent.companyId !== input.companyId || agent.adapterType !== "orchestrator_runner" || agent.adapterConfig.provider !== "grok_bot") throw notFound("Grok agent not found");
     return { ...input, agent };
   }
   router.get("/companies/:companyId/grok-invitations", async (req, res) => {

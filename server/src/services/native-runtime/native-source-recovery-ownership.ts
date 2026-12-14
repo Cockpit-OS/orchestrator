@@ -40,7 +40,7 @@ export async function assertNativeSourceCheckpointConsumer(tx: Transaction, owne
   const expected = record(recovery.identity);
   if (!lease || lease.heartbeatRunId !== owner.authorityRunId || lease.status !== "active" || lease.releasedAt ||
       lease.expiresAt && lease.expiresAt.getTime() <= Date.now() ||
-      recovery.schema !== "paperclip.runner.source-recovery.v1" || recovery.sourceLeaseId !== source.id ||
+      (recovery.schema !== "orchestrator.runner.source-recovery.v1") || recovery.sourceLeaseId !== source.id ||
       recovery.consumerLeaseId !== lease.id || recovery.consumerRunId !== owner.authorityRunId ||
       typeof recovery.accountIdentity !== "string" || recovery.accountIdentity !== consumer.accountIdentity ||
       recovery.controllerBootId !== owner.bootId || recovery.controllerGeneration !== owner.generation ||

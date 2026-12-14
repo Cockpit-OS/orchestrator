@@ -155,13 +155,13 @@ recurs across unrelated providers.
 
 Implementation/review trail:
 
-- [Orchestrator #15402](https://github.com/paperclipai/paperclip/pull/15402): dedicated Dot Runner provider and gateway integration.
-- [Orchestrator #15414](https://github.com/paperclipai/paperclip/pull/15414): capabilities, onboarding and standalone experiment.
-- [Orchestrator #15581](https://github.com/paperclipai/paperclip/pull/15581): external invitation, avatar, prompt/lifetime UX.
-- [Orchestrator #15691](https://github.com/paperclipai/paperclip/pull/15691): managed Runner and recovery.
+- Orchestrator #15402: dedicated Dot Runner provider and gateway integration.
+- Orchestrator #15414: capabilities, onboarding and standalone experiment.
+- Orchestrator #15581: external invitation, avatar, prompt/lifetime UX.
+- Orchestrator #15691: managed Runner and recovery.
 - A separate Cloud ingress change enabled tenant routing. Its repository is private; inspect the authorized current Cloud runbook when qualifying deployment.
-- [Orchestrator #15722](https://github.com/paperclipai/paperclip/pull/15722): real Cloud onboarding/lifecycle fixes.
-- [Orchestrator #15734](https://github.com/paperclipai/paperclip/pull/15734): native-tool guidance and test-scope correction.
+- Orchestrator #15722: real Cloud onboarding/lifecycle fixes.
+- Orchestrator #15734: native-tool guidance and test-scope correction.
 
 Historical documentation can be recovered from the Orchestrator checkout:
 

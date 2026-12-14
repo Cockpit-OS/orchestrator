@@ -118,7 +118,7 @@ function buildIsolatedConfig(instanceRoot: string, serverPort: number, databaseP
 describe("worktree config repair", () => {
   it("repairs legacy repo-local worktree config and env files into an isolated instance", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-884-ai-commits-component");
+    const worktreeRoot = path.join(tempRoot, "ORC-884-ai-commits-component");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
@@ -132,7 +132,7 @@ describe("worktree config repair", () => {
       [
         "# Orchestrator environment variables",
         "ORCHESTRATOR_IN_WORKTREE=true",
-        "ORCHESTRATOR_WORKTREE_NAME=PAP-884-ai-commits-component",
+        "ORCHESTRATOR_WORKTREE_NAME=ORC-884-ai-commits-component",
         "ORCHESTRATOR_AGENT_JWT_SECRET=shared-secret",
         "",
       ].join("\n"),
@@ -141,7 +141,7 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-884-ai-commits-component";
     process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     delete process.env.PORT;
     delete process.env.ORCHESTRATOR_HOME;
@@ -158,7 +158,7 @@ describe("worktree config repair", () => {
 
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
     const repairedEnv = await fs.readFile(envPath, "utf8");
-    const instanceRoot = path.join(isolatedHome, "instances", "pap-884-ai-commits-component");
+    const instanceRoot = path.join(isolatedHome, "instances", "orc-884-ai-commits-component");
 
     expect(repairedConfig.database.embeddedPostgresDataDir).toBe(path.join(instanceRoot, "db"));
     expect(repairedConfig.database.backup.enabled).toBe(false);
@@ -167,7 +167,7 @@ describe("worktree config repair", () => {
     expect(repairedConfig.storage.localDisk.baseDir).toBe(path.join(instanceRoot, "data", "storage"));
     expect(repairedConfig.secrets.localEncrypted.keyFilePath).toBe(path.join(instanceRoot, "secrets", "master.key"));
     expect(repairedEnv).toContain(`ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`);
-    expect(repairedEnv).toContain('ORCHESTRATOR_INSTANCE_ID="pap-884-ai-commits-component"');
+    expect(repairedEnv).toContain('ORCHESTRATOR_INSTANCE_ID="orc-884-ai-commits-component"');
     expect(repairedEnv).toContain(`ORCHESTRATOR_CONFIG=${JSON.stringify(await fs.realpath(configPath))}`);
     expect(repairedEnv).toContain(`ORCHESTRATOR_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`);
     expect(repairedEnv).toContain('ORCHESTRATOR_DB_BACKUP_ENABLED="false"');
@@ -175,7 +175,7 @@ describe("worktree config repair", () => {
     expect(repairedEnv).toContain("ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET=");
     expect(process.env.ORCHESTRATOR_HOME).toBe(isolatedHome);
     expect(process.env.PORT).toBe("3101");
-    expect(process.env.ORCHESTRATOR_INSTANCE_ID).toBe("pap-884-ai-commits-component");
+    expect(process.env.ORCHESTRATOR_INSTANCE_ID).toBe("orc-884-ai-commits-component");
     expect(process.env.ORCHESTRATOR_DB_BACKUP_ENABLED).toBe("false");
     expect(process.env.ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET).toHaveLength(64);
   });
@@ -234,7 +234,7 @@ describe("worktree config repair", () => {
 
   it("preserves an externally supplied PORT while repairing worktree config", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-external-port-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-10341-runtime-managed-port");
+    const worktreeRoot = path.join(tempRoot, "ORC-10341-runtime-managed-port");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
@@ -248,7 +248,7 @@ describe("worktree config repair", () => {
       [
         "# Orchestrator environment variables",
         "ORCHESTRATOR_IN_WORKTREE=true",
-        "ORCHESTRATOR_WORKTREE_NAME=PAP-10341-runtime-managed-port",
+        "ORCHESTRATOR_WORKTREE_NAME=ORC-10341-runtime-managed-port",
         "",
       ].join("\n"),
       "utf8",
@@ -256,7 +256,7 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-10341-runtime-managed-port";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-10341-runtime-managed-port";
     process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     process.env.PORT = "32987";
     delete process.env.ORCHESTRATOR_HOME;
@@ -295,7 +295,7 @@ describe("worktree config repair", () => {
 
     process.chdir(tempRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-884-ai-commits-component";
     process.env.ORCHESTRATOR_HOME = homeDir;
     process.env.ORCHESTRATOR_INSTANCE_ID = "default";
     process.env.ORCHESTRATOR_CONFIG = configPath;
@@ -321,7 +321,7 @@ describe("worktree config repair", () => {
 
     process.chdir(tempRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-884-ai-commits-component";
     process.env.ORCHESTRATOR_HOME = homeDir;
     process.env.ORCHESTRATOR_INSTANCE_ID = "default";
     process.env.ORCHESTRATOR_CONFIG = configPath;
@@ -355,7 +355,7 @@ describe("worktree config repair", () => {
 
     process.chdir(repoRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-884-ai-commits-component";
     process.env.ORCHESTRATOR_WORKTREES_DIR = path.join(tempRoot, ".orchestrator-worktrees");
     delete process.env.ORCHESTRATOR_HOME;
     delete process.env.ORCHESTRATOR_INSTANCE_ID;
@@ -370,13 +370,13 @@ describe("worktree config repair", () => {
 
   it("avoids sibling worktree ports when repairing legacy configs", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-ports-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-880-thumbs-capture-for-evals-feature");
+    const worktreeRoot = path.join(tempRoot, "ORC-880-thumbs-capture-for-evals-feature");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
     const sharedRoot = path.join(tempRoot, ".orchestrator", "instances", "default");
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
-    const siblingInstanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
+    const siblingInstanceRoot = path.join(isolatedHome, "instances", "orc-878-create-a-mine-tab-in-inbox");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     await fs.mkdir(siblingInstanceRoot, { recursive: true });
@@ -386,7 +386,7 @@ describe("worktree config repair", () => {
       [
         "# Orchestrator environment variables",
         "ORCHESTRATOR_IN_WORKTREE=true",
-        "ORCHESTRATOR_WORKTREE_NAME=PAP-880-thumbs-capture-for-evals-feature",
+        "ORCHESTRATOR_WORKTREE_NAME=ORC-880-thumbs-capture-for-evals-feature",
         "",
       ].join("\n"),
       "utf8",
@@ -414,7 +414,7 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-880-thumbs-capture-for-evals-feature";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-880-thumbs-capture-for-evals-feature";
     process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     delete process.env.ORCHESTRATOR_HOME;
     delete process.env.ORCHESTRATOR_INSTANCE_ID;
@@ -432,8 +432,8 @@ describe("worktree config repair", () => {
   it("serializes and persists cross-repo worktree port reservations", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-port-registry-"));
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
-    const firstWorktreeRoot = path.join(tempRoot, "repo-one", "PAP-14013-import-bulk-skills");
-    const secondWorktreeRoot = path.join(tempRoot, "repo-two", "PAP-14069-port-conflicts");
+    const firstWorktreeRoot = path.join(tempRoot, "repo-one", "ORC-14013-import-bulk-skills");
+    const secondWorktreeRoot = path.join(tempRoot, "repo-two", "ORC-14069-port-conflicts");
     const firstConfigPath = path.join(firstWorktreeRoot, ".orchestrator", "config.json");
     const secondConfigPath = path.join(secondWorktreeRoot, ".orchestrator", "config.json");
 
@@ -487,19 +487,19 @@ describe("worktree config repair", () => {
       delete process.env.DATABASE_URL;
     };
 
-    await writeWorktree(firstWorktreeRoot, "PAP-14013-import-bulk-skills", "postgres");
-    await writeWorktree(secondWorktreeRoot, "PAP-14069-port-conflicts");
+    await writeWorktree(firstWorktreeRoot, "ORC-14013-import-bulk-skills", "postgres");
+    await writeWorktree(secondWorktreeRoot, "ORC-14069-port-conflicts");
     const staleLockPath = path.join(isolatedHome, ".worktree-port-reservations.lock");
     await fs.mkdir(staleLockPath, { recursive: true });
     const staleLockTime = new Date(Date.now() - 6_000);
     await fs.utimes(staleLockPath, staleLockTime, staleLockTime);
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    activateWorktree(firstWorktreeRoot, "PAP-14013-import-bulk-skills");
+    activateWorktree(firstWorktreeRoot, "ORC-14013-import-bulk-skills");
     expect(maybeRepairLegacyWorktreeConfigAndEnvFiles().repairedConfig).toBe(false);
     await expect(fs.stat(staleLockPath)).rejects.toMatchObject({ code: "ENOENT" });
 
-    activateWorktree(secondWorktreeRoot, "PAP-14069-port-conflicts");
+    activateWorktree(secondWorktreeRoot, "ORC-14069-port-conflicts");
     expect(maybeRepairLegacyWorktreeConfigAndEnvFiles().repairedConfig).toBe(true);
 
     const firstConfig = JSON.parse(await fs.readFile(firstConfigPath, "utf8"));
@@ -527,7 +527,7 @@ describe("worktree config repair", () => {
 
   it("ignores stale migrated env paths when the dev runner resolved the local config", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-migrated-env-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-9940-what-can-we-learn");
+    const worktreeRoot = path.join(tempRoot, "ORC-9940-what-can-we-learn");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
@@ -541,11 +541,11 @@ describe("worktree config repair", () => {
       [
         "# Orchestrator environment variables",
         "ORCHESTRATOR_HOME=/old/home/.orchestrator-worktrees",
-        "ORCHESTRATOR_INSTANCE_ID=pap-9940-what-can-we-learn",
-        "ORCHESTRATOR_CONFIG=/old/home/orchestrator/.orchestrator/worktrees/PAP-9940-what-can-we-learn/.orchestrator/config.json",
+        "ORCHESTRATOR_INSTANCE_ID=orc-9940-what-can-we-learn",
+        "ORCHESTRATOR_CONFIG=/old/home/orchestrator/.orchestrator/worktrees/ORC-9940-what-can-we-learn/.orchestrator/config.json",
         "ORCHESTRATOR_CONTEXT=/old/home/.orchestrator-worktrees/context.json",
         "ORCHESTRATOR_IN_WORKTREE=true",
-        "ORCHESTRATOR_WORKTREE_NAME=PAP-9940-what-can-we-learn",
+        "ORCHESTRATOR_WORKTREE_NAME=ORC-9940-what-can-we-learn",
         "",
       ].join("\n"),
       "utf8",
@@ -562,7 +562,7 @@ describe("worktree config repair", () => {
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
     const repairedEnv = await fs.readFile(envPath, "utf8");
-    const instanceRoot = path.join(isolatedHome, "instances", "pap-9940-what-can-we-learn");
+    const instanceRoot = path.join(isolatedHome, "instances", "orc-9940-what-can-we-learn");
 
     expect(result).toEqual({
       repairedConfig: true,
@@ -579,11 +579,11 @@ describe("worktree config repair", () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-runtime-override-"));
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const transientHome = path.join(tempRoot, "tests", "e2e", ".tmp", "multiuser-authenticated");
-    const worktreeRoot = path.join(tempRoot, "PAP-989-multi-user-implementation-using-plan-from-pap-958");
+    const worktreeRoot = path.join(tempRoot, "ORC-989-multi-user-implementation-using-plan-from-orc-958");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const instanceId = "pap-989-multi-user-implementation-using-plan-from-pap-958";
+    const instanceId = "orc-989-multi-user-implementation-using-plan-from-orc-958";
     const stableInstanceRoot = path.join(isolatedHome, "instances", instanceId);
 
     await fs.mkdir(orchestratorDir, { recursive: true });
@@ -649,7 +649,7 @@ describe("worktree config repair", () => {
         `ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`,
         `ORCHESTRATOR_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`,
         'ORCHESTRATOR_IN_WORKTREE="true"',
-        'ORCHESTRATOR_WORKTREE_NAME="PAP-989-multi-user-implementation-using-plan-from-pap-958"',
+        'ORCHESTRATOR_WORKTREE_NAME="ORC-989-multi-user-implementation-using-plan-from-orc-958"',
         "",
       ].join("\n"),
       "utf8",
@@ -657,7 +657,7 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-989-multi-user-implementation-using-plan-from-pap-958";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-989-multi-user-implementation-using-plan-from-orc-958";
     process.env.ORCHESTRATOR_HOME = transientHome;
     process.env.ORCHESTRATOR_INSTANCE_ID = instanceId;
     process.env.ORCHESTRATOR_CONFIG = configPath;
@@ -687,13 +687,13 @@ describe("worktree config repair", () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-rebalance-"));
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const repoWorktreesRoot = path.join(tempRoot, "repo", ".orchestrator", "worktrees");
-    const siblingWorktreeRoot = path.join(repoWorktreesRoot, "PAP-878-create-a-mine-tab-in-inbox");
-    const siblingInstanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
-    const currentWorktreeRoot = path.join(repoWorktreesRoot, "PAP-884-ai-commits-component");
+    const siblingWorktreeRoot = path.join(repoWorktreesRoot, "ORC-878-create-a-mine-tab-in-inbox");
+    const siblingInstanceRoot = path.join(isolatedHome, "instances", "orc-878-create-a-mine-tab-in-inbox");
+    const currentWorktreeRoot = path.join(repoWorktreesRoot, "ORC-884-ai-commits-component");
     const orchestratorDir = path.join(currentWorktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const currentInstanceRoot = path.join(isolatedHome, "instances", "pap-884-ai-commits-component");
+    const currentInstanceRoot = path.join(isolatedHome, "instances", "orc-884-ai-commits-component");
     const siblingConfigPath = path.join(siblingWorktreeRoot, ".orchestrator", "config.json");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
@@ -723,7 +723,7 @@ describe("worktree config repair", () => {
       [
         "# Orchestrator environment variables",
         "ORCHESTRATOR_IN_WORKTREE=true",
-        "ORCHESTRATOR_WORKTREE_NAME=PAP-884-ai-commits-component",
+        "ORCHESTRATOR_WORKTREE_NAME=ORC-884-ai-commits-component",
         "",
       ].join("\n"),
       "utf8",
@@ -751,7 +751,7 @@ describe("worktree config repair", () => {
 
     process.chdir(currentWorktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-884-ai-commits-component";
     process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     delete process.env.ORCHESTRATOR_HOME;
     delete process.env.ORCHESTRATOR_INSTANCE_ID;
@@ -768,11 +768,11 @@ describe("worktree config repair", () => {
 
   it("persists runtime-selected worktree ports back into explicit-port auth URLs", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-ports-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-878-create-a-mine-tab-in-inbox");
+    const worktreeRoot = path.join(tempRoot, "ORC-878-create-a-mine-tab-in-inbox");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
-    const instanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
+    const instanceRoot = path.join(isolatedHome, "instances", "orc-878-create-a-mine-tab-in-inbox");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     const config = buildLegacyConfig(instanceRoot, "http://my-host.ts.net:3100");
@@ -804,9 +804,9 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-878-create-a-mine-tab-in-inbox";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-878-create-a-mine-tab-in-inbox";
     process.env.ORCHESTRATOR_HOME = isolatedHome;
-    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-878-create-a-mine-tab-in-inbox";
+    process.env.ORCHESTRATOR_INSTANCE_ID = "orc-878-create-a-mine-tab-in-inbox";
     process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;
@@ -825,11 +825,11 @@ describe("worktree config repair", () => {
 
   it("does not rewrite no-port public auth URLs when persisting runtime-selected ports", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-public-ports-"));
-    const worktreeRoot = path.join(tempRoot, "PAP-125-public-base-url");
+    const worktreeRoot = path.join(tempRoot, "ORC-125-public-base-url");
     const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
-    const instanceRoot = path.join(isolatedHome, "instances", "pap-125-public-base-url");
+    const instanceRoot = path.join(isolatedHome, "instances", "orc-125-public-base-url");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     const config = buildLegacyConfig(instanceRoot, "https://orchestrator.example");
@@ -861,9 +861,9 @@ describe("worktree config repair", () => {
 
     process.chdir(worktreeRoot);
     process.env.ORCHESTRATOR_IN_WORKTREE = "true";
-    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-125-public-base-url";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "ORC-125-public-base-url";
     process.env.ORCHESTRATOR_HOME = isolatedHome;
-    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-125-public-base-url";
+    process.env.ORCHESTRATOR_INSTANCE_ID = "orc-125-public-base-url";
     process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;

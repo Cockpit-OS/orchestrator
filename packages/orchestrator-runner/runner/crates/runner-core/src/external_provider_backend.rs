@@ -19,7 +19,7 @@ use crate::provider_bridge::{
 };
 
 pub const DOT_PROVIDER_STATE_FILE: &str = "dot-provider-state.json";
-const SCHEMA: &str = "paperclip.runner.dot-provider-state.v1";
+const SCHEMA: &str = "orchestrator.runner.dot-provider-state.v1";
 pub const MUSE_PROVIDER_STATE_FILE: &str = "muse-provider-state.json";
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ExternalProviderCodec {
@@ -70,7 +70,7 @@ impl ExternalProviderCodec {
     fn schema(self) -> &'static str {
         match self {
             Self::Dot | Self::Grok => SCHEMA,
-            Self::Muse => "paperclip.runner.muse-provider-state.v1",
+            Self::Muse => "orchestrator.runner.muse-provider-state.v1",
         }
     }
     fn event_prefix(self) -> &'static str {
@@ -212,7 +212,7 @@ impl State {
     fn validate(&self, config: &DurableRunnerConfig) -> Result<(), DurableRunnerError> {
         let d = &self.descriptor;
         let codec = self.codec()?;
-        if self.schema != codec.schema()
+        if (self.schema != codec.schema())
             || self.run_id != config.run_id
             || self.session_id != config.normalized_session_id
             || self.turn_id != config.turn_id
@@ -269,7 +269,7 @@ impl State {
             if !native_request_id(id)
                 || input.request["requestId"] != json!(id)
                 || input.request["turnId"] != json!(self.turn_id)
-                || input.request["schema"] != json!("paperclip.runtime_request.v2")
+                || !matches!(input.request["schema"].as_str(), Some("orchestrator.runtime_request.v2"))
                 || input.request["status"] != json!("pending")
             {
                 return Err(invalid("Muse runtime input checkpoint identity mismatch"));
@@ -605,7 +605,7 @@ impl ExternalCommandExecutor {
                     .begin_call(id.clone(), tool.to_owned(), args.clone())
                     .map_err(|e| invalid(e.to_string()))?;
                 state.push("semantic_tool.input", json!({"semantic_tool":{
-                    "schema":"paperclip.prp.semantic_tool.v1","schemaVersion":1,"phase":"input",
+                    "schema":"orchestrator.prp.semantic_tool.v1","schemaVersion":1,"phase":"input",
                     "operationId":tool,"callId":id,"idempotencyKey":id,
                     "correlation":{"runId":state.run_id,"normalizedSessionId":state.session_id,"turnId":state.turn_id,"itemId":self.config.item_id},
                     "content":{"digest":semantic_value_digest(&args),"redactionDisposition":"digest_only","references":[]},"input":args}}))?;
@@ -630,7 +630,7 @@ impl ExternalCommandExecutor {
                         "Muse native request identity already exists or capacity reached",
                     ));
                 }
-                let request = json!({"schema":"paperclip.runtime_request.v2","requestKind":"runtime",
+                let request = json!({"schema":"orchestrator.runtime_request.v2","requestKind":"runtime",
                     "requestId":request_id,"type":"input","status":"pending","prompt":"Muse requests user input.",
                     "input":question_set,"origin":{"adapter":"muse-v1","provider":"muse","method":"request_user_input"},
                     "turnId":state.turn_id,"itemId":self.config.item_id});
@@ -715,7 +715,7 @@ impl ExternalCommandExecutor {
                 state.push("run.result.proposed", result.clone())?;
                 state.push("item.completed", json!({"provider":state.descriptor.kind,"item":{"id":id,"type":"agentMessage","text":result["summary"],"phase":"final_answer"}}))?;
                 state.push("turn.completed", json!({"provider":state.descriptor.kind,"providerTurnId":state.turn_id,"status":"completed"}))?;
-                state.push("run.terminal", json!({"schema":"paperclip.prp.terminal.v1","turnTerminalState":"completed","runTerminalState":"succeeded","reportedWorkDisposition":result["reportedWorkDisposition"]}))?;
+                state.push("run.terminal", json!({"schema":"orchestrator.prp.terminal.v1","turnTerminalState":"completed","runTerminalState":"succeeded","reportedWorkDisposition":result["reportedWorkDisposition"]}))?;
                 json!({"status":"completed"})
             }
             _ => return Err(invalid("Dot action is unsupported")),
@@ -935,7 +935,7 @@ impl ExternalCommandExecutor {
                         .map_err(|e| invalid(e.to_string()))?;
                     s.push("external_provider.dispatch_requested", json!({"binding":s.binding(),"kind":"authority_revoked","externalStopConfirmed":false}))?;
                     s.push("turn.cancelled", json!({"provider":s.descriptor.kind,"providerTurnId":s.turn_id,"externalStopConfirmed":false}))?;
-                    s.push("run.terminal", json!({"schema":"paperclip.prp.terminal.v1","turnTerminalState":"cancelled","runTerminalState":"cancelled","reportedWorkDisposition":"needs_review"}))?;
+                    s.push("run.terminal", json!({"schema":"orchestrator.prp.terminal.v1","turnTerminalState":"cancelled","runTerminalState":"cancelled","reportedWorkDisposition":"needs_review"}))?;
                 }
                 Ok(
                     json!({"status":"authority_revoked","externalStopConfirmed":false,"unsettledTools":s.tools.pending_calls().count()}),
@@ -996,7 +996,7 @@ impl CommandExecutor for ExternalCommandExecutor {
                 s.push("external_provider.dispatch_requested", json!({"binding":s.binding(),"kind":"authority_revoked","reason":"authority_expired","externalStopConfirmed":false}))?;
                 let codec = s.codec()?;
                 s.push("turn.failed", json!({"provider":s.descriptor.kind,"providerTurnId":s.turn_id,"error":{"code":codec.assignment_expired_code(),"message":format!("{} assignment acceptance or execution authority expired.", codec.label())}}))?;
-                s.push("run.terminal", json!({"schema":"paperclip.prp.terminal.v1","turnTerminalState":"failed","runTerminalState":"failed","reportedWorkDisposition":"needs_review"}))?;
+                s.push("run.terminal", json!({"schema":"orchestrator.prp.terminal.v1","turnTerminalState":"failed","runTerminalState":"failed","reportedWorkDisposition":"needs_review"}))?;
                 Ok(())
             })().and_then(|_| self.save());
             if let Err(error) = expiry {
@@ -1088,7 +1088,7 @@ mod tests {
     }
     fn command(kind: &str, payload: Value) -> Command {
         Command {
-            schema: "paperclip.prp.command.v3".into(),
+            schema: "orchestrator.prp.command.v3".into(),
             command_id: "test-command".into(),
             controller_seq: 1,
             command_type: kind.into(),
@@ -1130,7 +1130,7 @@ mod tests {
             })
             .collect::<Vec<_>>();
         let catalog = AuthorizedToolSet {
-            schema: "paperclip.runner.authorized-tools.v1".into(),
+            schema: "orchestrator.runner.authorized-tools.v1".into(),
             schema_version: 1,
             catalog_digest: authorized_tool_catalog_digest(&tools).unwrap(),
             operations: tools,
@@ -1187,7 +1187,7 @@ mod tests {
         descriptor["kind"] = json!("openai_dot");
         let tools = state.tools.authorized_tools().cloned().collect::<Vec<_>>();
         let catalog = AuthorizedToolSet {
-            schema: "paperclip.runner.authorized-tools.v1".into(),
+            schema: "orchestrator.runner.authorized-tools.v1".into(),
             schema_version: 1,
             catalog_digest: authorized_tool_catalog_digest(&tools).unwrap(),
             operations: tools,
@@ -1512,7 +1512,7 @@ mod tests {
                 .unwrap();
             assert_eq!(
                 terminal.payload,
-                json!({"schema":"paperclip.prp.terminal.v1",
+                json!({"schema":"orchestrator.prp.terminal.v1",
                 "turnTerminalState":"failed","runTerminalState":"failed",
                 "reportedWorkDisposition":"needs_review"})
             );
@@ -1793,7 +1793,7 @@ mod tests {
         assert_eq!(created.len(), 1);
         assert_eq!(
             created[0].payload["request"]["schema"],
-            "paperclip.runtime_request.v2"
+            "orchestrator.runtime_request.v2"
         );
         assert_eq!(created[0].payload["request"]["status"], "pending");
         assert_eq!(created[0].payload["request"]["turnId"], "turn-1");

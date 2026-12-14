@@ -191,7 +191,7 @@ Purpose: see everywhere a particular Orchestrator agent can be reached.
 Purpose: preserve normal task work while making channel ownership and publication explicit.
 
 1. Source banner links to provider conversation and endpoint and explains the assignment lock.
-2. External participant comments use provider attribution without impersonating a Orchestrator user.
+2. External participant comments use provider attribution without impersonating an Orchestrator user.
 3. Agent output shows queued/streaming/delivered/failed publication state.
 4. Board composer defaults to internal; **Send to channel** is an explicit option with preview.
 5. Assignee control is locked until detach; the confirmation preserves history and warns about future messages.

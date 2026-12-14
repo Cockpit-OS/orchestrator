@@ -18,7 +18,7 @@ describe("default feedback skill delivery", () => {
   });
 
   it.each([undefined, []])("resolves defaults for Codex and Claude with selection %s", async (desiredSkills) => {
-    const config = desiredSkills ? { paperclipSkillSync: { desiredSkills } } : {};
+    const config = desiredSkills ? { orchestratorSkillSync: { desiredSkills } } : {};
     for (const [adapterType, list] of [["codex_local", listCodexSkills], ["claude_local", listClaudeSkills]] as const) {
       const snapshot = await list({ agentId: "agent", companyId: "company", adapterType, config });
       expect(snapshot.desiredSkills).toEqual(expect.arrayContaining(keys));

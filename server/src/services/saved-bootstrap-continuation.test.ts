@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -42,7 +43,7 @@ describe("saved bootstrap continuation admission", () => {
     const sha256 = "a".repeat(64), error = "native_harness_storage_owner_missing";
     const startedAt = new Date(now - 60_000), finishedAt = new Date(now - 40_000);
     await db.insert(companies).values({ id: companyId, name: "Saved bootstrap", issuePrefix: `S${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner",
       status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.insert(issues).values({ id: issueId, companyId, title: "Report the existing repair status",
       status: "todo", assigneeAgentId: agentId });
@@ -51,7 +52,7 @@ describe("saved bootstrap continuation admission", () => {
       metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId,
         source: { kind: "empty" }, location: null, writerRunId: null, dirty: false } } });
     await db.update(issues).set({ executionWorkspaceId: workspaceId }).where(eq(issues.id, issueId));
-    const restore = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] };
+    const restore = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] };
     const chunk = "[orchestrator] Enabled run-scoped skills from issue mentions: fixture/status-report\n";
     const log = JSON.stringify({ ts: startedAt.toISOString(), attemptId: randomUUID(), stream: "stdout", chunk, seq: 1 }) + "\n";
     logs.set(`${companyId}/${agentId}/${sourceId}`, log);
@@ -61,7 +62,7 @@ describe("saved bootstrap continuation admission", () => {
       sessionIdBefore: randomUUID(),
       contextSnapshot: { issueId, skillSelectionSnapshot: true, skillVersions: { "fixture/status-report": randomUUID(),
         ...(configured ? { "fixture/configured-skill": randomUUID() } : {}) } },
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" },
         remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
           remoteCwd: "/fixture/saved-work", epoch: 1, state: "saved", snapshotId } },
       resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
@@ -80,7 +81,7 @@ describe("saved bootstrap continuation admission", () => {
     await db.insert(environmentLeases).values({ id: leaseId, companyId, issueId, heartbeatRunId: sourceId,
       executionWorkspaceId: workspaceId, provider: "daytona", providerLeaseId, status: "released",
       cleanupStatus: "success", leasePolicy: "retain_on_failure", releasedAt: finishedAt,
-      metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId,
+      metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId,
         runId: sourceId, leaseId, provider: "daytona", providerLeaseId, state: "stopped", confirmedAt: finishedAt.toISOString() } } });
     await db.insert(executionWorkspaceSnapshots).values({ id: snapshotId, companyId, executionWorkspaceId: workspaceId,
       sourceOperationId: snapshotOperationId, sourceRunId: sourceId, generation: 1, epoch: 1, status: "committed", sha256 });
@@ -105,7 +106,7 @@ describe("saved bootstrap continuation admission", () => {
       status: "failed", runtimeMode: "legacy", errorCode: "setup_failed", executionStage: "preparing",
       error: "The workspace still has an unfinished writer or save operation.", retryOfRunId: sourceId,
       startedAt: new Date(now - 30_000), finishedAt: new Date(now - 20_000), createdAt: new Date(now - 30_000),
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
       contextSnapshot: { issueId, retryOfRunId: sourceId, retryReason: "native_session_interrupted" },
     }).returning();

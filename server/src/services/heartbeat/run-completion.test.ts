@@ -313,7 +313,7 @@ describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_UR
     let completed = false;
     const diagnosticWrites: Promise<void>[] = [];
     const finishing = (async () => {
-      const event: PrpEvent = { schema: "paperclip.prp.event.v1", schemaVersion: 1,
+      const event: PrpEvent = { schema: "orchestrator.prp.event.v1", schemaVersion: 1,
         sourceInstanceId: randomUUID(), sourceEventId: randomUUID(), sourceSeq: 1, sourceKind: "runner",
         runId: f.run.id, normalizedSessionId: execution.session.normalizedSessionId,
         eventType: "item.delta", priority: 2, emittedAt: new Date().toISOString(), payload: { text: "canonical accepted output 再開" } };
@@ -331,7 +331,7 @@ describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_UR
         runnerEnvironment: { HOME: workspace, CODEX_HOME: join(workspace, "synthetic-codex-home") } });
       await db.update(heartbeatRuns).set({ status: "succeeded", nativePhase: "committed", finishedAt: new Date() }).where(eq(heartbeatRuns.id, f.run.id));
       Object.assign(f.run, await read(f.run.id));
-      f.agent.adapterType = "paperclip_runner";
+      f.agent.adapterType = "orchestrator_runner";
       f.input.sessionCodec = getAdapterSessionCodec(f.agent.adapterType);
       f.input.adapterResult = adapter;
       const completionDeps: Dependencies = { ...f.deps, runLogStore: store };
@@ -410,7 +410,7 @@ describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_UR
   });
 
   async function admitNativeExecution(f: Awaited<ReturnType<typeof fixture>>) {
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, f.agent.id));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, f.agent.id));
     const [issue] = await db.insert(issues).values({ companyId: f.run.companyId, title: "Interrupted native task" }).returning();
     await db.update(heartbeatRuns).set({ nativeIssueId: issue.id, issueId: issue.id,
       contextSnapshot: { issueId: issue.id } }).where(eq(heartbeatRuns.id, f.run.id));
@@ -679,14 +679,14 @@ describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_UR
   it("retains native completion metadata when reconciliation already committed the same terminal status", async () => {
     const finishedAt = new Date("2026-10-09T12:00:00Z");
     const f = await fixture({ runtimeMode: "native", status: "succeeded", finishedAt, resultJson: { durable: "accepted" }, usageJson: { durableReceipt: "native" } });
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, f.agent.id));
-    f.agent.adapterType = "paperclip_runner";
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, f.agent.id));
+    f.agent.adapterType = "orchestrator_runner";
     f.input.sessionCodec = getAdapterSessionCodec(f.agent.adapterType);
     const nativeSessionId = randomUUID(), providerSessionId = randomUUID();
     f.input.adapterResult.sessionId = nativeSessionId;
     delete f.input.adapterResult.sessionParams;
     f.input.adapterResult.sessionDisplayId = providerSessionId;
-    f.input.adapterResult.nativeFinalization = { schema: "orchestrator.native-finalization.v1", runtimeMode: "native", runId: f.run.id, companyId: f.run.companyId, issueId: "unused", result: {}, terminal: { schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }, turnId: null, sourceInstanceId: "test", normalizedSessionId: nativeSessionId, providerSessionId, driverKind: "test", driverVersion: "1", nativeEventCount: 1, highestContiguousSourceSeq: 1, workspaceFinalizeStatus: "succeeded" };
+    f.input.adapterResult.nativeFinalization = { schema: "orchestrator.native-finalization.v1", runtimeMode: "native", runId: f.run.id, companyId: f.run.companyId, issueId: "unused", result: {}, terminal: { schema: "orchestrator.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }, turnId: null, sourceInstanceId: "test", normalizedSessionId: nativeSessionId, providerSessionId, driverKind: "test", driverVersion: "1", nativeEventCount: 1, highestContiguousSourceSeq: 1, workspaceFinalizeStatus: "succeeded" };
     await f.completion.completeRun(f.input);
     expect(await read(f.run.id)).toMatchObject({ status: "succeeded", finishedAt, sessionIdAfter: providerSessionId, resultJson: { durable: "accepted" }, usageJson: { durableReceipt: "native", inputTokens: 20 } });
     expect(f.deps.updateRuntimeState).toHaveBeenCalledOnce();
@@ -1218,7 +1218,7 @@ describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_UR
 
   it.each([false, true])("selects the answer retry from the real delivery producer and heartbeat queue (legacy context=%s)", async legacy => {
     const f = await fixture();
-    await db.update(agents).set({ adapterType: "paperclip_runner", status: "idle",
+    await db.update(agents).set({ adapterType: "orchestrator_runner", status: "idle",
       runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } }).where(eq(agents.id, f.agent.id));
     const [issue] = await db.insert(issues).values({ companyId: f.run.companyId, title: "Answer delivery retry",
       status: "in_progress", assigneeAgentId: f.agent.id, responsibleUserId: "local-board" }).returning();

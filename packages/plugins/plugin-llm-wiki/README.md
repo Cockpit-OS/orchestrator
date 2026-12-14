@@ -33,6 +33,12 @@ Orchestrator-derived text ingestion stays limited to issue titles/descriptions, 
 
 The accepted policy lives in [doc/plans/2026-05-06-llm-wiki-orchestrator-asset-security-gate.md](../../../doc/plans/2026-05-06-llm-wiki-orchestrator-asset-security-gate.md).
 
+## Installation
+
+Install `@cockpit-orchestrator/plugin-llm-wiki` as a new plugin. Its ID
+`cockpit-orchestrator.plugin-llm-wiki` selects a separate PostgreSQL namespace.
+An earlier installation under another ID keeps its own data.
+
 ## Development
 
 ```bash
@@ -87,7 +93,7 @@ Remaining alpha gaps:
 ```bash
 curl -X POST http://127.0.0.1:3100/api/plugins/install \
   -H "Content-Type: application/json" \
-  -d '{"packageName":"/Users/dotta/orchestrator/.orchestrator/worktrees/PAP-3179-design-a-llm-wiki-plugin/packages/plugins/plugin-llm-wiki","isLocalPath":true}'
+  -d '{"packageName":"/Users/dotta/orchestrator/.orchestrator/worktrees/ORC-3179-design-a-llm-wiki-plugin/packages/plugins/plugin-llm-wiki","isLocalPath":true}'
 ```
 
 ## Build Options

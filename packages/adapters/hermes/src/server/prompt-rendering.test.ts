@@ -13,11 +13,11 @@ function baseContext(overrides: Record<string, unknown> = {}) {
     config: {},
     context: {
       issueId: "issue-1",
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_assigned",
         issue: {
           id: "issue-1",
-          identifier: "PAP-3404",
+          identifier: "ORC-3404",
           title: "Plan the Hermes prompt update",
           status: "in_progress",
           priority: "medium",
@@ -30,7 +30,7 @@ function baseContext(overrides: Record<string, unknown> = {}) {
       },
       orchestratorTaskMarkdown: [
         "Orchestrator task context:",
-        '- Issue: "PAP-3404"',
+        '- Issue: "ORC-3404"',
         '- Title: "Plan the Hermes prompt update"',
         "",
         "Planning mode directive:",
@@ -48,11 +48,11 @@ function baseContext(overrides: Record<string, unknown> = {}) {
 
 test("renders standard assignment wake with task authority and no backlog discovery guidance", () => {
   const prompt = buildPrompt(baseContext({
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_assigned",
       issue: {
         id: "issue-1",
-        identifier: "PAP-11750",
+        identifier: "ORC-11750",
         title: "Add Hermes prompt rendering regression tests",
         status: "in_progress",
         priority: "medium",
@@ -65,7 +65,7 @@ test("renders standard assignment wake with task authority and no backlog discov
     },
     orchestratorTaskMarkdown: [
       "Orchestrator task context:",
-      '- Issue: "PAP-11750"',
+      '- Issue: "ORC-11750"',
       '- Title: "Add Hermes prompt rendering regression tests"',
       "",
       "Issue description:",
@@ -77,7 +77,7 @@ test("renders standard assignment wake with task authority and no backlog discov
 
   expect(prompt).toContain("## Orchestrator Wake Payload");
   expect(prompt).toContain("- reason: issue_assigned");
-  expect(prompt).toContain("- issue: PAP-11750 Add Hermes prompt rendering regression tests");
+  expect(prompt).toContain("- issue: ORC-11750 Add Hermes prompt rendering regression tests");
   expect(prompt).toContain("- issue work mode: standard");
   expect(prompt).toContain("Orchestrator task context:");
   expect(prompt).toContain("Add focused unit tests for assignment wake and custom prompt rendering.");
@@ -90,11 +90,11 @@ test("renders standard assignment wake with task authority and no backlog discov
 test("keeps current wake comments in the wake owner and preserves assignment markdown inputs", () => {
   const commentBody = "Please preserve the exact current comment once.";
   const prompt = buildPrompt(baseContext({
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
       issue: {
         id: "issue-1",
-        identifier: "PAP-11751",
+        identifier: "ORC-11751",
         title: "Keep the current comment once",
         status: "in_progress",
         priority: "medium",
@@ -106,7 +106,7 @@ test("keeps current wake comments in the wake owner and preserves assignment mar
     },
     orchestratorTaskMarkdown: [
       "Orchestrator task context:",
-      '- Issue: "PAP-11751"',
+      '- Issue: "ORC-11751"',
     ].join("\n"),
     orchestratorTurnContext: {
       version: 1,
@@ -116,7 +116,7 @@ test("keeps current wake comments in the wake owner and preserves assignment mar
   }), {});
 
   expect(prompt.split(commentBody)).toHaveLength(2);
-  expect(prompt).toContain('Orchestrator task context:\n- Issue: "PAP-11751"');
+  expect(prompt).toContain('Orchestrator task context:\n- Issue: "ORC-11751"');
 });
 
 test("renders scoped planning wake authority before the Hermes default workflow", () => {
@@ -125,7 +125,7 @@ test("renders scoped planning wake authority before the Hermes default workflow"
   });
 
   expect(prompt).toContain("## Orchestrator Wake Payload");
-  expect(prompt).toContain("- issue: PAP-3404 Plan the Hermes prompt update");
+  expect(prompt).toContain("- issue: ORC-3404 Plan the Hermes prompt update");
   expect(prompt).toContain("- planning directive: Make the plan only. Do not write code or perform implementation work.");
   expect(prompt).toContain("- checkout: already claimed by the harness for this run");
   expect(prompt).toContain("The harness already checked out this issue for the current run.");
@@ -138,11 +138,11 @@ test("renders scoped planning wake authority before the Hermes default workflow"
 
 test("renders resume deltas instead of full scoped-wake boilerplate when continuing a session", () => {
   const prompt = buildPrompt(baseContext({
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
       issue: {
         id: "issue-1",
-        identifier: "PAP-11750",
+        identifier: "ORC-11750",
         title: "Add Hermes prompt rendering regression tests",
         status: "in_progress",
         priority: "medium",
@@ -166,11 +166,11 @@ test("renders resume deltas instead of full scoped-wake boilerplate when continu
 test("renders comment wake batch guidance without defaulting to a full-thread refetch", () => {
   const prompt = buildPrompt(baseContext({
     wakeCommentId: "comment-1",
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan the Hermes prompt update",
         status: "in_progress",
         priority: "medium",
@@ -192,11 +192,11 @@ test("renders comment wake batch guidance without defaulting to a full-thread re
 
 test("renders accepted-plan continuation without authorizing implementation on the planning issue", () => {
   const prompt = buildPrompt(baseContext({
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan the Hermes prompt update",
         status: "in_progress",
         priority: "medium",
@@ -221,16 +221,16 @@ test("keeps authoritative parent and ancestor context from task markdown", () =>
   const prompt = buildPrompt(baseContext({
     orchestratorTaskMarkdown: [
       "Orchestrator task context:",
-      '- Issue: "PAP-3404"',
+      '- Issue: "ORC-3404"',
       "",
       "Authoritative parent / ancestor context:",
-      "- Parent: PAP-11724 Optimize prompt traces (in_progress) [medium]",
-      "- Ancestor 2: PAP-11721 Fetch raw traces (done) [medium]",
+      "- Parent: ORC-11724 Optimize prompt traces (in_progress) [medium]",
+      "- Ancestor 2: ORC-11721 Fetch raw traces (done) [medium]",
     ].join("\n"),
   }), {});
 
   expect(prompt).toContain("Authoritative parent / ancestor context:");
-  expect(prompt).toContain("- Parent: PAP-11724 Optimize prompt traces (in_progress) [medium]");
+  expect(prompt).toContain("- Parent: ORC-11724 Optimize prompt traces (in_progress) [medium]");
   expect(prompt).not.toContain("check the issue body or comments for references");
 });
 
@@ -282,9 +282,9 @@ test("keeps historical task markdown available to custom templates while automat
   const prompt = buildPrompt(baseContext({
     orchestratorTaskMarkdown: historical,
     orchestratorTaskMarkdownAssignment: assignment,
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
-      issue: { id: "issue-1", identifier: "PAP-1", title: "Task", status: "in_progress" },
+      issue: { id: "issue-1", identifier: "ORC-1", title: "Task", status: "in_progress" },
       comments: [{ id: "comment-1", body: "Current comment." }],
       commentWindow: { requestedCount: 1, includedCount: 1, missingCount: 0 },
       fallbackFetchNeeded: false,
@@ -314,8 +314,8 @@ test.each([false, true])("conversation prompts preserve the handoff policy (resu
     orchestratorTaskMarkdown: directive,
     orchestratorTaskMarkdownCompact: directive,
   });
-  ctx.context.paperclipWake.interactionKind = "request_confirmation";
-  ctx.context.paperclipWake.interactionStatus = "accepted";
+  ctx.context.orchestratorWake.interactionKind = "request_confirmation";
+  ctx.context.orchestratorWake.interactionStatus = "accepted";
   for (const config of [{}, { promptTemplate: "Custom agent instruction." }]) {
     const prompt = buildPrompt(ctx, config, { resumedSession });
     expect(prompt).toContain(directive);

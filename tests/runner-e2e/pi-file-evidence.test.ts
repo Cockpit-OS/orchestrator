@@ -28,7 +28,7 @@ function fixture() {
     const canonical = canonicalProviderEventsFromAcpxRuntimeEvent(event, executionId, "turn")[0]!;
     return { companyId: "company", runId: "run", seq, protocolSchemaVersion: 1, eventType: canonical.eventType,
       sourceInstanceId: "runner", sourceSeq: seq, sourceEventId: `runner:run:${seq}`,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: "runner",
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: "runner",
         sourceSeq: seq, sourceEventId: `runner:run:${seq}`, runId: "run", turnId: "turn", normalizedSessionId: "session", ...canonical } } };
   };
   return {
@@ -67,7 +67,7 @@ describe("Pi edit, validation and public artifact oracle", () => {
     f.events = retained.events.map((x: any) => ({ companyId: "company", runId: "run", seq: x.seq,
       protocolSchemaVersion: 1, eventType: x.eventType, sourceInstanceId: "runner", sourceSeq: x.sourceSeq,
       sourceEventId: `runner:run:${x.sourceSeq}`, payload: { prpEvent: {
-        schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: "runner",
+        schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: "runner",
         sourceSeq: x.sourceSeq, sourceEventId: `runner:run:${x.sourceSeq}`, runId: "run", turnId: "turn",
         normalizedSessionId: "session", eventType: x.eventType, payload: x.payload,
       } } }));

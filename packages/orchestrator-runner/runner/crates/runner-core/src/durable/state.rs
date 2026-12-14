@@ -16,9 +16,9 @@ use crate::provider_bridge::{semantic_value_digest, MAX_COMPLETION_SUMMARY_CHARS
 
 use super::{DurableRunnerConfig, DurableRunnerError, PROTOCOL, PROTOCOL_VERSION};
 
-const STATE_SCHEMA: &str = "paperclip.runner.durable.state.v1";
+const STATE_SCHEMA: &str = "orchestrator.runner.durable.state.v1";
 pub(crate) const TRANSITION_STATE_SCHEMA: &str =
-    "paperclip.runner.durable.state.warm-transition.v1";
+    "orchestrator.runner.durable.state.warm-transition.v1";
 const STATE_FILE: &str = "runner-state.json";
 const MAX_RECENT_COMMANDS: usize = 128;
 const MAX_DIAGNOSTICS: usize = 32;
@@ -76,12 +76,12 @@ pub struct Command {
 impl Command {
     pub fn validate(&self) -> Result<(), DurableRunnerError> {
         let schema_version = match self.schema.as_str() {
-            "paperclip.prp.command.v1" => 1,
-            "paperclip.prp.command.v2" => 2,
-            "paperclip.prp.command.v3" => 3,
+            "orchestrator.prp.command.v1" => 1,
+            "orchestrator.prp.command.v2" => 2,
+            "orchestrator.prp.command.v3" => 3,
             _ => {
                 return Err(DurableRunnerError::invalid(
-                    "command requires a supported paperclip.prp.command schema",
+                    "command requires a supported orchestrator.prp.command schema",
                 ));
             }
         };
@@ -92,7 +92,7 @@ impl Command {
         }
         if schema_version == 1 && self.command_type.starts_with("session.goal.") {
             return Err(DurableRunnerError::invalid(
-                "session goal commands require the paperclip.prp.command.v2 schema",
+                "session goal commands require the orchestrator.prp.command.v2 schema",
             ));
         }
         if self.command_id.is_empty()
@@ -260,7 +260,7 @@ impl WarmRunTransition {
         lease_revocation_epoch: u64,
     ) -> Result<Self, DurableRunnerError> {
         let mut receipt = Self {
-            schema: "paperclip.runner.warm-transition.v1".to_owned(),
+            schema: "orchestrator.runner.warm-transition.v1".to_owned(),
             transition_id: String::new(),
             old_identity: WarmRunIdentity::from_config(config),
             new_identity: WarmRunIdentity::from_config(next),
@@ -274,7 +274,7 @@ impl WarmRunTransition {
             old_acked_source_seq: ack,
             connection: command
                 .payload
-                .pointer("/paperclipNextAuthority/connection")
+                .pointer("/orchestratorNextAuthority/connection")
                 .cloned()
                 .ok_or_else(|| DurableRunnerError::invalid("warm transition connection missing"))?,
             runner_version: config.runner_version.clone(),
@@ -648,7 +648,7 @@ impl DurableState {
             "turnId": self.turn_id,
             "itemId": self.item_id,
             "payload": {
-                "schema": format!("paperclip.prp.event.v{schema_version}"),
+                "schema": format!("orchestrator.prp.event.v{schema_version}"),
                 "sourceEventId": source_event_id,
                 "sourceSeq": source_seq,
                 "sourceInstanceId": self.runner_instance_id,
@@ -1234,7 +1234,9 @@ fn validate_binding(
     config: &DurableRunnerConfig,
     allow_legacy_command_journal: bool,
 ) -> Result<(), DurableRunnerError> {
-    if (state.schema != STATE_SCHEMA && state.schema != TRANSITION_STATE_SCHEMA)
+    let regular = matches!(state.schema.as_str(), STATE_SCHEMA);
+    let transitioning = matches!(state.schema.as_str(), TRANSITION_STATE_SCHEMA);
+    if (!regular && !transitioning)
         || state.runner_instance_id != config.runner_instance_id
         || state.environment_lease_id != config.environment_lease_id
         || state.run_id != config.run_id
@@ -1249,8 +1251,8 @@ fn validate_binding(
         ));
     }
     match &state.warm_transition {
-        None if state.schema == STATE_SCHEMA => {}
-        Some(transition) if state.schema == TRANSITION_STATE_SCHEMA => {
+        None if regular => {}
+        Some(transition) if transitioning => {
             if !matches!(transition.phase.as_str(), "prepared" | "activating")
                 || state.pending_terminal_delivery.is_some()
                 || state.pending_provider_cleanup.is_some()
@@ -2081,7 +2083,10 @@ fn finalize_semantic_tool_input_payload(
     let Some(original_tool) = original.get("semantic_tool") else {
         return Ok(sanitized);
     };
-    if original_tool.get("schema").and_then(Value::as_str) != Some("paperclip.prp.semantic_tool.v1")
+    if !matches!(
+        original_tool.get("schema").and_then(Value::as_str),
+        Some("orchestrator.prp.semantic_tool.v1")
+    )
         || original_tool.get("schemaVersion").and_then(Value::as_u64) != Some(1)
         || original_tool.get("phase").and_then(Value::as_str) != Some("input")
     {
@@ -2124,7 +2129,10 @@ fn validate_semantic_tool_input_digest(
     let Some(semantic_tool) = payload.get("semantic_tool") else {
         return Ok(());
     };
-    if semantic_tool.get("schema").and_then(Value::as_str) != Some("paperclip.prp.semantic_tool.v1")
+    if !matches!(
+        semantic_tool.get("schema").and_then(Value::as_str),
+        Some("orchestrator.prp.semantic_tool.v1")
+    )
         || semantic_tool.get("schemaVersion").and_then(Value::as_u64) != Some(1)
         || semantic_tool.get("phase").and_then(Value::as_str) != Some("input")
     {
@@ -2864,7 +2872,7 @@ mod tests {
 
     fn command(id: &str, sequence: u64) -> Command {
         Command {
-            schema: "paperclip.prp.command.v1".to_owned(),
+            schema: "orchestrator.prp.command.v1".to_owned(),
             command_id: id.to_owned(),
             controller_seq: sequence,
             command_type: "session.open".to_owned(),
@@ -2949,7 +2957,7 @@ mod tests {
         let mut goal = command("goal-command", 1);
         goal.command_type = "session.goal.set".to_owned();
         assert!(goal.validate().is_err());
-        goal.schema = "paperclip.prp.command.v2".to_owned();
+        goal.schema = "orchestrator.prp.command.v2".to_owned();
         assert!(goal.validate().is_ok());
     }
 
@@ -2972,7 +2980,7 @@ mod tests {
         next.item_id = "item_2".to_owned();
         let mut attach = command("attach_exact", 1);
         attach.command_type = "run.attach".to_owned();
-        attach.payload = json!({"paperclipNextAuthority": {
+        attach.payload = json!({"orchestratorNextAuthority": {
             "identity": WarmRunIdentity::from_config(&next),
             "connection": {"mode": "connect", "connectUrl": next.connect_url},
         }});
@@ -3004,6 +3012,9 @@ mod tests {
         let (loaded, recovered) = store.load_or_create(&old).unwrap();
         assert!(recovered);
         assert_eq!(loaded.warm_transition, state.warm_transition);
+        let mut previous = state.clone();
+        previous.schema = "unknown.runner.durable.state.v1".to_owned();
+        assert!(validate_binding(&previous, &old, false).is_err());
         assert!(
             store.load_or_create(&next).is_err(),
             "prepared state is old authority only"
@@ -3031,7 +3042,7 @@ mod tests {
             ),
             ("/warmTransition/result/status", json!("failed")),
             (
-                "/warmTransition/command/payload/paperclipNextAuthority/identity/itemId",
+                "/warmTransition/command/payload/orchestratorNextAuthority/identity/itemId",
                 json!("foreign_item"),
             ),
             ("/ackedSourceSeq", json!(1)),
@@ -3089,7 +3100,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             state.outbox[0].envelope.pointer("/payload/schema"),
-            Some(&json!("paperclip.prp.event.v2")),
+            Some(&json!("orchestrator.prp.event.v2")),
         );
         assert_eq!(
             state.outbox[0].envelope.pointer("/payload/schemaVersion"),
@@ -3454,7 +3465,7 @@ mod tests {
             validate_semantic_tool_input("orchestrator_finish", &input).unwrap();
         let payload = json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
                 "operationId": "orchestrator_finish",
@@ -3545,7 +3556,7 @@ mod tests {
         let safe_input = validate_semantic_tool_input("orchestrator_finish", &long_input).unwrap();
         let exact_payload = json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
                 "operationId": "orchestrator_finish",
@@ -3579,7 +3590,7 @@ mod tests {
         let original_digest = semantic_value_digest(&once_sanitized);
         let tampered_schema_payload = json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.tampered",
+                "schema": "orchestrator.prp.semantic_tool.tampered",
                 "phase": "input",
                 "operationId": "orchestrator_finish",
                 "content": {"digest": original_digest.clone()},
@@ -3615,7 +3626,7 @@ mod tests {
         }));
         let generic_payload = json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
                 "operationId": "search_context",
@@ -3655,7 +3666,7 @@ mod tests {
         let mut state = DurableState::new(&config);
         let text = "  Editable draft 漢字\n".repeat(1_000);
         state.enqueue_event(&config, "runtime_request.created", EventPriority::P0, json!({
-            "request": {"schema":"paperclip.runtime_request.v2", "requestKind":"runtime", "requestId":"edit-1",
+            "request": {"schema":"orchestrator.runtime_request.v2", "requestKind":"runtime", "requestId":"edit-1",
                 "type":"input", "status":"pending", "input":{"schema":"orchestrator.question_set.v1", "questions":[{
                     "id":"draft", "prompt":"Edit", "answerMode":"text", "required":true, "initialText":text
                 }]}}
@@ -3682,7 +3693,7 @@ mod tests {
                 EventPriority::P0,
                 json!({
                     "request": {
-                        "schema": "paperclip.runtime_request.v2",
+                        "schema": "orchestrator.runtime_request.v2",
                         "requestKind": "runtime",
                         "requestId": "request-1",
                         "type": "input",
@@ -3760,7 +3771,7 @@ mod tests {
             "questions":[{"id":"revision-123","prompt":"Approve?","required":true,"answerMode":"single_select","options":[{"id":"accept","label":"Accept"},{"id":"reject","label":"Reject"}]}]
         });
         state.enqueue_event(&config, "runtime_request.created", EventPriority::P0, json!({
-            "request":{"schema":"paperclip.runtime_request.v2","requestId":"request-1","type":"input","status":"pending","input":input},
+            "request":{"schema":"orchestrator.runtime_request.v2","requestId":"request-1","type":"input","status":"pending","input":input},
             "diagnostic":text
         })).unwrap();
         let stored = state.outbox[0]
@@ -3790,7 +3801,7 @@ mod tests {
         for event_type in ["runtime_request.expired", "runtime_request.cancelled"] {
             state.enqueue_event(&config, event_type, EventPriority::P0, json!({
                 "requestId":"request-1", "replayAllowed":false,
-                "request":{"schema":"paperclip.runtime_request.v2","requestId":"request-1","type":"input","status":"pending","input":input}
+                "request":{"schema":"orchestrator.runtime_request.v2","requestId":"request-1","type":"input","status":"pending","input":input}
             })).unwrap();
             assert_eq!(
                 state
@@ -3830,7 +3841,7 @@ mod tests {
                 EventPriority::P0,
                 json!({
                     "request": {
-                        "schema": "paperclip.runtime_request.v2",
+                        "schema": "orchestrator.runtime_request.v2",
                         "requestKind": "runtime",
                         "requestId": "request-1",
                         "type": "input",
@@ -3936,7 +3947,7 @@ mod tests {
                 "semantic_tool.input".to_owned(),
                 EventPriority::P0,
                 json!({"semantic_tool": {
-                    "schema": "paperclip.prp.semantic_tool.v1",
+                    "schema": "orchestrator.prp.semantic_tool.v1",
                     "schemaVersion": 1,
                     "phase": "input",
                     "operationId": "create_task",
@@ -4002,7 +4013,7 @@ mod tests {
         let config = config(PathBuf::from("unused"));
         let mut state = DurableState::new(&config);
         state.enqueue_executor_event(&config, "instruction-write".to_owned(), "semantic_tool.input".to_owned(), EventPriority::P0,
-            json!({"semantic_tool": {"schema":"paperclip.prp.semantic_tool.v1", "schemaVersion":1, "phase":"input", "operationId":"update_agent_instructions", "content":{"digest":semantic_value_digest(&input)}, "input": input}})).unwrap();
+            json!({"semantic_tool": {"schema":"orchestrator.prp.semantic_tool.v1", "schemaVersion":1, "phase":"input", "operationId":"update_agent_instructions", "content":{"digest":semantic_value_digest(&input)}, "input": input}})).unwrap();
         let encoded = serde_json::to_vec(&state).unwrap();
         let recovered: DurableState = serde_json::from_slice(&encoded).unwrap();
         let actual = recovered.outbox[0]
@@ -4065,7 +4076,7 @@ mod tests {
         let command = command("command_token_prose", 1);
         state.begin_command(&command).unwrap();
         let result = json!({
-            "result": {"schema": "paperclip.prp.run_result.v1", "summary": observed_prose},
+            "result": {"schema": "orchestrator.prp.run_result.v1", "summary": observed_prose},
             "nested": {"token": "system", "diagnostic": "token=system"},
         });
         state.complete_command(&command, result).unwrap();
@@ -4174,7 +4185,7 @@ mod tests {
         state.begin_command(&command).unwrap();
         state.complete_command(&command, json!({
             "result": {
-                "schema": "paperclip.prp.run_result.v1",
+                "schema": "orchestrator.prp.run_result.v1",
                 "summary": "Use a transparent token system. Remove token=fixture-secret. Next.",
             },
             "nested": {"token": "fixture-secret."},

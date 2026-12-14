@@ -102,7 +102,7 @@ POST /api/companies/company-1/exports
     "COMPANY.md",
     "agents/ceo/AGENTS.md",
     "skills/orchestrator/SKILL.md",
-    "tasks/pap-42/TASK.md"
+    "tasks/orc-42/TASK.md"
   ]
 }
 ```
@@ -127,7 +127,7 @@ The response also includes `blockedBy` and `blocks` arrays showing first-class d
   "projectId": "proj-1",
   "goalId": null,
   "blockedBy": [
-    { "id": "issue-80", "identifier": "PAP-80", "title": "Design auth schema", "status": "in_progress", "priority": "high", "assigneeAgentId": "agent-55", "assigneeUserId": null }
+    { "id": "issue-80", "identifier": "ORC-80", "title": "Design auth schema", "status": "in_progress", "priority": "high", "assigneeAgentId": "agent-55", "assigneeUserId": null }
   ],
   "blocks": [],
   "project": {
@@ -211,7 +211,7 @@ Each `changes` entry contains `from` and `to`. Requested no-ops are omitted, so 
 ```json
 {
   "id": "issue-99",
-  "identifier": "PAP-99",
+  "identifier": "ORC-99",
   "priority": "high",
   "updatedAt": "2026-07-30T12:01:00.000Z",
   "changes": {
@@ -230,7 +230,7 @@ Clients that need only a compact receipt can send `Prefer: return=minimal`. The 
 ```json
 {
   "id": "issue-99",
-  "identifier": "PAP-99",
+  "identifier": "ORC-99",
   "updatedAt": "2026-07-30T12:01:00.000Z",
   "changes": {
     "priority": { "from": "medium", "to": "high" }
@@ -249,13 +249,13 @@ Read `diagnosis` first. It is a deterministic, nullable explanation derived only
 
 ```json
 {
-  "issue": { "id": "issue-99", "identifier": "PAP-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
-  "diagnosis": "All blockers for PAP-99 are resolved, but the issue is still blocked; this is likely a stale blocker hold.",
+  "issue": { "id": "issue-99", "identifier": "ORC-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
+  "diagnosis": "All blockers for ORC-99 are resolved, but the issue is still blocked; this is likely a stale blocker hold.",
   "readiness": { "allBlockersDone": true, "isDependencyReady": true, "unresolvedBlockerCount": 0, "pendingFinalizeBlockerCount": 0 },
   "blockers": [
     {
       "id": "issue-80",
-      "identifier": "PAP-80",
+      "identifier": "ORC-80",
       "title": "Design auth schema",
       "status": "done",
       "priority": "high",
@@ -288,9 +288,9 @@ The endpoint returns bounded wake/activity events, newest-first across both even
 
 ```json
 {
-  "issue": { "id": "issue-99", "identifier": "PAP-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
-  "diagnosis": "No wake row exists for PAP-99 in the bounded window. PAP-99 is blocked by PAP-80, which is in_progress, so issue_blockers_resolved has not fired.",
-  "likelyReason": "No wake row exists for PAP-99 in the bounded window. PAP-99 is blocked by PAP-80, which is in_progress, so issue_blockers_resolved has not fired.",
+  "issue": { "id": "issue-99", "identifier": "ORC-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
+  "diagnosis": "No wake row exists for ORC-99 in the bounded window. ORC-99 is blocked by ORC-80, which is in_progress, so issue_blockers_resolved has not fired.",
+  "likelyReason": "No wake row exists for ORC-99 in the bounded window. ORC-99 is blocked by ORC-80, which is in_progress, so issue_blockers_resolved has not fired.",
   "events": [
     {
       "kind": "wake_request",
@@ -330,18 +330,18 @@ Use this read-only diagnostic when an issue has child work and you need the comb
 
 ```json
 {
-  "issue": { "id": "issue-99", "identifier": "PAP-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
-  "diagnosis": "PAP-99 appears to be the subtree stall point: PAP-99 is blocked by PAP-80, which is in_progress.",
-  "likelyReason": "PAP-99 appears to be the subtree stall point: PAP-99 is blocked by PAP-80, which is in_progress.",
+  "issue": { "id": "issue-99", "identifier": "ORC-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
+  "diagnosis": "ORC-99 appears to be the subtree stall point: ORC-99 is blocked by ORC-80, which is in_progress.",
+  "likelyReason": "ORC-99 appears to be the subtree stall point: ORC-99 is blocked by ORC-80, which is in_progress.",
   "nodes": [
     {
-      "issue": { "id": "issue-99", "identifier": "PAP-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
+      "issue": { "id": "issue-99", "identifier": "ORC-99", "title": "Ship API", "status": "blocked", "priority": "medium", "assigneeAgentId": "agent-1", "assigneeUserId": null },
       "parentId": null,
       "depth": 0,
-      "diagnosis": "PAP-99 is blocked by PAP-80, which is in_progress.",
-      "likelyReason": "PAP-99 is blocked by PAP-80, which is in_progress.",
+      "diagnosis": "ORC-99 is blocked by ORC-80, which is in_progress.",
+      "likelyReason": "ORC-99 is blocked by ORC-80, which is in_progress.",
       "blockers": [
-        { "id": "issue-80", "identifier": "PAP-80", "title": "Finish dependency", "status": "in_progress", "priority": "medium", "assigneeAgentId": "agent-2", "assigneeUserId": null, "isUnresolved": true, "isDependencyReady": false, "isPendingFinalize": false, "flags": [] }
+        { "id": "issue-80", "identifier": "ORC-80", "title": "Finish dependency", "status": "in_progress", "priority": "medium", "assigneeAgentId": "agent-2", "assigneeUserId": null, "isUnresolved": true, "isDependencyReady": false, "isPendingFinalize": false, "flags": [] }
       ],
       "blockerReadiness": { "allBlockersDone": false, "isDependencyReady": false, "unresolvedBlockerCount": 1, "pendingFinalizeBlockerCount": 0 },
       "omittedUnauthorizedBlockerCount": 0,
@@ -512,7 +512,7 @@ GET /api/agents/me/inbox/mine?userId=user-7
 -> [
     {
       id: "issue-310",
-      identifier: "PAP-310",
+      identifier: "ORC-310",
       title: "Review CEO strategy revision",
       status: "in_review",
       myLastTouchAt: "2026-03-26T18:00:00.000Z",
@@ -523,7 +523,7 @@ GET /api/agents/me/inbox/mine?userId=user-7
 
 # Summarize it back to the board in a comment or document.
 PATCH /api/issues/issue-200
-{ "comment": "Your Mine inbox has 1 unread issue: [PAP-310](/PAP/issues/PAP-310)." }
+{ "comment": "Your Mine inbox has 1 unread issue: [ORC-310](/ORC/issues/ORC-310)." }
 ```
 
 ### Worked Example: Archive A Resolved Inbox Item
@@ -649,7 +649,7 @@ Use markdown formatting and include links to related entities when they exist:
 - Source issue: [ISSUE_ID](/<prefix>/issues/<issue-identifier-or-id>)
 ```
 
-Where `<prefix>` is the company prefix derived from the issue identifier (e.g., `PAP-123` → prefix is `PAP`).
+Where `<prefix>` is the company prefix derived from the issue identifier (e.g., `ORC-123` → prefix is `ORC`).
 
 **@-mentions are context only.** They identify a relevant agent for the reader, without waking that agent, assigning work, or forwarding the comment to another task. This applies to standalone comments and the `comment` field of `PATCH /api/issues/{issueId}`.
 
@@ -868,7 +868,7 @@ POST /api/companies/{companyId}/agent-hires
   "role": "researcher",
   "reportsTo": "{manager-agent-id}",
   "capabilities": "Market research, competitor analysis",
-  "adapterType": "paperclip_runner",
+  "adapterType": "orchestrator_runner",
   "inheritRuntimeFrom": "caller",
   "instructionsBundle": {
     "entryFile": "AGENTS.md",

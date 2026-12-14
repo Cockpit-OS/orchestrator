@@ -685,7 +685,7 @@ describeDatabase("assembled maintenance server production wiring", () => {
       const sessionId = randomUUID(), scopeDigest = "b".repeat(64);
       const [run] = await fixture.insert(heartbeatRuns).values({ companyId: company.id, agentId: agent!.id,
         status: "succeeded", issueId: issue.id, nativeIssueId: issue.id, nativeSessionId: sessionId, finishedAt: new Date() }).returning();
-      await fixture.insert(agentTaskSessions).values({ companyId: company.id, agentId: agent!.id, adapterType: "paperclip_runner",
+      await fixture.insert(agentTaskSessions).values({ companyId: company.id, agentId: agent!.id, adapterType: "orchestrator_runner",
         taskKey: issue.id, sessionParamsJson: { sessionId }, lastRunId: run!.id });
       const root = path.join(server.directory, "durable-sessions", scopeDigest), backupRoot = path.join(root, "failover-backups");
       const pendingRoot = path.join(backupRoot, "pending-publication"), current = path.join(backupRoot, "current");

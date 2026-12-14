@@ -110,7 +110,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
     await db.execute(sql`truncate table companies restart identity cascade`);
   });
 
-  async function fixture(adapterType = "paperclip_runner") {
+  async function fixture(adapterType = "orchestrator_runner") {
     const [company] = await db.insert(companies).values({ name: "Scheduling", issuePrefix: "SCH" }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Scheduled agent", adapterType, createdAt: dueAt }).returning();
     const [issue] = await db.insert(issues).values({
@@ -371,7 +371,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
     const [saved] = await db.insert(nativeRunResults).values({
       companyId: f.company.id, issueId: f.issue.id, runId: run!.id, completionContractId: contract!.id,
       serverFingerprint: randomUUID(), canonicalSha256: randomUUID(), schemaStatus: "accepted",
-      resultJson: { result, terminal: { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded",
+      resultJson: { result, terminal: { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded",
         turnTerminalState: "completed", reportedWorkDisposition: "yielded" } },
     }).returning();
     await db.update(heartbeatRuns).set({ status: "succeeded" }).where(eq(heartbeatRuns.id, run!.id));

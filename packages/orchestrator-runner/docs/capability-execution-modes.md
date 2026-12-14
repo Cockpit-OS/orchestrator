@@ -15,7 +15,7 @@ another.
 
 The live surface renders a `Real Codex`, `Real runnerd`, and `Mock Orchestrator`
 marker at all times. Mock records carry an `MCK-` identifier prefix so a mock
-issue is never confused with a real `PAP-` issue.
+issue is never confused with a real `ORC-` issue.
 
 ## Two agent modes
 

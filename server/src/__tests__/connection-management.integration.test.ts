@@ -74,7 +74,7 @@ describe("connection management with production default agents", () => {
     const cookie = await server.humanSession(userId);
     const created = await fetch(`${server.apiUrl}/api/companies/${base.companyId}/agents`, {
       method: "POST", headers: { cookie, "Content-Type": "application/json", origin: server.apiUrl },
-      body: JSON.stringify({ name: "Fresh standard agent", role: "engineer", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" },
+      body: JSON.stringify({ name: "Fresh standard agent", role: "engineer", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" },
         runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } }, permissions: {} }),
     });
     const agent = await created.json();
@@ -85,7 +85,7 @@ describe("connection management with production default agents", () => {
     await server.db.update(heartbeatRuns).set({ agentId: agent.id }).where(eq(heartbeatRuns.id, base.runId));
     await server.db.update(issues).set({ assigneeAgentId: agent.id, responsibleUserId: userId }).where(eq(issues.id, base.issueId));
     const key = await agentService(server.db).createApiKey(agent.id, "integration", { kind: "standard" }, { responsibleUserId: userId });
-    const jwt = createLocalAgentJwt(agent.id, base.companyId, "paperclip_runner", base.runId, userId)!;
+    const jwt = createLocalAgentJwt(agent.id, base.companyId, "orchestrator_runner", base.runId, userId)!;
     const request = async (method: string, path: string, body?: unknown, token = key.token) => {
       const response = await fetch(server.apiUrl + (path.startsWith("/mcp/") ? "" : "/api") + path, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       return { status: response.status, body: await response.json().catch(() => null) };
@@ -480,7 +480,7 @@ describe("connection management with production default agents", () => {
 
   it("reaches sandbox device-login management as the responsible user and protects another owner's saved session", async () => {
     const f = await fixture();
-    registerServerAdapter({ ...getServerAdapter("paperclip_runner"), type: "codex_local", loginCapability: {
+    registerServerAdapter({ ...getServerAdapter("orchestrator_runner"), type: "codex_local", loginCapability: {
       panelMode: "displayed_code", timeoutPolicy: "caller_bounded", getCommand: () => "codex login --device-auth", parsePrompt: () => null,
     } });
     try {
@@ -557,7 +557,7 @@ describe("connection management with production default agents", () => {
     if (revocation.startsWith("other-agent")) {
       const cookie = await server.humanSession(f.userId);
       const created = await fetch(`${server.apiUrl}/api/companies/${f.companyId}/agents`, { method: "POST", headers: { cookie, origin: server.apiUrl, "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Test target", role: "engineer", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" }, permissions: {}, runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } }) });
+        body: JSON.stringify({ name: "Test target", role: "engineer", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" }, permissions: {}, runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } }) });
       const target = await created.json();
       expect(created.status, JSON.stringify(target)).toBe(201);
       targetAgentId = target.id;
@@ -726,7 +726,7 @@ describe("connection management with production default agents", () => {
           expect(settled.policyExplanation?.delegatedCallerConsumedRateAdmissions).toHaveLength(1);
           const [nextRun] = await server.db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId,
             status: "running", responsibleUserId: f.userId, contextSnapshot: { issueId: f.issueId } }).returning();
-          const nextJwt = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", nextRun.id, f.userId)!;
+          const nextJwt = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", nextRun.id, f.userId)!;
           expect(await f.request("POST", path, body, nextJwt)).toMatchObject({ status: 200, body: { decision: "off", error: { reasonCode: "rate_limited" } } });
           expect(calls).toBe(1);
         }
@@ -1151,7 +1151,7 @@ describe("connection management with production default agents", () => {
       const cookie = await server.humanSession(f.userId);
       const targetResponse = await fetch(`${server.apiUrl}/api/companies/${f.companyId}/agents`, {
         method: "POST", headers: { cookie, origin: server.apiUrl, "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Slack target", role: "engineer", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" },
+        body: JSON.stringify({ name: "Slack target", role: "engineer", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" },
           permissions: {}, runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } }),
       });
       const target = await targetResponse.json();
@@ -1582,7 +1582,7 @@ describe("connection management with production default agents", () => {
     const f = await fixture();
     const cookie = await server.humanSession(f.userId);
     const createdTarget = await fetch(`${server.apiUrl}/api/companies/${f.companyId}/agents`, { method: "POST", headers: { cookie, origin: server.apiUrl, "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Gateway target", role: "engineer", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" }, permissions: {}, runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } }) });
+      body: JSON.stringify({ name: "Gateway target", role: "engineer", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" }, permissions: {}, runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } }) });
     const target = await createdTarget.json();
     expect(createdTarget.status).toBe(201);
     await lifecycle.process(target.id);
@@ -1758,7 +1758,7 @@ describe("connection management with production default agents", () => {
       if (url === "https://api.openai.com/v1/models") return Response.json({ data: [] });
       throw new Error("Unexpected AI fixture request");
     };
-    registerServerAdapter({ ...getServerAdapter("paperclip_runner"), testEnvironment: async () => ({ adapterType: "paperclip_runner", status: "pass", checks: [], testedAt: new Date().toISOString() }) });
+    registerServerAdapter({ ...getServerAdapter("orchestrator_runner"), testEnvironment: async () => ({ adapterType: "orchestrator_runner", status: "pass", checks: [], testedAt: new Date().toISOString() }) });
     try {
       const account = await f.request("POST", `/companies/${f.companyId}/ai-connections`, { provider: "openai", method: "api_key", name: "Fixture OpenAI", ownership: "personal", apiKey: "fixture-secret-do-not-return", agentIds: [f.agentId] });
       expect(account, JSON.stringify(account)).toMatchObject({ status: 201 });
@@ -1786,7 +1786,7 @@ describe("connection management with production default agents", () => {
       expect(await f.request("DELETE", `/companies/${f.companyId}/ai-connection-pools/${pool.body.id}`, { expectedRevision: 2 })).toMatchObject({ status: 200 });
       await server.db.delete(principalPermissionGrants).where(and(eq(principalPermissionGrants.principalId, f.agentId), eq(principalPermissionGrants.permissionKey, "tools:manage_profiles")));
       expect(await f.request("POST", `/companies/${f.companyId}/ai-connections`, { provider: "openai", method: "api_key", name: "No sharing authority", ownership: "personal", apiKey: "fixture-secret", agentIds: [f.agentId] })).toMatchObject({ status: 403 });
-    } finally { provider = null; unregisterServerAdapter("paperclip_runner"); }
+    } finally { provider = null; unregisterServerAdapter("orchestrator_runner"); }
   });
 
   it("reads only the authorized Anthropic account identity through actual agent authentication", async () => {

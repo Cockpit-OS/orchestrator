@@ -29,7 +29,7 @@ const ISSUE_IDENTIFIER_MENTION_PATTERN = /\b[A-Z][A-Z0-9]{0,9}-\d{1,7}\b/g;
 const ISSUE_LINK_MENTION_PATTERN = /\/issues\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\b/g;
 
 /**
- * Pull issue references out of summary markdown: bare identifiers ("PAP-123")
+ * Pull issue references out of summary markdown: bare identifiers ("ORC-123")
  * and issue links carrying a UUID ("/issues/<id>"). Callers must resolve the
  * candidates against the card's company before trusting them.
  */

@@ -511,7 +511,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
   };
 
   const producerOwnsUsage = usesNativeUsageDelivery({
-    runnerd: nativeRuntimeResolution.kind === "native" && agent.adapterType === "paperclip_runner",
+    runnerd: nativeRuntimeResolution.kind === "native" && agent.adapterType === "orchestrator_runner",
     remote: executionTarget?.kind === "remote", provider: nativeExecution?.provider,
   });
   const usageRecorder = producerOwnsUsage ? undefined : await measureRunPhase("execution.usage_startup", () =>
@@ -590,9 +590,9 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
       const runCreatedAtMs = run.createdAt.getTime();
       const runStartedAtMs = (run.startedAt ?? run.createdAt).getTime();
       const wakeComments = Array.isArray(
-        parseObject(context.paperclipWake).comments,
+        parseObject(context.orchestratorWake).comments,
       )
-        ? (parseObject(context.paperclipWake).comments as unknown[])
+        ? (parseObject(context.orchestratorWake).comments as unknown[])
         : [];
       const wakeIngressSpan = buildNativeWakeIngressSpan({
         runCreatedAtMs,
@@ -639,7 +639,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
                 stopCleanup
                   ? options.nativeSessionBackendFactory?.(nativeExecution, { recoveryPurpose: "stop_cleanup" })
                   : options.nativeSessionBackendFactory?.(nativeExecution),
-              useRunnerd: agent.adapterType === "paperclip_runner",
+              useRunnerd: agent.adapterType === "orchestrator_runner",
               adapterType: agent.adapterType,
               sessionGoalControl,
               sessionCompaction: readContextCompactionRequest(context),

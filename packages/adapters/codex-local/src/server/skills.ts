@@ -18,7 +18,7 @@ async function buildCodexSkillSnapshot(
   adapterType: string,
 ): Promise<AdapterSkillSnapshot> {
   const availableEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
-  const desiredSkills = adapterType === "paperclip_runner"
+  const desiredSkills = adapterType === "orchestrator_runner"
     ? resolveOrchestratorDesiredSkillNames(config, availableEntries)
     : resolveLegacyOrchestratorDesiredSkillNames(config, availableEntries);
   return buildRuntimeMountedSkillSnapshot({

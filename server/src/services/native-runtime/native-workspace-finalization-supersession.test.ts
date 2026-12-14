@@ -41,7 +41,7 @@ describe("superseded native workspace finalization attempts", () => {
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Finalize supersession", issuePrefix: "FSS" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Finalize agent",
-      adapterType: "paperclip_runner", status: "running" });
+      adapterType: "orchestrator_runner", status: "running" });
   }, 30_000);
 
   afterAll(async () => {

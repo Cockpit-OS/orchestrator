@@ -1,6 +1,6 @@
 # Plugin Runner execution
 
-Core can run `paperclip_runner` tasks in a plugin environment.
+Core can run `orchestrator_runner` tasks in a plugin environment.
 The plugin owns the execution host and its files.
 Core owns run identity, selected policy, assigned tools, and the PRP journal.
 

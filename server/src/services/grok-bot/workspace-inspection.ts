@@ -16,7 +16,7 @@ export async function grokWorkspaceInspectionCandidates(db: Db, companyId: strin
     eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.agentId, agentId),
     eq(heartbeatRuns.driverKind, "grok_bot_mcp"), isNotNull(heartbeatRuns.finishedAt),
     inArray(heartbeatRuns.status, ["cancelled", "failed", "timed_out", "interrupted"]),
-    sql`${heartbeatRuns.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'`,
+    sql`${heartbeatRuns.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'`,
   ));
   return runs.filter(run => nativeRunHasNoWorkspaceAccess(run) && hasRequiredWorkspaceRecovery(run.resultJson));
 }

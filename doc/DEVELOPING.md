@@ -2358,9 +2358,9 @@ cockpit-orchestrator worktree init --force
 Repair an already-created repo-managed worktree and reseed its isolated instance from the main default install. Point `--from-config` at the instance config:
 
 ```sh
-cd /path/to/orchestrator/.orchestrator/worktrees/PAP-884-ai-commits-component
+cd /path/to/orchestrator/.orchestrator/worktrees/ORC-884-ai-commits-component
 npx cockpit-orchestrator worktree init --force --seed-mode minimal \
-  --name PAP-884-ai-commits-component \
+  --name ORC-884-ai-commits-component \
   --from-config ~/.orchestrator/instances/default/config.json
 ```
 
@@ -2385,13 +2385,13 @@ Examples:
 
 ```sh
 # From inside a linked worktree, rebuild missing .orchestrator metadata and reseed it from the default instance.
-cd /path/to/orchestrator/.orchestrator/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
+cd /path/to/orchestrator/.orchestrator/worktrees/ORC-1132-assistant-ui-orc-1131-make-issues-comments-be-like-a-chat
 pnpm cockpit-orchestrator worktree repair
 
 # From the primary checkout, create or repair a linked worktree for a branch under .orchestrator/worktrees/.
 # This command repairs the local checkout, so run the checked-out CLI through the direct-exec form.
 cd /path/to/orchestrator
-node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts worktree repair --branch PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
+node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts worktree repair --branch ORC-1132-assistant-ui-orc-1131-make-issues-comments-be-like-a-chat
 ```
 
 For an already-created worktree where you want to keep the existing repo-local config/env and only overwrite the isolated database, use `worktree reseed` instead. Stop the target worktree's Orchestrator server first so the command can replace the DB safely.
@@ -2417,12 +2417,12 @@ Examples:
 cd /path/to/orchestrator
 npx cockpit-orchestrator worktree reseed \
   --from current \
-  --to PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat \
+  --to ORC-1132-assistant-ui-orc-1131-make-issues-comments-be-like-a-chat \
   --seed-mode full \
   --yes
 
 # From inside a worktree, reseed it from the default instance config.
-cd /path/to/orchestrator/.orchestrator/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
+cd /path/to/orchestrator/.orchestrator/worktrees/ORC-1132-assistant-ui-orc-1131-make-issues-comments-be-like-a-chat
 npx cockpit-orchestrator worktree reseed \
   --from-instance default \
   --seed-mode full
@@ -3489,7 +3489,7 @@ skill supplies the control-plane workflow that those adapters need for
 heartbeats. The `complain` and `suggestion-box` runtime skills are also selected
 automatically alongside it; see [Agent commentary](agent-commentary.md).
 Other runtime skills remain controlled by
-`paperclipSkillSync.desiredSkills`. The native `paperclip_runner` does not use
+`orchestratorSkillSync.desiredSkills`. The native `orchestrator_runner` does not use
 this legacy default because its protocol supplies the control-plane contract.
 An empty native runtime selection returns before company skill inventory work.
 An explicit empty stored key set does the same. Nonempty selections still use
@@ -4192,7 +4192,7 @@ wait for the next wake, when startup restores their rows. Existing idle-sleep
 blockers and cleanup admission holds remain authoritative.
 
 The connection-health sweep selects only due IDs in SQL before applying its
-limit. Legacy `paperclip_plugin` placeholder connections are excluded: their
+limit. Legacy `orchestrator_plugin` placeholder connections are excluded: their
 tools run in plugin workers and do not have remote MCP endpoints. These rows
 remain available; the sweep does not disable or delete plugin connections.
 

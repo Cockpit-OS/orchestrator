@@ -14,7 +14,7 @@ deferred. No provider/platform expansion or local Docker is part of this work.
 All seven fresh cloud cases pass canonically on shipping source
 `10dc43c9ec65d88c2f782d62afb296d09494f215`, committed harness
 `1a4408a48cfb5a1f094a311141c257c92cd7a893` and immutable image
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:5b3a775b383591bda1b0c1889e509acc70ce7f37c53f09733c81d59037f02280`. The accepted fixture uses
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:5b3a775b383591bda1b0c1889e509acc70ce7f37c53f09733c81d59037f02280`. The accepted fixture uses
 `openrouter/anthropic/claude-sonnet-4.6` with native low thinking. Production
 accepts the caller's explicit native model; no allowlist, hardcoded default or
 fallback is added. Pi profile 19 has command digest
@@ -68,7 +68,7 @@ The production correction exposes native question field types at the schema
 root and preserves every method-specific constraint and runtime validator.
 Empty arguments, stringified options and cross-method fields remain invalid.
 All three previous closure hashes are reproduced from the retained full
-manifest and reviewed Node pins; only `extensions/paperclip.js` changes.
+manifest and reviewed Node pins; only `extensions/orchestrator.js` changes.
 Historical Pi profile-18 decoding retains its exact stored identity; current
 launch admission still rejects it. Later changes are tests, harness and docs.
 Shipping packages and image stay frozen at the source above.
@@ -131,7 +131,7 @@ Frozen runtime/image `b696e131ae32a82418e570b32f4727b5adb14e49` passes all
 54 applicable PR checks and cloud image/public-install job `37777555436`.
 The job retains the exact 20 normal archives and their source-bound hash
 manifest. Its immutable image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:ce622e03c606cb93eedda824133b791449f7be752d85e220a2e316f825f37226`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:ce622e03c606cb93eedda824133b791449f7be752d85e220a2e316f825f37226`.
 A fresh cloud consumer passes normal install and lifecycle, complete package
 archive and managed-Pi verification, normal companion import, the actual
 installed production pack reader, and installed CLI health/UI startup. The
@@ -200,7 +200,7 @@ applicable PR checks, with two intentional skips and no unresolved review
 threads. Cloud build `37774605672` also passes its normal source build,
 18-package clean npm installation, lifecycle isolation and Pi profile-18
 admission. Its immutable image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:098bd31be64612dd15490f2507ae0cdc08875cc6e35ce6fe5e2ef87fce7d0d69`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:098bd31be64612dd15490f2507ae0cdc08875cc6e35ce6fe5e2ef87fce7d0d69`.
 These are credential-free checks; they do not qualify the live cloud memory
 case or the remaining Product and Runner cases.
 
@@ -665,7 +665,7 @@ remains deferred and no prior-source live result transfers to this candidate.
 This branch merges `origin/master` through `a9a20fb5c6c080884ced7ee0a4e3b04f9cbf3a6e`.
 The original integration point was `a6306ba606eb87c89b9ef0344e9fe8e0025580f9`;
 two additional master commits are included in the final merge.
-Pi accepts the operator's explicit provider/model ID without a Orchestrator model
+Pi accepts the operator's explicit provider/model ID without an Orchestrator model
 allowlist. Catalog discovery does not gate selection. Exact native model
 acknowledgment remains required before prompting. API credentials for built-in
 providers and explicit native custom-provider configurations remain session-bound.
@@ -746,7 +746,7 @@ the review-thread audit finds no unresolved threads or omitted pages.
 All 18 public archives are freshly packed and installed with verified integrity.
 The public-payload audit excludes credentials, databases and run evidence. The
 source-bound image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:e8c38507c99db401a23d62c680cea888c58ee213c3edc3b85bf3ff04e3e26090`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:e8c38507c99db401a23d62c680cea888c58ee213c3edc3b85bf3ff04e3e26090`.
 Anonymous access and source/content labels pass. Normal native Linux CLI
 installation, Pi setup and offline admission pass with lifecycle scripts and
 the packaged daemon, without a binary override or model key. Admission takes
@@ -809,7 +809,7 @@ The preceding `fc661a364` revision completes full build, recursive typecheck,
 Product harness typecheck and all 1,847 Product unit tests. All 18 freshly
 packed archives install with verified integrity and its Darwin x64 binary
 compiles. Its intermediate image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:4238d570faac69149ab718bc0a336876b2afbef6924ab2c1eccbaddb2a347d65`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:4238d570faac69149ab718bc0a336876b2afbef6924ab2c1eccbaddb2a347d65`.
 That exact head has 52 successful checks, two skips and one failed Greptile
 cleanup review. These artifacts and checks stay historical for the new claim
 correction; do not admit or qualify them as the final shipping set. No paid
@@ -872,7 +872,7 @@ not attest its missing raw write arguments or regrade either live failure.
 The first cleanup revision `3f6b11a1e` passes full build, recursive typecheck and
 Product harness typecheck. Its qualification-only Linux image is built and
 published at
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:ab05e949af8ccff1a1f94317272ce5d934398a9548b6197de273bfb942bf74a4`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:ab05e949af8ccff1a1f94317272ce5d934398a9548b6197de273bfb942bf74a4`.
 The issue/workspace follow-up changes shipping inputs again, so that intermediate
 image is historical and is not admitted or qualified. Preserve its receipts.
 No new paid attempts run in either correction. Latest-head CI and review remain
@@ -945,7 +945,7 @@ sandbox absent, and the superseded Product controller is retired after both its
 jobs finish and every runner process is absent. Their evidence stays preserved.
 
 The rebuilt immutable image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:6029b52f8266a64b84160b51b1cd68914b7ea42657896fa30358834254aab071`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:6029b52f8266a64b84160b51b1cd68914b7ea42657896fa30358834254aab071`.
 Anonymous digest/source-label verification passes. The freeze manifest is
 `sha256:e15b2b70cad3890555e422a82e62718d1eadf55c3557920a662d6108b596cf2b`.
 The evaluation consumer verifies 722 packages and 79,367 files with zero
@@ -1097,7 +1097,7 @@ image before any further paid qualification. The new set starts at Product
 
 The corrected shipping source is `7f66a30ad7723c1fbcb6ef64b3281eaebddada29`.
 All 18 public package archives are rebuilt and frozen. The immutable Linux image
-is `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:8e744211ded7c19015aececeb87da4e1ee994ca9d85c6fbbebcd916682425231`.
+is `ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:8e744211ded7c19015aececeb87da4e1ee994ca9d85c6fbbebcd916682425231`.
 Anonymous pull, source labels, Daytona import and normal Linux installation,
 Pi setup and offline admission pass; the admission sandbox is deleted. Normal
 ARM Mac and x64 Node under Rosetta install/setup/admission also pass. Physical
@@ -1163,7 +1163,7 @@ Rollout remains held. Do not merge or release.
 
 Shipping source is now `0cff2b20b5ea785880ad119dde59e6f011a3f9e1`.
 All 18 public workspace tarballs are freshly packed from that source. The Linux
-image is `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:f8cfc51909edbc728063e815a2c81ce9169ab58784d1f7c26f7a9f422b3f718f`.
+image is `ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:f8cfc51909edbc728063e815a2c81ce9169ab58784d1f7c26f7a9f422b3f718f`.
 Anonymous pull, source labels, immutable Daytona import and normal Linux npm
 installation, Pi setup and admission pass. Its owned admission sandbox is deleted.
 Normal npm lifecycle installation, Pi setup and admission also pass on ARM Mac
@@ -1221,7 +1221,7 @@ browser helper path and subsequent write-once log collision remain retained;
 the corrected free phase reuses its already passing graph and observer controls.
 
 Private Runner definitions are now `dc97fdcbef5de3ea061bc1f0a3b68af6e617f0bc`
-in draft [Evals PR #44](https://github.com/paperclipai/paperclip-evals/pull/44).
+in draft Evals PR #44.
 They bind native profile 15 and its platform closure digests. All 76 admission,
 roster and campaign tests pass with supported Python. All seven requests pass the
 actual installed CLI checks before provider construction; profile 14 is still
@@ -1384,7 +1384,7 @@ and profile 15. The normal public ARM graph verifies 722 packages and 79,373
 files with zero mismatches. Full build and recursive typecheck pass. Normal
 Linux public install, companion import, native admission and browser startup
 pass against immutable image
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:20c7fffddeee4298830ead1ea3f0b70819f61e549279588b605440d1155f7260`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:20c7fffddeee4298830ead1ea3f0b70819f61e549279588b605440d1155f7260`.
 Its controller passes 342 fixture checks, 21 native fault checks and collection
 of all 26 Product cells with zero model calls. An installed-UI intercepted POST
 proves one fenced prompt with valid JSON, all 33 content bytes and no duplicate.
@@ -1569,7 +1569,7 @@ qualification remain required after this binding correction.
 The source-bound `b012b3aeb` artifacts now pass normal public profile-15
 admission on ARM Mac (8.618 seconds) and native Linux (8.498 seconds). The new
 immutable image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:3279d92405a59b4654cb6af5de27bfacffee73a2c57311bf5f2d5ff9272b9b67`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:3279d92405a59b4654cb6af5de27bfacffee73a2c57311bf5f2d5ff9272b9b67`.
 Anonymous pull, source identity, normal companion import, and Linux installed
 server health/browser startup pass with zero provider calls. The temporary
 image-admission sandbox is deleted. The Linux qualification controller remains

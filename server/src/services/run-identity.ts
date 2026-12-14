@@ -497,11 +497,11 @@ export const runIdentityBrokerFields = {
       'projectId', ${heartbeatRuns.contextSnapshot}->'projectId', 'routineId', ${heartbeatRuns.contextSnapshot}->'routineId',
       'responsibleUserId', ${heartbeatRuns.contextSnapshot}->'responsibleUserId',
       'responsible_user_id', ${heartbeatRuns.contextSnapshot}->'responsible_user_id',
-      'paperclipIssue', case when jsonb_typeof(${heartbeatRuns.contextSnapshot}->'paperclipIssue') = 'object'
-        then jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}->'paperclipIssue'->'id',
-          'projectId', ${heartbeatRuns.contextSnapshot}->'paperclipIssue'->'projectId',
-          'responsibleUserId', ${heartbeatRuns.contextSnapshot}->'paperclipIssue'->'responsibleUserId',
-          'responsible_user_id', ${heartbeatRuns.contextSnapshot}->'paperclipIssue'->'responsible_user_id') else null end)
+      'orchestratorIssue', case when jsonb_typeof(${heartbeatRuns.contextSnapshot}->'orchestratorIssue') = 'object'
+        then jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}->'orchestratorIssue'->'id',
+          'projectId', ${heartbeatRuns.contextSnapshot}->'orchestratorIssue'->'projectId',
+          'responsibleUserId', ${heartbeatRuns.contextSnapshot}->'orchestratorIssue'->'responsibleUserId',
+          'responsible_user_id', ${heartbeatRuns.contextSnapshot}->'orchestratorIssue'->'responsible_user_id') else null end)
     else null end`,
 };
 

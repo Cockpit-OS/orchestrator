@@ -72,7 +72,7 @@ Required for live publishes:
 ```bash
 export AWS_REGION=us-east-1
 export ORCHESTRATOR_PAGE_BUCKET=orchestrator-pages-prod
-export ORCHESTRATOR_PAGE_BASE_URL=https://pages.paperclip.ing
+export ORCHESTRATOR_PAGE_BASE_URL=https://pages.example.com
 export ORCHESTRATOR_PAGE_AWS_ACCESS_KEY_ID=...
 export ORCHESTRATOR_PAGE_AWS_SECRET_ACCESS_KEY=...
 ```
@@ -122,7 +122,7 @@ create buckets, mutate IAM, change DNS, or manage CloudFront.
 export AWS_PROFILE=orchestrator-admin
 export AWS_REGION=us-east-1
 export BUCKET=orchestrator-pages-prod
-export DOMAIN=pages.paperclip.ing
+export DOMAIN=pages.example.com
 export UPLOADER_USER=orchestrator-page-uploader
 export CLOUDFRONT_COMMENT="Orchestrator pages"
 
@@ -457,7 +457,7 @@ endpoint.
 
 Cloudflare UI:
 
-- Open the `paperclip.ing` zone.
+- Open the `example.com` zone.
 - Add `CNAME`:
   - Name: `pages`
   - Target: the CloudFront domain, for example `d111111abcdef8.cloudfront.net`
@@ -467,7 +467,7 @@ Cloudflare UI:
 API equivalent:
 
 ```bash
-export CF_ZONE_ID=<paperclip.ing-zone-id>
+export CF_ZONE_ID=<example.com-zone-id>
 export CF_API_TOKEN=<token-with-zone-dns-edit>
 
 curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/dns_records" \
@@ -522,7 +522,7 @@ host `AWS_PROFILE` identity for the entire agent run:
   },
   "AWS_REGION": { "type": "plain", "value": "us-east-1" },
   "ORCHESTRATOR_PAGE_BUCKET": { "type": "plain", "value": "orchestrator-pages-prod" },
-  "ORCHESTRATOR_PAGE_BASE_URL": { "type": "plain", "value": "https://pages.paperclip.ing" },
+  "ORCHESTRATOR_PAGE_BASE_URL": { "type": "plain", "value": "https://pages.example.com" },
   "ORCHESTRATOR_PAGE_DEFAULT_PREFIX": { "type": "plain", "value": "" }
 }
 ```

@@ -19,7 +19,7 @@ afterEach(async () => { vi.mocked(sendChatMessage).mockReset(); await Promise.al
 async function fixture(options: { readError?: Error; mutate?(agents: Row[], tasks: Row[]): void; ownError?: Error; firstSendError?: Error; connectionList?: Row; connectionReadError?: Error } = {}) {
   const campaignId = "journey-1-deadbeef", names = hireDelegateNames(campaignId), owned: Row[] = [], comments: Row[] = [];
   const binding = { connectionId: "approved" }, lead = { id: "lead", companyId: "company", name: `Lead ${campaignId}`, permissions: { canCreateAgents: true }, runtimeConfig: { aiConnection: binding } };
-  const hire = { id: "hired", companyId: "company", name: names.hire, reportsTo: lead.id, adapterType: "paperclip_runner",
+  const hire = { id: "hired", companyId: "company", name: names.hire, reportsTo: lead.id, adapterType: "orchestrator_runner",
     adapterConfig: { model: "fixed-model" }, runtimeConfig: { aiConnection: binding } };
   const agents: Row[] = [lead, hire], tasks: Row[] = [];
   const chat = { id: "chat", companyId: "company", title: `Chat with ${lead.name}`, assigneeAgentId: lead.id, conversationAgentId: lead.id,
@@ -210,7 +210,7 @@ it.each(["stale", "foreign", "truncated", "late-reply", "wrong-author", "activit
     ? { provider: accountProvider, method, mode: "delegated", connectionId: "approved", grantId: "grant" } : { connectionId: "approved" };
   const lead = { id: "lead", companyId: "company", name: `Lead ${campaignId}`, permissions: { canCreateAgents: true },
     adapterConfig: { model: "fixed-model" }, runtimeConfig: { aiConnection: binding } };
-  const hired = { ...lead, id: "hired", name: names.hire, reportsTo: "lead", adapterType: "paperclip_runner" };
+  const hired = { ...lead, id: "hired", name: names.hire, reportsTo: "lead", adapterType: "orchestrator_runner" };
   if (fallback) Object.assign(hired, { runtimeConfig: { aiConnection: { provider: accountProvider, method: "api_key", mode: "responsible_user" } } });
   const chat = { id: "chat", companyId: "company", title: `Chat with ${lead.name}`, assigneeAgentId: "lead", conversationAgentId: "lead",
     conversationUserId: "user", createdByUserId: "user", status: "in_review", conversationState: "waiting" };

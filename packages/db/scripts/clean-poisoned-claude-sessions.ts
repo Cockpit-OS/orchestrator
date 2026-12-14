@@ -18,7 +18,7 @@
  *     [--claude-config-dir ~/.claude] \
  *     [--dry-run] [--json]
  *
- * Or in a Orchestrator checkout shell:
+ * Or in an Orchestrator checkout shell:
  *   pnpm --filter @cockpit-orchestrator/db exec tsx scripts/clean-poisoned-claude-sessions.ts --dry-run
  *
  * Exits 0 on success even when nothing was healed. Idempotent.

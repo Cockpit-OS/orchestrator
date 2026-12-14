@@ -33,13 +33,13 @@ export function resolveHeartbeatNativeLifecyclePolicy(input: {
   // runner and provider session for the default idle window so a follow-up
   // turn skips the launch and session load.
   const agentMode = input.agentMode === "warm" || input.agentMode === "per_turn" ? input.agentMode
-    : input.adapterType === "paperclip_runner" && input.localTarget === true && defaultsToWarmLocally(input.backend)
+    : input.adapterType === "orchestrator_runner" && input.localTarget === true && defaultsToWarmLocally(input.backend)
       ? "warm" : "per_turn";
   const agentPolicy: NativeLifecyclePolicy = agentMode === "warm"
     ? { mode: "warm", idleTimeoutMs: input.agentMode === "warm"
       ? resolveOrchestratorRunnerIdleTimeoutMs(input.agentIdleTimeoutMs) : ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS }
     : { mode: "per_turn", idleTimeoutMs: null };
-  const supportsManagedWarm = input.adapterType === "paperclip_runner" && (input.taskOwned ||
+  const supportsManagedWarm = input.adapterType === "orchestrator_runner" && (input.taskOwned ||
     supportsManagedNativeWarmSession({ backend: input.backend, acpxAgent: input.acpxAgent }, input.managedAiAttribution));
   return input.persistedPolicy ??
     (["openai_dot_mcp", "grok_bot_mcp", "muse_external", "cursor_cloud_api"].includes(input.backend) || input.managedAiSelected && !supportsManagedWarm

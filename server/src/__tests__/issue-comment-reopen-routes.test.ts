@@ -302,7 +302,7 @@ function makeIssue(
     assigneeAgentId: "22222222-2222-4222-8222-222222222222",
     assigneeUserId: null,
     createdByUserId: "local-board",
-    identifier: "PAP-580",
+    identifier: "ORC-580",
     title: "Comment reopen default",
   };
 }
@@ -3098,7 +3098,7 @@ describe("issue comment reopen routes", () => {
     const reviewerAgentId = "33333333-3333-4333-8333-333333333333";
     const policy = await createAgentReviewPolicy(reviewerAgentId)!;
     const issue = createReviewIssue(policy, reviewerAgentId);
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-1",
@@ -3249,7 +3249,7 @@ describe("issue comment reopen routes", () => {
       },
       parentId: null,
     };
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-3",
@@ -3386,7 +3386,7 @@ describe("issue comment reopen routes", () => {
     const reviewerAgentId = "33333333-3333-4333-8333-333333333333";
     const policy = await createAgentReviewPolicy(reviewerAgentId)!;
     const issue = createReviewIssue(policy, reviewerAgentId);
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-4",
@@ -3447,7 +3447,7 @@ describe("issue comment reopen routes", () => {
         lastDecisionOutcome: null,
       },
     };
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nShipping.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nShipping.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-mismatched-kind",
@@ -3571,7 +3571,7 @@ describe("issue comment reopen routes", () => {
         lastDecisionOutcome: null,
       },
     };
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-6",
@@ -3666,7 +3666,7 @@ describe("issue comment reopen routes", () => {
   describe.each([
     { name: "uppercase approval", body: "## Review: APPROVED" },
     { name: "trailing punctuation", body: "## Review: APPROVED!" },
-    { name: "ticketed approval", body: "## Review: PAP-580 - APPROVED" },
+    { name: "ticketed approval", body: "## Review: ORC-580 - APPROVED" },
     { name: "lowercase approval", body: "## Review: LGTM, approved" },
     {
       name: "approval with body context",
@@ -3739,7 +3739,7 @@ describe("issue comment reopen routes", () => {
     const reviewerAgentId = "33333333-3333-4333-8333-333333333333";
     const policy = await createAgentReviewPolicy(reviewerAgentId)!;
     const issue = createReviewIssue(policy, reviewerAgentId);
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-atomic",
@@ -3786,7 +3786,7 @@ describe("issue comment reopen routes", () => {
     const reviewerAgentId = "33333333-3333-4333-8333-333333333333";
     const policy = await createAgentReviewPolicy(reviewerAgentId)!;
     const issue = createReviewIssue(policy, reviewerAgentId);
-    const reviewBody = "## Review: PAP-580 - APPROVED\n\nLooks good.";
+    const reviewBody = "## Review: ORC-580 - APPROVED\n\nLooks good.";
     mockIssueService.getById.mockResolvedValue(issue);
     mockIssueService.addComment.mockResolvedValue({
       id: "comment-review-missing",

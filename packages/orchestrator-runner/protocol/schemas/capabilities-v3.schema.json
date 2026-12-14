@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.capabilities.v3"
+      "const": "orchestrator.prp.capabilities.v3"
     },
     "sessionReusePolicy": {
       "enum": [

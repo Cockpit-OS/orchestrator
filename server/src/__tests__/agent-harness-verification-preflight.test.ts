@@ -144,7 +144,7 @@ describePostgres("saved harness account preflight", () => {
       resolveAdapterTestExecutionContext: allocate,
       testManagedEnvironment: probe,
     }));
-    [agent] = await db.update(agents).set({ adapterType: "paperclip_runner", runtimeConfig,
+    [agent] = await db.update(agents).set({ adapterType: "orchestrator_runner", runtimeConfig,
       adapterConfig: { provider: "opencode", model: "openrouter/anthropic/claude-sonnet-4.5", ...(homeMode ? { homeMode } : {}) } })
       .where(eq(agents.id, agent.id)).returning();
   }

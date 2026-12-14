@@ -622,7 +622,7 @@ export function createPostgresRunDispatchAdapter(
     let continuationSummaryBody: string | null = null;
     let continuationParksExecutor = false;
     if (continuationParkApplies) {
-      const queuedWake = parseObject(context.paperclipWake);
+      const queuedWake = parseObject(context.orchestratorWake);
       const queuedContinuationSummary =
         readNonEmptyString(parseObject(context.orchestratorContinuationSummary).body) ??
         readNonEmptyString(parseObject(queuedWake.continuationSummary).body);

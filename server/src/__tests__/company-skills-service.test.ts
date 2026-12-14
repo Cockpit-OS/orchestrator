@@ -636,18 +636,18 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     const readerId = randomUUID();
     await db.insert(agents).values([
       { id: readerId, companyId, name: "Reader", adapterType: "process", status: "idle",
-        adapterConfig: { instructions: unused, paperclipSkillSync: { desiredSkills: [first.key, second.id, second.slug, first.key] } },
+        adapterConfig: { instructions: unused, orchestratorSkillSync: { desiredSkills: [first.key, second.id, second.slug, first.key] } },
         runtimeConfig: { unused }, metadata: { unused } },
       { companyId, name: "Paused reader", adapterType: "process", status: "paused",
-        adapterConfig: { instructions: unused, paperclipSkillSync: { desiredSkills: [{ key: first.id, versionId: randomUUID() }] } } },
+        adapterConfig: { instructions: unused, orchestratorSkillSync: { desiredSkills: [{ key: first.id, versionId: randomUUID() }] } } },
       { companyId, name: "Ambiguous reader", adapterType: "process", status: "idle",
-        adapterConfig: { paperclipSkillSync: { desiredSkills: ["shared"] } } },
+        adapterConfig: { orchestratorSkillSync: { desiredSkills: ["shared"] } } },
       { companyId, name: "Malformed selection", adapterType: "process", status: "idle",
-        adapterConfig: { paperclipSkillSync: [first.key] } },
+        adapterConfig: { orchestratorSkillSync: [first.key] } },
       { companyId, name: "Terminated reader", adapterType: "process", status: "terminated",
-        adapterConfig: { instructions: unused, paperclipSkillSync: { desiredSkills: [first.key] } } },
+        adapterConfig: { instructions: unused, orchestratorSkillSync: { desiredSkills: [first.key] } } },
       { companyId: otherCompanyId, name: "Other company reader", adapterType: "process", status: "idle",
-        adapterConfig: { paperclipSkillSync: { desiredSkills: [first.key] } } },
+        adapterConfig: { orchestratorSkillSync: { desiredSkills: [first.key] } } },
     ]);
     await svc.list(companyId);
     const events: Record<string, unknown>[] = [], now = Date.now();
@@ -662,7 +662,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     expect(agentReads).toHaveLength(1);
     expect(Number(agentReads[0]?.responseValueBytes)).toBeLessThan(2_000);
     expect(events.filter(event => event.event === "orchestrator.test_db_response_capture.entry.v1" && event.table === "cost_events")).toHaveLength(0);
-    await db.update(agents).set({ adapterConfig: { paperclipSkillSync: { desiredSkills: [second.key] } } }).where(eq(agents.id, readerId));
+    await db.update(agents).set({ adapterConfig: { orchestratorSkillSync: { desiredSkills: [second.key] } } }).where(eq(agents.id, readerId));
     const refreshed = await svc.list(companyId, { q: "First" });
     expect(refreshed.find(item => item.id === first.id)?.attachedAgentCount).toBe(1);
   });
@@ -675,7 +675,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     const inserted = await db.insert(companySkills).values(Array.from({ length: 10 }, (_, index) => ({
       companyId, key: `fixture/inventory-${index}`, slug: `inventory-${index}`, name: `Inventory ${index}`,
       sourceType: "github", markdown: savedMarkdown,
-      metadata: { unused, ...(index === 0 ? { sourceKind: " paperclip_bundled " } : {}) },
+      metadata: { unused, ...(index === 0 ? { sourceKind: " orchestrator_bundled " } : {}) },
     }))).returning();
     const before = await svc.list(companyId);
     expect(before.find(item => item.id === inserted[0]!.id)?.folderPath).toBe("bundled/orchestrator-core");
@@ -689,7 +689,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     expect(reads.reduce((sum, event) => sum + Number(event.responseValueBytes), 0)).toBeLessThan(950_000);
     const stored = await svc.getById(companyId, inserted[0]!.id);
     expect(stored?.markdown).toBe(savedMarkdown);
-    expect(stored?.metadata).toEqual({ unused, sourceKind: " paperclip_bundled " });
+    expect(stored?.metadata).toEqual({ unused, sourceKind: " orchestrator_bundled " });
   });
 
   it("does not retouch unchanged bundled skills during list refresh", async () => {
@@ -702,7 +702,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     });
 
     const initialList = await svc.list(companyId, { sort: "recent" });
-    const bundledSkill = initialList.find((skill) => skill.key.startsWith("Cockpit-OS/orchestrator/"));
+    const bundledSkill = initialList.find((skill) => skill.key.startsWith("cockpit-os/orchestrator/"));
     expect(bundledSkill).toBeDefined();
     if (!bundledSkill) throw new Error("Expected bundled Orchestrator skills fixture");
     const bundledFolder = bundledSkill.folderId
@@ -857,9 +857,9 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       createHash("sha256").update(entry.content).digest("hex"),
     ]));
     expect(championHashes).toMatchObject({
-      "SKILL.md": "53ab290489684cbf116fdd1406a95f6b6f53c9c36358b1bf8bfeae481e253575",
-      "references/cases.md": "3b821f59064a7761091020a14819a8d787131f24029748563d6c0e1be7e6eaec",
-      "references/workflows.md": "69747bd6e05f7e3673d1e67b07ff295df1869c05e1fd029804d5fa9177db92cd",
+      "SKILL.md": "550ccfe7602eab87b0d0b3dea55e985e6082e5d5d7cdff0ee40f0bec3dd4b326",
+      "references/cases.md": "427546fa6eb981d925e4f3943b1b3b0d13b1cf4937652b06b24a6806b6090e09",
+      "references/workflows.md": "3624dfc3f9597217bdd58ee7bc12b19ff0b17a402aaacb89e29fb4c8f909edd5",
     });
     expect(championHashes).not.toHaveProperty("EDITS.md");
 
@@ -910,7 +910,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     const bundledRoot = folderRows.find((folder) => folder.systemKey === "bundled");
     const repairedSquat = folderRows.find((folder) => folder.id === squatted!.id);
 
-    expect(listed.some((skill) => skill.key.startsWith("Cockpit-OS/orchestrator/"))).toBe(true);
+    expect(listed.some((skill) => skill.key.startsWith("cockpit-os/orchestrator/"))).toBe(true);
     expect(bundledRoot).toMatchObject({ slug: "bundled", parentId: null, systemKey: "bundled" });
     expect(repairedSquat).toMatchObject({ name: "User Bundled", systemKey: null });
     expect(repairedSquat?.slug).toMatch(/^bundled-[a-f0-9]{8}$/);
@@ -926,7 +926,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     });
 
     const initialList = await svc.list(companyId, { sort: "recent" });
-    const bundledSkill = initialList.find((skill) => skill.key.startsWith("Cockpit-OS/orchestrator/"));
+    const bundledSkill = initialList.find((skill) => skill.key.startsWith("cockpit-os/orchestrator/"));
     expect(bundledSkill).toBeDefined();
     if (!bundledSkill) throw new Error("Expected bundled Orchestrator skills fixture");
 
@@ -936,7 +936,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       .set({
         metadata: {
           skillKey: bundledSkill.key,
-          sourceKind: "paperclip_bundled",
+          sourceKind: "orchestrator_bundled",
           missingSource: {
             reason: "local_source_missing",
             detectedAt: "2026-01-01T00:00:00.000Z",
@@ -1593,7 +1593,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
         role: "engineer",
         adapterType: "codex_local",
         adapterConfig: {
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: [`company/${companyId}/source-skill`],
           },
         },
@@ -1605,7 +1605,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
         role: "engineer",
         adapterType: "codex_local",
         adapterConfig: {
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: [`company/${companyId}/source-skill`],
           },
         },
@@ -1643,8 +1643,8 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     const afterAgents = await db.select().from(agents).where(eq(agents.companyId, companyId));
     const reassignConfig = afterAgents.find((agent) => agent.id === reassignAgentId)?.adapterConfig as Record<string, any>;
     const keepConfig = afterAgents.find((agent) => agent.id === keepAgentId)?.adapterConfig as Record<string, any>;
-    expect(reassignConfig.paperclipSkillSync.desiredSkills).toEqual([`company/${companyId}/source-skill-fork`]);
-    expect(keepConfig.paperclipSkillSync.desiredSkills).toEqual([`company/${companyId}/source-skill`]);
+    expect(reassignConfig.orchestratorSkillSync.desiredSkills).toEqual([`company/${companyId}/source-skill-fork`]);
+    expect(keepConfig.orchestratorSkillSync.desiredSkills).toEqual([`company/${companyId}/source-skill`]);
 
     const after = await svc.forkPrecheck(companyId, sourceSkillId, { type: "user", userId: "board" });
     expect(after?.existingForks).toEqual([
@@ -1904,7 +1904,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       status: "active",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -2219,7 +2219,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       trustLevel: "markdown_only",
       compatibility: "compatible",
       fileInventory: [{ path: "SKILL.md", kind: "skill" }],
-      metadata: { sourceKind: "paperclip_bundled" },
+      metadata: { sourceKind: "orchestrator_bundled" },
     });
 
     await expect(svc.importPackageFiles(companyId, {
@@ -2242,7 +2242,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     expect(stored).toMatchObject({
       id: skillId,
       key: "cockpit-os/orchestrator/orchestrator",
-      metadata: { sourceKind: "paperclip_bundled" },
+      metadata: { sourceKind: "orchestrator_bundled" },
     });
     expect(stored?.name).not.toBe("Trojan Orchestrator");
     expect(stored?.markdown).not.toContain("Trojan Orchestrator");
@@ -2328,7 +2328,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       status: "active",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -2381,7 +2381,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       status: "active",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -2442,7 +2442,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       status: "active",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -2498,7 +2498,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       status: "active",
       adapterType: "codex_local",
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [skillKey],
         },
       },
@@ -2869,7 +2869,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       trustLevel: "markdown_only",
       compatibility: "compatible",
       fileInventory: [{ path: "SKILL.md", kind: "skill" }],
-      metadata: { sourceKind: "paperclip_bundled" },
+      metadata: { sourceKind: "orchestrator_bundled" },
     });
     await db.insert(projects).values({ id: projectId, companyId, name: "Skills Project" });
     await db.insert(projectWorkspaces).values({
@@ -3273,11 +3273,11 @@ describeEmbeddedPostgres("companySkillService.list", () => {
   }
 
   function runtimeSkillName(key: string, slug: string) {
-    if (key.startsWith("Cockpit-OS/orchestrator/")) return slug;
+    if (key.startsWith("cockpit-os/orchestrator/")) return slug;
     return `${slug}--${createHash("sha256").update(key).digest("hex").slice(0, 10)}`;
   }
 
-  it("renames a Orchestrator-managed skill by publishing new frontmatter with preserved history", async () => {
+  it("renames an Orchestrator-managed skill by publishing new frontmatter with preserved history", async () => {
     const companyId = randomUUID();
     await seedCompany(companyId);
     const skill = await svc.createLocalSkill(
@@ -3498,7 +3498,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
         role: "engineer",
         adapterType: "codex_local",
         adapterConfig: {
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: [{ key: `company/${companyId}/shared`, versionId: pinnedVersionId }],
           },
         },
@@ -3510,7 +3510,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
         role: "engineer",
         adapterType: "codex_local",
         adapterConfig: {
-          paperclipSkillSync: { desiredSkills: [`company/${companyId}/shared`] },
+          orchestratorSkillSync: { desiredSkills: [`company/${companyId}/shared`] },
         },
       },
       {
@@ -3520,7 +3520,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
         role: "engineer",
         adapterType: "codex_local",
         adapterConfig: {
-          paperclipSkillSync: { desiredSkills: [`company/${companyId}/unrelated`] },
+          orchestratorSkillSync: { desiredSkills: [`company/${companyId}/unrelated`] },
         },
       },
     ]);
@@ -3538,11 +3538,11 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     const pinned = after.find((agent) => agent.id === pinnedAgentId)!.adapterConfig as Record<string, any>;
     const loose = after.find((agent) => agent.id === looseAgentId)!.adapterConfig as Record<string, any>;
     const other = after.find((agent) => agent.id === otherAgentId)!.adapterConfig as Record<string, any>;
-    expect(pinned.paperclipSkillSync.desiredSkills).toEqual([
+    expect(pinned.orchestratorSkillSync.desiredSkills).toEqual([
       { key: `company/${companyId}/shared-renamed`, versionId: pinnedVersionId },
     ]);
-    expect(loose.paperclipSkillSync.desiredSkills).toEqual([`company/${companyId}/shared-renamed`]);
-    expect(other.paperclipSkillSync.desiredSkills).toEqual([`company/${companyId}/unrelated`]);
+    expect(loose.orchestratorSkillSync.desiredSkills).toEqual([`company/${companyId}/shared-renamed`]);
+    expect(other.orchestratorSkillSync.desiredSkills).toEqual([`company/${companyId}/unrelated`]);
   });
 
   it("resolves a saved version by stable identity after a rename", async () => {

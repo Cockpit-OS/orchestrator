@@ -1528,7 +1528,7 @@ describe("worktree helpers", () => {
       // Simulate the repo-managed worktrees subfolder that holds every
       // worktree checkout (the directory PAPA-358 reported as nuked).
       const worktreesDir = path.join(repoConfigDir, "worktrees");
-      const checkoutDir = path.join(worktreesDir, "PAP-100-feature");
+      const checkoutDir = path.join(worktreesDir, "ORC-100-feature");
       fs.mkdirSync(checkoutDir, { recursive: true });
       const sentinelPath = path.join(checkoutDir, "sentinel.txt");
       fs.writeFileSync(sentinelPath, "do-not-delete", "utf8");
@@ -1561,7 +1561,7 @@ describe("worktree helpers", () => {
         process.chdir(originalCwd);
         fs.rmSync(tempRoot, { recursive: true, force: true });
       });
-      const worktreeRoot = path.join(tempRoot, "PAP-17696-local-board-seed");
+      const worktreeRoot = path.join(tempRoot, "ORC-17696-local-board-seed");
       const sourceConfigDir = path.join(tempRoot, "source");
       const sourceConfigPath = path.join(sourceConfigDir, "config.json");
       const sourceKeyPath = path.join(sourceConfigDir, "secrets", "master.key");
@@ -1593,7 +1593,7 @@ describe("worktree helpers", () => {
 
       process.chdir(worktreeRoot);
       await worktreeInitCommand({
-        name: "PAP-17696-local-board-seed",
+        name: "ORC-17696-local-board-seed",
         home: worktreeHome,
         fromConfig: sourceConfigPath,
         force: true,
@@ -1663,7 +1663,7 @@ describe("worktree helpers", () => {
         process.chdir(originalCwd);
         fs.rmSync(tempRoot, { recursive: true, force: true });
       });
-      const worktreeRoot = path.join(tempRoot, "PAP-999-auth-seed");
+      const worktreeRoot = path.join(tempRoot, "ORC-999-auth-seed");
       const sourceHome = path.join(tempRoot, "source-home");
       const sourceConfigDir = path.join(sourceHome, "instances", "source");
       const sourceConfigPath = path.join(sourceConfigDir, "config.json");
@@ -1781,7 +1781,7 @@ describe("worktree helpers", () => {
 
       process.chdir(worktreeRoot);
       await worktreeInitCommand({
-        name: "PAP-999-auth-seed",
+        name: "ORC-999-auth-seed",
         home: worktreeHome,
         fromConfig: sourceConfigPath,
         force: true,
@@ -2052,7 +2052,7 @@ describe("worktree helpers", () => {
         envPath,
         [
           "ORCHESTRATOR_HOME=/tmp/orchestrator-worktrees",
-          "ORCHESTRATOR_INSTANCE_ID=pap-1132-chat",
+          "ORCHESTRATOR_INSTANCE_ID=orc-1132-chat",
         ].join("\n"),
         "utf8",
       );
@@ -2064,7 +2064,7 @@ describe("worktree helpers", () => {
       ).toMatchObject({
         cwd: worktreeRoot,
         homeDir: "/tmp/orchestrator-worktrees",
-        instanceId: "pap-1132-chat",
+        instanceId: "orc-1132-chat",
       });
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });

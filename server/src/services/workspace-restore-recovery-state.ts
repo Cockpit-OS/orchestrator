@@ -2,7 +2,7 @@ import type { heartbeatRuns } from "@cockpit-orchestrator/db";
 import { hasWorkspaceRestoreFailure } from "@cockpit-orchestrator/shared";
 
 export const LEGACY_WORKSPACE_RECOVERY_KEY = "workspaceRestoreRecovery";
-export const LEGACY_WORKSPACE_RECOVERY_SCHEMA = "paperclip.workspace-restore-recovery.v1";
+export const LEGACY_WORKSPACE_RECOVERY_SCHEMA = "orchestrator.workspace-restore-recovery.v1";
 
 /** The admitted external contract can prohibit workspace access even though its
  * managed Runner has a synchronization descriptor for durable recovery. That

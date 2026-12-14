@@ -222,7 +222,7 @@ describe("issue document revision routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: issueId,
       companyId,
-      identifier: "PAP-881",
+      identifier: "ORC-881",
       title: "Document revisions",
       status: "in_progress",
     });
@@ -364,7 +364,7 @@ describe("issue document revision routes", () => {
     mockIssueService.getById.mockResolvedValueOnce({
       id: issueId,
       companyId,
-      identifier: "PAP-881",
+      identifier: "ORC-881",
       title: "Document revisions",
       status: "todo",
       assigneeAgentId: "agent-1",

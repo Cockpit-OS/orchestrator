@@ -23,8 +23,8 @@ function sanitizedRun() {
     disposition: cell.disposition, passed: true, checks: Object.entries(expected.checks).map(([id, kind]) => ({ id, kind, passed: true })) };
   const artifact = { schema: "orchestrator-runner/eval-session-artifact/v1", attemptId: cell.finalAttemptId,
     requestedModel: contract.model, provider: contract.provider, driver: contract.driver,
-    publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" }, privateExtra: "PRIVATE-SECRET" };
-  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+    publication: { schema: "orchestrator.runner-protocol-eval.public-chat/v1" }, privateExtra: "PRIVATE-SECRET" };
+  const campaign = { schema: "orchestrator.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
     evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
   return { cell, score, artifact, campaign };
 }
@@ -92,7 +92,7 @@ test("exports the production sanitizer output as closed TestOps files under a co
 function catalog() {
   const roster = { rosterId: contract.rosterId, model: contract.model, provider: contract.provider,
     driver: contract.driver, cases: contract.cases.map(row => row.caseId) };
-  return { schema: "paperclip.runner-protocol-eval.catalog/v1", source: { orchestratorSha: context.sourceSha, evalsSha: context.evalsSha },
+  return { schema: "orchestrator.runner-protocol-eval.catalog/v1", source: { orchestratorSha: context.sourceSha, evalsSha: context.evalsSha },
     rosters: [roster], cells: roster.cases.map(caseId => ({ rosterId: roster.rosterId, caseId })), selection: { kind: "subset" } };
 }
 
@@ -205,10 +205,10 @@ test("only current-run successful behavioral evidence becomes a pass", () => {
   const expected = selected.cases[0];
   const cell = { rosterId: contract.rosterId, caseId: expected.caseId, model: contract.model, provider: contract.provider,
     driver: contract.driver, finalAttemptId: "attempt-1", disposition: "passed", passed: true };
-  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+  const campaign = { schema: "orchestrator.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
     evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
   const payload = { attemptId: "attempt-1", caseId: expected.caseId, disposition: "passed", passed: true,
-    publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" },
+    publication: { schema: "orchestrator.runner-protocol-eval.public-chat/v1" },
     checks: Object.entries(expected.checks).map(([id, kind]) => ({ id, kind, passed: true })) };
   const payloads = new Map([["attempt-1", payload]]);
   assert.equal(projectResults({ selection: selected, campaign, payloads })[0].result.status, "passed");
@@ -224,7 +224,7 @@ test("only current-run successful behavioral evidence becomes a pass", () => {
   payload.passed = true;
   cell.usage = { inputTokens: 10, unexpected: "PRIVATE-SECRET" };
   const projected = projectResults({ selection: selected, campaign, payloads })[0];
-  assert.equal(projected.evidence.schema, "paperclip.runner-protocol-testops-evidence/v1");
+  assert.equal(projected.evidence.schema, "orchestrator.runner-protocol-testops-evidence/v1");
   assert.deepEqual(projected.evidence.usage, { inputTokens: 10 });
   assert.ok(!JSON.stringify(projected).includes("PRIVATE-SECRET"));
   payload.checks[0].id = "PRIVATE-SECRET";
@@ -253,10 +253,10 @@ test("preserves real behavior failures and infrastructure failures", () => {
   for (const [disposition, status] of [["behavior_failure", "failed"], ["infrastructure_failure", "broken"]]) {
     const cell = { rosterId: contract.rosterId, caseId: selected.cases[0].caseId, model: contract.model, provider: contract.provider,
       driver: contract.driver, finalAttemptId: "attempt-1", disposition, passed: false };
-    const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+    const campaign = { schema: "orchestrator.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
       evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
     const payload = { attemptId: "attempt-1", caseId: cell.caseId, disposition, passed: false,
-      publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" },
+      publication: { schema: "orchestrator.runner-protocol-eval.public-chat/v1" },
       checks: Object.entries(selected.cases[0].checks).map(([id, kind]) => ({ id, kind, passed: false })) };
     assert.equal(projectResults({ selection: selected, campaign, payloads: new Map([["attempt-1", payload]]) })[0].result.status, status);
   }

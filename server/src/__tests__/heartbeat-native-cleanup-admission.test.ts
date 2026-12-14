@@ -218,7 +218,7 @@ suite("native terminal-run cleanup admission", () => {
         runId = context.runId;
         const [run] = await db.update(heartbeatRuns).set({ runtimeMode: "native", runtimeModeResolvedAt: null }).where(eq(heartbeatRuns.id, runId)).returning();
         await prepareNativeHeartbeatRun({ db, run, issue: { id: issueId, title: "Recover startup", description: null }, environmentLeaseId: leaseId });
-        await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } }).where(eq(agents.id, agentId));
+        await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } }).where(eq(agents.id, agentId));
         await db.update(issues).set({ executionRunId: runId }).where(eq(issues.id, issueId));
         await db.insert(nativeRunFinalizations).values({ runId, companyId, issueId, phase: "observed", attempt: 1,
           controllerGeneration: 1, leaseOwner, leaseExpiresAt: new Date(Date.now() - 1_000) });

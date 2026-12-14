@@ -1,7 +1,7 @@
 # Native-controller recovery during webserver upgrades
 
 Date: 2026-10-30. Status: implementation delivered; final qualification is tracked
-in [PR #18343](https://github.com/paperclipai/paperclip/pull/18343).
+in PR #18343.
 Source inspected: `0c70cedce9a803bdc201324528abb35e423e7cd0` in the current task worktree.
 
 ## Goal and finish line
@@ -490,7 +490,7 @@ confirmed the original restricted run's `listen EPERM` cause.
 
 ### Rebased review and qualification follow-up
 
-Draft implementation: https://github.com/paperclipai/paperclip/pull/18343.
+Draft implementation: upstream #18343.
 At rebased head `3aa90fbf0b5553ffa66a9cdc0fb153f348b56d75`, all 66 focused
 persistence/discovery cases and full `pnpm -r typecheck` passed. The PR's general
 server shard found 190 executor unit failures where synthetic IDs and a partial
@@ -578,6 +578,6 @@ phase-specific observations distinguish that boundary from same-contract rollbac
 Earlier strict failures remain retained until that distinction is demonstrated.
 
 The final live, reader, installed-artifact, cleanup and CI outcomes are maintained
-in [PR #18343](https://github.com/paperclipai/paperclip/pull/18343), with their exact
+in PR #18343, with their exact
 revisions and evidence limits. Campaign registration, successful artifact builds
 and this plan entry do not themselves certify that a live journey passed.

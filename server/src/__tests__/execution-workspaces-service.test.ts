@@ -421,8 +421,8 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-terminal-${randomUUID()}`);
     tempDirs.add(repoRoot);
     tempDirs.add(worktreePath);
-    await runGit(repoRoot, ["branch", "PAP-16015-delivery"]);
-    await runGit(repoRoot, ["worktree", "add", worktreePath, "PAP-16015-delivery"]);
+    await runGit(repoRoot, ["branch", "ORC-16015-delivery"]);
+    await runGit(repoRoot, ["worktree", "add", worktreePath, "ORC-16015-delivery"]);
     await fs.writeFile(path.join(worktreePath, "delivered.txt"), "delivered\n", "utf8");
     await runGit(worktreePath, ["add", "delivered.txt"]);
     await runGit(worktreePath, ["commit", "-m", "Delivered change"]);
@@ -452,7 +452,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       providerType: "git_worktree",
       repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
       baseRef: "main",
-      branchName: "PAP-16015-delivery",
+      branchName: "ORC-16015-delivery",
     });
     await db.insert(issues).values({
       id: sourceIssueId,
@@ -495,7 +495,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     }
     pullRequestDetailsByKey.set(`${companyId}:10623`, {
       state: "merged",
-      headRef: "PAP-16015-delivery",
+      headRef: "ORC-16015-delivery",
       headSha,
     });
     pullRequestDetailsByKey.set(`${companyId}:10624`, {
@@ -640,7 +640,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const seed = await seedTerminalWorkspace();
     const service = executionWorkspaceService(db, {
       workspaceReaperCooldownDays: 0, terminalWorkspaceInspectionBackoffMs: 300_000,
-      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "PAP-16015-delivery", headSha: seed.headSha }),
+      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "ORC-16015-delivery", headSha: seed.headSha }),
     });
     expect(await service.sweepTerminalWorkspaces()).toMatchObject({ archived: 0, skippedUndelivered: 1 });
     const unsubscribe = subscribeDatabaseWork(db, DELIVERY_QUEUES.terminalWorkspaces, (event, hints) => {
@@ -660,7 +660,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const seed = await seedTerminalWorkspace();
     const service = executionWorkspaceService(db, {
       workspaceReaperCooldownDays: 0,
-      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "PAP-16015-delivery", headSha: seed.headSha }),
+      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "ORC-16015-delivery", headSha: seed.headSha }),
     });
     expect(await service.sweepTerminalWorkspaces(1)).toMatchObject({ checked: 1, skippedUndelivered: 1 });
     await workProductService(db).createForIssue(seed.sourceIssueId, seed.companyId, {
@@ -682,7 +682,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       .where(eq(executionWorkspaces.id, seed.executionWorkspaceId));
     const service = executionWorkspaceService(db, {
       workspaceReaperCooldownDays: 0,
-      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "PAP-16015-delivery", headSha: seed.headSha }),
+      resolvePullRequestDetails: async () => ({ state: "merged", headRef: "ORC-16015-delivery", headSha: seed.headSha }),
     });
     const original = db.select.bind(db);
     let fail = true;
@@ -736,7 +736,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       providerType: "git_worktree",
       baseRef: "main",
       repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
-      branchName: "PAP-16015-delivery",
+      branchName: "ORC-16015-delivery",
     }).where(eq(executionWorkspaces.id, seeded.executionWorkspaceId));
     await db.insert(issueWorkProducts).values({
       companyId: seeded.companyId,
@@ -2256,11 +2256,11 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       .where(eq(executionWorkspaces.id, seeded.executionWorkspaceId));
 
     expect(commitFailure).toContain("index.lock");
-    expect(refUpdateFailure).toMatch(/HEAD\.lock|refs\/heads\/PAP-16015-delivery\.lock/);
+    expect(refUpdateFailure).toMatch(/HEAD\.lock|refs\/heads\/ORC-16015-delivery\.lock/);
     expect(sweep).toMatchObject({ archived: 1, cleanupFailed: 0 });
     expect(workspace).toMatchObject({ status: "archived", cleanupReason: "issue_terminal" });
     await expect(fs.access(seeded.worktreePath)).rejects.toThrow();
-    expect(await readGit(seeded.repoRoot, ["branch", "--list", "PAP-16015-delivery"])).toBeNull();
+    expect(await readGit(seeded.repoRoot, ["branch", "--list", "ORC-16015-delivery"])).toBeNull();
   });
 
   it("does not treat a descendant PR on the shared workspace as parent delivery evidence", async () => {
@@ -2354,7 +2354,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2427,7 +2427,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2553,7 +2553,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2650,7 +2650,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2747,7 +2747,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2761,7 +2761,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       companyId,
       projectId,
       title: "Source task",
-      identifier: "PAP-123",
+      identifier: "ORC-123",
       status: "blocked",
       priority: "medium",
     });
@@ -2855,7 +2855,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2869,7 +2869,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       companyId,
       projectId,
       title: "Source task",
-      identifier: "PAP-124",
+      identifier: "ORC-124",
       status: "blocked",
       priority: "medium",
     });
@@ -2922,7 +2922,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2936,7 +2936,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       companyId,
       projectId,
       title: "Source task",
-      identifier: "PAP-125",
+      identifier: "ORC-125",
       status: "blocked",
       priority: "medium",
     });
@@ -2981,7 +2981,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -2995,7 +2995,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       companyId,
       projectId,
       title: "Source task",
-      identifier: "PAP-126",
+      identifier: "ORC-126",
       status: "blocked",
       priority: "medium",
     });
@@ -3046,7 +3046,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await insertActiveCodexCoder(agentId, companyId);
@@ -3070,7 +3070,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       projectId,
       projectWorkspaceId,
       title: "Source task",
-      identifier: "PAP-124",
+      identifier: "ORC-124",
       status: "blocked",
       priority: "medium",
       assigneeAgentId: agentId,
@@ -3097,7 +3097,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       fingerprint,
     });
     expect(result.rescueRef).toMatchObject({
-      branchName: expect.stringMatching(/^orchestrator\/rescue\/PAP-124\/\d{8}T\d{6}Z$/),
+      branchName: expect.stringMatching(/^orchestrator\/rescue\/ORC-124\/\d{8}T\d{6}Z$/),
       fileCount: 2,
     });
     expect(result.restoredSourceIssue).toMatchObject({
@@ -3167,7 +3167,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -3181,7 +3181,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       companyId,
       projectId,
       title: "Source task",
-      identifier: "PAP-125",
+      identifier: "ORC-125",
       status: "blocked",
       priority: "medium",
     });
@@ -3271,7 +3271,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(agents).values([
@@ -3318,7 +3318,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       projectId,
       projectWorkspaceId,
       title: "Source task awaiting review",
-      identifier: "PAP-125",
+      identifier: "ORC-125",
       status: "blocked",
       priority: "medium",
       assigneeAgentId: coderAgentId,
@@ -3385,13 +3385,13 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it.each([
     {
       claimantLabel: "active",
-      claimantIssueIdentifier: "PAP-126",
+      claimantIssueIdentifier: "ORC-126",
       claimantHasActiveRun: true,
       expectedReason: "active run",
     },
     {
       claimantLabel: "idle",
-      claimantIssueIdentifier: "PAP-127",
+      claimantIssueIdentifier: "ORC-127",
       claimantHasActiveRun: false,
       expectedReason: "no active run",
     },
@@ -3423,7 +3423,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       await db.insert(companies).values({
         id: companyId,
         name: "Orchestrator",
-        issuePrefix: "PAP",
+        issuePrefix: "ORC",
         requireBoardApprovalForNewAgents: false,
       });
       await insertActiveCodexCoder(agentId, companyId);
@@ -3459,7 +3459,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
           projectId,
           projectWorkspaceId,
           title: "Source task",
-          identifier: "PAP-125",
+          identifier: "ORC-125",
           status: "blocked",
           priority: "medium",
           assigneeAgentId: agentId,
@@ -3580,7 +3580,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -3658,7 +3658,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -3736,7 +3736,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -3833,7 +3833,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -3919,7 +3919,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4041,7 +4041,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4234,7 +4234,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4298,7 +4298,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4390,7 +4390,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4555,7 +4555,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({
@@ -4728,7 +4728,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       {
         id: companyId,
         name: "Orchestrator",
-        issuePrefix: "PAP",
+        issuePrefix: "ORC",
         requireBoardApprovalForNewAgents: false,
       },
       {
@@ -4877,7 +4877,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         title: `Linked issue ${index + 1}`,
         status: "todo",
         priority: "medium",
-        identifier: `PAP-${index + 1}`,
+        identifier: `ORC-${index + 1}`,
         executionWorkspaceId: workspaceAId,
         updatedAt: new Date(`2026-06-03T09:0${index}:00.000Z`),
       })),
@@ -4948,7 +4948,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values([
@@ -5043,7 +5043,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(projects).values({

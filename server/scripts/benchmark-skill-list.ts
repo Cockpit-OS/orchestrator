@@ -121,7 +121,7 @@ try {
   for (let i = 0; i < 40; i++) await lifecycle.requestHire(companyId, {
     name: `Reader ${i}`, adapterType: "process", status: i === 39 ? "terminated" : "paused",
     adapterConfig: { instructions: "Synthetic agent context. ".repeat(2600),
-      paperclipSkillSync: { desiredSkills: [skills[i % 155]!.key, { key: skills[(i + 1) % 155]!.id, versionId: null }] } },
+      orchestratorSkillSync: { desiredSkills: [skills[i % 155]!.key, { key: skills[(i + 1) % 155]!.id, versionId: null }] } },
     runtimeConfig: { unused: "runtime ".repeat(1000) }, metadata: { unused: "metadata ".repeat(1000) },
   }, { runnerResolved: true });
   await companySkillService(db).list(companyId);

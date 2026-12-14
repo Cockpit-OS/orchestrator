@@ -134,7 +134,7 @@ function makeIssue(status: "todo" | "done") {
     assigneeAgentId: "agent-1",
     assigneeUserId: null,
     createdByUserId: "local-board",
-    identifier: "PAP-1018",
+    identifier: "ORC-1018",
     title: "Telemetry test",
   };
 }

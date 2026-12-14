@@ -73,7 +73,7 @@ function origin(events: readonly unknown[], scope: ActiveStopScope, bootstrap?: 
   const created = rows.filter(x => x.event.eventType === "runtime_request.created");
   fail(permission && created.length === 1, "one durable native card required");
   const request = rec(rec(created[0]!.event.payload).request), p = permission.event;
-  fail(request.schema === "paperclip.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval"
+  fail(request.schema === "orchestrator.runtime_request.v2" && request.type === "permission" && request.requestKind === "permission_approval"
     && request.status === "pending" && request.requestId === notice.requestId && request.turnId === notice.turnId
     && rec(request.details).toolCallId === notice.toolCallId && hasAcpxNativeOrigin(request.origin, scope.provider, "session/request_permission")
     && id(p.normalizedSessionId) && p.turnId === notice.turnId && created[0]!.event.turnId === notice.turnId

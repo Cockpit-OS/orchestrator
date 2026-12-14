@@ -644,7 +644,7 @@ test.describe("Onboarding wizard", () => {
     const setup = await setupResponse.json();
     expect(setup).toMatchObject({ id: setupAgentId, name: "Ada", pauseReason: "setup" });
     const resumedSelection = { ...savedSelection, setupAgentId,
-      runner: setup.adapterType === "paperclip_runner" ? "orchestrator" : "legacy" };
+      runner: setup.adapterType === "orchestrator_runner" ? "orchestrator" : "legacy" };
     const assertResumedLogin = async () => {
       await expect(page.getByRole("heading", { name: "Connect a model", exact: true })).toBeVisible({ timeout: 15_000 });
       await expect(page.getByTestId("onboarding-wizard").getByText("Ada", { exact: true })).toBeVisible();
@@ -771,7 +771,7 @@ test.describe("Onboarding wizard", () => {
       await expect(page.getByRole("heading", { name: "Connect a model", exact: true })).toBeVisible();
       expect(new URL(page.url()).searchParams.get("setupAgentId")).toBe(setup.id);
       const saved = await (await page.request.get(`/api/agents/${setup.id}?companyId=${company.id}`)).json();
-      expect(saved).toMatchObject({ id: setup.id, adapterType: "paperclip_runner", pauseReason: "setup",
+      expect(saved).toMatchObject({ id: setup.id, adapterType: "orchestrator_runner", pauseReason: "setup",
         adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "grok-4.7" }, metadata: { setupAdapterPending: false } });
     } finally {
       await page.request.patch("/api/instance/settings/experimental", { data: { enableNativeRunner: previous.enableNativeRunner === true } });

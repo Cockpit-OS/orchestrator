@@ -1341,7 +1341,7 @@ All endpoints are under `/api` and return JSON.
 - `PATCH /companies/:companyId/branding`
 - `POST /companies/:companyId/archive`
 
-On a Orchestrator Cloud-managed instance, `POST /companies` returns `403` with
+On an Orchestrator Cloud-managed instance, `POST /companies` returns `403` with
 code `cloud_managed`; the trusted-header provisioning path and company import
 routes remain the only company-creation paths there.
 
@@ -1663,7 +1663,7 @@ restrictions and execution-target network denials remain effective.
 
 ### Experimental personal Muse Runner provider
 
-The `paperclip_runner` adapter can select `provider: "muse"` behind the default-off
+The `orchestrator_runner` adapter can select `provider: "muse"` behind the default-off
 Muse and native Runner gates. This connects personal Meta Muse through a
 company- and named-agent-bound receiver, distinct from human-authorized MCP.
 Pairing, detector contact, and a verified background reply are separate setup

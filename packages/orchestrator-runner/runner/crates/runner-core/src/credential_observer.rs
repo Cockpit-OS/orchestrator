@@ -18,7 +18,7 @@ use crate::durable::{
 };
 
 const STATE_FILE: &str = "credential-observer-state.json";
-const SCHEMA: &str = "paperclip.runner.credential-observer.v1";
+const SCHEMA: &str = "orchestrator.runner.credential-observer.v1";
 const MAX_BYTES: u64 = 256 * 1024;
 const MAX_REVISION: u64 = 9_007_199_254_740_991;
 const SCAN_INTERVAL: Duration = Duration::from_secs(1);
@@ -90,7 +90,7 @@ impl CredentialObserver {
             .map_err(|_| observer_error("state is malformed"))?;
         let valid_digest =
             |value: &str| value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit());
-        if state.schema != SCHEMA
+        if (state.schema != SCHEMA)
             || state.session_id != self.session_id
             || !matches!(state.provider.as_str(), "codex" | "grok")
             || !state.path.is_absolute()

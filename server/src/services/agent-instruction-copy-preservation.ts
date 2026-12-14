@@ -10,7 +10,7 @@ export async function hasUnsettledLocalInstructionCopies(db: Pick<Db, "select">,
     scope?.agentId ? eq(copies.agentId, scope.agentId) : undefined,
     eq(copies.location, "local"), notInArray(copies.state, ["saved", "unchanged", "resolved", "superseded"]),
     not(and(eq(copies.state, "unavailable"), isNotNull(copies.processStoppedAt),
-      sql`coalesce(${copies.receipt}->>'schema', '') = 'paperclip.agent-files.v1'`,
+      sql`coalesce(${copies.receipt}->>'schema', '') = 'orchestrator.agent-files.v1'`,
       sql`coalesce(${copies.receipt}->>'cleanupPending', '') = 'false'`)!),
   )).limit(1)).length > 0;
 }

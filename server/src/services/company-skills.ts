@@ -327,10 +327,10 @@ function assertImportedSkillSourceAllowed(skill: ImportedSkill) {
 }
 
 function assertImportedSkillKeyAllowed(skill: ImportedSkill) {
-  if (!skill.key.startsWith("Cockpit-OS/orchestrator/")) return;
+  if (!skill.key.startsWith("cockpit-os/orchestrator/")) return;
   const metadata = isPlainRecord(skill.metadata) ? skill.metadata : null;
   const sourceKind = asString(metadata?.sourceKind);
-  if (sourceKind === "paperclip_bundled") return;
+  if (sourceKind === "orchestrator_bundled") return;
   throw unprocessable(
     `Reserved Orchestrator skill key "${skill.key}" cannot be imported from unbundled sources.`,
     {
@@ -628,7 +628,7 @@ function uniqueImportedSkillKey(companyId: string, baseSlug: string, usedKeys: S
 }
 
 export function buildSkillRuntimeName(key: string, slug: string) {
-  if (key.startsWith("Cockpit-OS/orchestrator/")) return slug;
+  if (key.startsWith("cockpit-os/orchestrator/")) return slug;
   return `${slug}--${hashSkillValue(key)}`;
 }
 
@@ -697,7 +697,7 @@ function deriveCanonicalSkillKey(
   if (explicitKey) return explicitKey;
 
   const sourceKind = asString(metadata?.sourceKind);
-  if (sourceKind === "paperclip_bundled") {
+  if (sourceKind === "orchestrator_bundled") {
     return `cockpit-os/orchestrator/${slug}`;
   }
 
@@ -1052,10 +1052,10 @@ function deriveImportedSkillSource(
         : null);
     const [owner, repoName] = (repo ?? "").split("/");
     if (repo && owner && repoName) {
-      const sourceKind = owner === "cockpit-orchestrator"
+      const sourceKind = owner === "Cockpit-OS"
         && repoName === "orchestrator"
-        && canonicalKey?.startsWith("Cockpit-OS/orchestrator/")
-        ? "paperclip_bundled"
+        && canonicalKey?.startsWith("cockpit-os/orchestrator/")
+        ? "orchestrator_bundled"
         : "github";
       return {
         sourceType: "github",
@@ -1356,7 +1356,7 @@ function stableJsonEqual(left: unknown, right: unknown) {
 }
 
 function isOrchestratorBundledSkillKey(key: string) {
-  return key.startsWith("Cockpit-OS/orchestrator/");
+  return key.startsWith("cockpit-os/orchestrator/");
 }
 
 function orchestratorBundledFolderCategory(key: string, metadata?: unknown) {
@@ -1365,7 +1365,7 @@ function orchestratorBundledFolderCategory(key: string, metadata?: unknown) {
     return keyParts[2];
   }
   if (isOrchestratorBundledSkillKey(key)) return "orchestrator-core";
-  if (isPlainRecord(metadata) && asString(metadata.sourceKind) === "paperclip_bundled") {
+  if (isPlainRecord(metadata) && asString(metadata.sourceKind) === "orchestrator_bundled") {
     return "orchestrator-core";
   }
   return null;
@@ -1386,14 +1386,14 @@ function stripDerivedOrchestratorBundledMetadata(key: string, metadata: unknown)
 
   const out = { ...comparable };
   if (out.skillKey === key) delete out.skillKey;
-  if (out.sourceKind === "paperclip_bundled") delete out.sourceKind;
+  if (out.sourceKind === "orchestrator_bundled") delete out.sourceKind;
   delete out.missingSource;
   return out;
 }
 
 function importedSkillMetadataEqual(existing: CompanySkill, values: ImportedSkillPersistValues) {
   const incomingMetadata = isPlainRecord(values.metadata) ? values.metadata : null;
-  if (isOrchestratorBundledSkillKey(values.key) && asString(incomingMetadata?.sourceKind) === "paperclip_bundled") {
+  if (isOrchestratorBundledSkillKey(values.key) && asString(incomingMetadata?.sourceKind) === "orchestrator_bundled") {
     return JSON.stringify(stripDerivedOrchestratorBundledMetadata(existing.key, existing.metadata))
       === JSON.stringify(stripDerivedOrchestratorBundledMetadata(values.key, values.metadata));
   }
@@ -2739,7 +2739,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
     editable: true, editableReason: null, sourceLabel: "Orchestrator", sourceBadge: "orchestrator", sourcePath: null,
   };
   const localSkillDir = normalizeSkillDirectory(skill);
-  if (metadata.sourceKind === "paperclip_bundled") {
+  if (metadata.sourceKind === "orchestrator_bundled") {
     return {
       editable: false,
       editableReason: "Bundled Orchestrator skills are read-only.",
@@ -3062,7 +3062,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     const firstTaskSkill = await readLocalSkillImportFromDirectory(
       companyId,
       fileURLToPath(new URL("../onboarding-assets/first-task/skills/first-task/", import.meta.url)),
-      { metadata: { sourceKind: "paperclip_bundled" } },
+      { metadata: { sourceKind: "orchestrator_bundled" } },
     );
     for (const skillsRoot of resolveBundledSkillsRoot()) {
       const stats = await fs.stat(skillsRoot).catch(() => null);
@@ -3074,12 +3074,12 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
             ...skill,
             metadata: {
               ...(skill.metadata ?? {}),
-              sourceKind: "paperclip_bundled",
+              sourceKind: "orchestrator_bundled",
             },
           }),
           metadata: {
             ...(skill.metadata ?? {}),
-            sourceKind: "paperclip_bundled",
+            sourceKind: "orchestrator_bundled",
           },
         })))
         .catch(() => [] as ImportedSkill[]);
@@ -3223,7 +3223,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     for (const skill of skills) {
       if (skill.sourceType !== "local_path") continue;
       if (asString(skill.metadata?.sourceKind) === "managed_local") continue;
-      if (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled") continue;
+      if (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "orchestrator_bundled") continue;
 
       if (!missingIds.has(skill.id)) {
         const metadata = getMissingSourceMarker(skill.metadata)
@@ -3366,11 +3366,11 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         : new Set([query.folderId]);
     }
     const agentRows = await db.select({
-      desiredSkills: sql<unknown>`${agentsTable.adapterConfig}->'paperclipSkillSync'->'desiredSkills'`,
+      desiredSkills: sql<unknown>`${agentsTable.adapterConfig}->'orchestratorSkillSync'->'desiredSkills'`,
     }).from(agentsTable).where(and(eq(agentsTable.companyId, companyId), ne(agentsTable.status, "terminated")));
     const attachedAgentCounts = new Map<string, number>();
     for (const agent of agentRows) {
-      for (const key of resolveDesiredSkillKeys(rows, { paperclipSkillSync: { desiredSkills: agent.desiredSkills } })) {
+      for (const key of resolveDesiredSkillKeys(rows, { orchestratorSkillSync: { desiredSkills: agent.desiredSkills } })) {
         attachedAgentCounts.set(key, (attachedAgentCounts.get(key) ?? 0) + 1);
       }
     }
@@ -3585,7 +3585,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
 
   async function auditSkillContents(skill: CompanySkill): Promise<CompanySkillAuditResult> {
     const companyId = skill.companyId;
-    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "paperclip_bundled")) {
+    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "orchestrator_bundled")) {
       const versionId = skill.currentVersionId;
       return withSkillVersionCacheLock(db, companyId, async () => {
         const version = await readVersionMetadata(companyId, skill.id, versionId);
@@ -3711,7 +3711,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     companyId: string,
     skill: CompanySkill,
   ): Promise<CompanySkillVersionFileInventoryEntry[]> {
-    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "paperclip_bundled")) {
+    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "orchestrator_bundled")) {
       const version = await getCurrentVersion(skill);
       if (!version) throw notFound("Skill version not found");
       return runtimeVersionInventory(companyId, version);
@@ -4465,7 +4465,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
 
   async function readLoadedSkillFile(skill: CompanySkill, relativePath: string): Promise<CompanySkillFileDetail> {
     const normalizedPath = normalizePortablePath(relativePath || "SKILL.md");
-    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "paperclip_bundled")) {
+    if (skill.currentVersionId && (skill.sourceType !== "local_path" || skill.metadata?.skillSourceId || skill.metadata?.sourceKind === "orchestrator_bundled")) {
       const version = await readVersionMetadata(skill.companyId, skill.id, skill.currentVersionId);
       let file: CompanySkillVersionFileInventoryEntry | undefined;
       if (version) {
@@ -5415,7 +5415,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
 
         const existingBundledBySlug = acceptedSkills.find((skill) => (
           skill.slug === nextSkill.slug
-          && (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled")
+          && (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "orchestrator_bundled")
         )) ?? null;
         if (existingBundledBySlug) {
           candidates.push({
@@ -5995,7 +5995,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     options: RuntimeSkillEntryOptions,
   ): Promise<RuntimeSkillSourceResolution | null> {
     const selectedVersionId = options.versionSelections?.get(skill.key)
-      ?? (options.snapshotLatest || skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "paperclip_bundled" || (skill.metadata?.skillSourceId && skill.metadata?.snapshotHash) || skill.accessSourceId ? skill.currentVersionId : null);
+      ?? (options.snapshotLatest || skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "orchestrator_bundled" || (skill.metadata?.skillSourceId && skill.metadata?.snapshotHash) || skill.accessSourceId ? skill.currentVersionId : null);
     if (selectedVersionId) {
       const versionPath = path.resolve(resolveManagedSkillsRoot(companyId), "__versions__", skill.id, selectedVersionId);
       const version = await measureRunPhase("skills.version.read", () => readVersionMetadata(companyId, skill.id, selectedVersionId));
@@ -6036,7 +6036,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       }
     }
 
-    if (skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "paperclip_bundled") {
+    if (skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "orchestrator_bundled") {
       return { status: "missing", source: resolveRuntimeSkillMaterializedPath(companyId, skill),
         detail: "This installation has no committed version. Complete legacy conversion before execution." };
     }
@@ -6170,7 +6170,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       let installedResolution: RuntimeSkillSourceResolution | null = null;
       const unpinned = !options.versionSelections?.get(skill.key);
       const installedDirectory = options.snapshotLatest && unpinned && skill.sourceType === "local_path"
-        && skill.metadata?.sourceKind !== "paperclip_bundled"
+        && skill.metadata?.sourceKind !== "orchestrator_bundled"
         ? await resolveExistingSkillDirectory(normalizeSkillDirectory(skill)) : null;
       const installedVersion = installedDirectory && skill.currentVersionId
         ? await readVersionMetadata(companyId, skill.id, skill.currentVersionId) : null;
@@ -6180,7 +6180,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         && skillVersionUsesWholePackage(installedVersion, installedManifest)
         ? await verifyFileManifest(installedDirectory, installedManifest.files)
         : false;
-      if (skill.sourceType === "local_path" && skill.metadata?.sourceKind !== "paperclip_bundled"
+      if (skill.sourceType === "local_path" && skill.metadata?.sourceKind !== "orchestrator_bundled"
         && !installedUnchanged && options.snapshotLatest && unpinned && (!skill.currentVersionId || installedDirectory)) {
         // Capture installed bytes only. Older remote imports can have no
         // version yet; execution must not fetch their missing files upstream.
@@ -6204,7 +6204,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         } else installedResolution = installed;
       }
       const versionId = options.versionSelections?.get(skill.key)
-        ?? (options.snapshotLatest || skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "paperclip_bundled" || skill.accessSourceId ? skill.currentVersionId : null);
+        ?? (options.snapshotLatest || skill.sourceType !== "local_path" || skill.metadata?.sourceKind === "orchestrator_bundled" || skill.accessSourceId ? skill.currentVersionId : null);
       if (skill.sourceType === "managed" && !versionId) throw unprocessable("Managed skill has no committed version.");
       selected.push({ skill, installedResolution, selection: {
         companyId, skillId: skill.id, key: skill.key, runtimeName: buildSkillRuntimeName(skill.key, skill.slug),
@@ -6392,15 +6392,15 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       const incomingOwner = asString(incomingMeta.owner);
       const incomingRepo = asString(incomingMeta.repo);
       const incomingKind = asString(incomingMeta.sourceKind);
-      if (existing?.currentVersionId && incomingKind === "paperclip_bundled") {
+      if (existing?.currentVersionId && incomingKind === "orchestrator_bundled") {
         out.push(existing);
         continue;
       }
       if (
         existing
-        && existingMeta.sourceKind === "paperclip_bundled"
+        && existingMeta.sourceKind === "orchestrator_bundled"
         && incomingKind === "github"
-        && incomingOwner === "cockpit-orchestrator"
+        && incomingOwner === "Cockpit-OS"
         && incomingRepo === "orchestrator"
       ) {
         out.push(existing);
@@ -6450,7 +6450,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         metadata,
         updatedAt: new Date(),
       };
-      const files = options.snapshots?.get(skill.key) ?? (incomingKind === "paperclip_bundled" && skill.sourceLocator
+      const files = options.snapshots?.get(skill.key) ?? (incomingKind === "orchestrator_bundled" && skill.sourceLocator
         ? await collectVersionFileInventoryFromDirectory(normalizeSourceLocatorDirectory(skill.sourceLocator)!) : undefined);
       if (files) {
         const candidate = await managedContent.prepare(companyId, files);
@@ -6820,8 +6820,8 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       model: asString(adapterConfig.model) ?? asString(runtimeConfig.model) ?? null,
       adapterConfig,
       runtimeConfig,
-      assignedSkills: isPlainRecord(adapterConfig.paperclipSkillSync)
-        ? adapterConfig.paperclipSkillSync
+      assignedSkills: isPlainRecord(adapterConfig.orchestratorSkillSync)
+        ? adapterConfig.orchestratorSkillSync
         : null,
       instructionsRef:
         asString(adapterConfig.instructionsFilePath) ??

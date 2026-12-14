@@ -31,11 +31,11 @@ approval. See [the adapter runbook](../openai-dot-runner.md).
 
 ## 1. Recommendation
 
-Add **OpenAI Dot** as a provider of the existing `paperclip_runner` adapter:
+Add **OpenAI Dot** as a provider of the existing `orchestrator_runner` adapter:
 
 ```json
 {
-  "adapterType": "paperclip_runner",
+  "adapterType": "orchestrator_runner",
   "adapterConfig": {
     "provider": "openai_dot",
     "dotBindingId": "<server-owned binding>",
@@ -50,7 +50,7 @@ PRP lifecycle. Orchestrator owns connection authorization, durable mailboxes,
 admission, tool effects, budgets, approvals, and final task disposition.
 
 The implementation is a new Runner provider, not a new legacy `execute()`
-adapter. Keep `paperclip_runner` in the server/UI/CLI registries. The older
+adapter. Keep `orchestrator_runner` in the server/UI/CLI registries. The older
 `create-agent-adapter` skill remains useful for configuration, diagnostics and
 cross-surface consistency; its process-spawning package recipe does not define
 this provider's execution architecture.
@@ -82,7 +82,7 @@ the added migration replay check. Full workspace typecheck/build and token
 gates passed. Runner recovery verification passed 123 tests and the Rust
 workspace passed 318 library tests. The local full repository attempt was
 stopped after 2 hours 47 minutes when review fixes made it stale. Final branch
-CI and review are tracked in [PR #15402](https://github.com/paperclipai/paperclip/pull/15402);
+CI and review are tracked in PR #15402;
 the adapter runbook records verification limits.
 
 The other gateway chat's subsequent assistant-tool expansion is still separate

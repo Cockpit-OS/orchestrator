@@ -124,7 +124,7 @@ Branch: `codex/chat-channel-provider-messages`. The user authorized publishing
 this slice to `Cockpit-OS/orchestrator`; subsequent extractions are not part of
 this PR.
 
-Review and final verification: [PR #15823](https://github.com/paperclipai/paperclip/pull/15823).
+Review and final verification: PR #15823.
 
 ## Authorized stacked continuation
 

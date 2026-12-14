@@ -2070,7 +2070,7 @@ describe("OpenCodeServerDriver", () => {
     }
     expect(requestEvent?.payload).toMatchObject({
       request: {
-        schema: "paperclip.runtime_request.v2",
+        schema: "orchestrator.runtime_request.v2",
         requestKind: "runtime",
         type: "input",
         input: {
@@ -2212,7 +2212,7 @@ describe("OpenCodeServerDriver", () => {
         replayAllowed: false,
         requestType: "input",
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestId: "question-native-1",
           type: "input",
         },

@@ -83,7 +83,7 @@
       "eventType": "turn.submitted",
       "payload": {
         "prpEvent": {
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "schemaVersion": 1,
           "sourceKind": "runner",
           "eventType": "turn.submitted",
@@ -106,7 +106,7 @@
       "eventType": "turn.started",
       "payload": {
         "prpEvent": {
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "schemaVersion": 1,
           "sourceKind": "runner",
           "eventType": "turn.started",
@@ -130,7 +130,7 @@
       "eventType": "runtime_request.created",
       "payload": {
         "prpEvent": {
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "schemaVersion": 1,
           "sourceKind": "runner",
           "eventType": "runtime_request.created",
@@ -168,7 +168,7 @@
                 "provider": "pi"
               },
               "prompt": "Pi native restart",
-              "schema": "paperclip.runtime_request.v2",
+              "schema": "orchestrator.runtime_request.v2",
               "status": "pending",
               "turnId": "turn",
               "requestId": "request",

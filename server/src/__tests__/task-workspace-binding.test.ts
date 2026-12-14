@@ -744,7 +744,7 @@ const support = await getEmbeddedPostgresTestSupport();
       expect(organized.cwd).toBe(chat.cwd);
       expect(organized.projectId).toBeNull();
       const nativeChatScope = await findNativeChatWorkspaceScope(db, {
-        adapterType: "paperclip_runner", environmentDriver: "local", companyId: f.companyId,
+        adapterType: "orchestrator_runner", environmentDriver: "local", companyId: f.companyId,
         agentId: agent!.id, issueId: chatId, instanceRoot: root,
       });
       expect(nativeChatScope?.projectId).toBeNull();

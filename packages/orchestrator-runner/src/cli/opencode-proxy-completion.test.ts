@@ -7,7 +7,7 @@ const call = { tool: "orchestrator_finish", callId: "call-finish", threadId: "th
 
 describe("OpenCode controller completion feedback", () => {
   it.each(["orchestrator_finish", "orchestrator_block"])("preserves %s identity and exact accepted response text", async tool => {
-    const feedback = "Include [Saved document](/PAP/issues/PAP-1#document-plan) in your final response.";
+    const feedback = "Include [Saved document](/ORC/issues/ORC-1#document-plan) in your final response.";
     const request = vi.fn().mockResolvedValue({ success: true, contentItems: [{ type: "inputText", text: feedback }] });
     await expect(openCodeProxyCompletionFeedback(request)(result, { ...call, tool })).resolves.toBe(feedback);
     expect(request).toHaveBeenCalledExactlyOnceWith("item/tool/call", { ...call, tool, arguments: result }, undefined);

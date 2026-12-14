@@ -184,7 +184,7 @@ try {
   await db.insert(companies).values({ id: companyId, name: "Native preparation benchmark", issuePrefix: "BENCH" });
   if (authenticated) {
     await createAgentLifecycle(db).requestHire(companyId, {
-      id: agentId, name: "Diagnostic reader", adapterType: "paperclip_runner", status: "paused",
+      id: agentId, name: "Diagnostic reader", adapterType: "orchestrator_runner", status: "paused",
     }, { runnerResolved: true });
     await db.insert(authUsers).values({ id: userId, name: "Diagnostic owner", email: `${userId}@example.invalid`, createdAt: new Date(), updatedAt: new Date() });
     await db.insert(companyMemberships).values([
@@ -251,7 +251,7 @@ try {
       if (authenticated) await benchmarkDb.update(heartbeatRuns).set({ contextSnapshot: sql`coalesce(${heartbeatRuns.contextSnapshot}, '{}'::jsonb) || ${JSON.stringify({ skillVersions: Object.fromEntries(selections), skillSelectionSnapshot: true })}::jsonb` }).where(eq(heartbeatRuns.id, runId));
       if (nativeAssets) {
         const started = performance.now();
-        await materializeSelectedSkills({ paperclipSkillSync: { desiredSkills: [...selections.keys()] } }, entries, true);
+        await materializeSelectedSkills({ orchestratorSkillSync: { desiredSkills: [...selections.keys()] } }, entries, true);
         nativeAssetMs = performance.now() - started;
       }
       return entries;

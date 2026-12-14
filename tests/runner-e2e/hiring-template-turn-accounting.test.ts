@@ -262,7 +262,7 @@ it("admits a correlated native finish without forcing Done versus yielded chat d
     for (const event of [start, finish]) Object.assign(event.payload.prpEvent.payload,
       { executionId: "finish", name: "orchestrator_finish", transport: "dynamic" });
     const proposal = { seq: 0, eventType: "run.result.proposed", payload: { prpEvent: {
-      schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", itemId: "finish",
+      schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", itemId: "finish",
       payload: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: disposition },
     } } };
     ledger.events.splice(4, 0, start, proposal as unknown as typeof start, finish);

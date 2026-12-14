@@ -363,7 +363,7 @@ function deriveManifestSkillKey(
   if ((sourceType === "github" || sourceType === "skills_sh" || sourceKind === "github" || sourceKind === "skills_sh") && owner && repo) {
     return `${owner}/${repo}/${slug}`;
   }
-  if (sourceKind === "paperclip_bundled") {
+  if (sourceKind === "orchestrator_bundled") {
     return `cockpit-os/orchestrator/${slug}`;
   }
   if (sourceType === "url" || sourceKind === "url") {
@@ -505,7 +505,7 @@ function deriveSkillExportDirCandidates(
     }
   };
 
-  if (sourceKind === "paperclip_bundled") {
+  if (sourceKind === "orchestrator_bundled") {
     pushSuffix("orchestrator");
   }
 
@@ -2278,7 +2278,7 @@ function normalizePortableConfig(
       key === "instructionsEntryFile" ||
       key === "promptTemplate" ||
       key === "bootstrapPromptTemplate" || // deprecated — kept for backward compat
-      key === "paperclipSkillSync"
+      key === "orchestratorSkillSync"
     ) continue;
     if (key === "env") continue;
     next[key] = entry;
@@ -2649,7 +2649,7 @@ async function resolveBundledSkillsCommit() {
 
 async function buildSkillSourceEntry(skill: CompanySkill) {
   const metadata = isPlainRecord(skill.metadata) ? skill.metadata : null;
-  if (asString(metadata?.sourceKind) === "paperclip_bundled") {
+  if (asString(metadata?.sourceKind) === "orchestrator_bundled") {
     const commit = await resolveBundledSkillsCommit();
     return {
       kind: "github-dir",
@@ -2691,7 +2691,7 @@ function shouldReferenceSkillOnExport(skill: CompanySkill, expandReferencedSkill
   // Bundled Orchestrator skills ship with every build and may contain executable
   // scripts that import policy rejects when expanded; the target re-resolves
   // them from its own catalog via the pinned reference stub instead.
-  if (asString(metadata?.sourceKind) === "paperclip_bundled") return true;
+  if (asString(metadata?.sourceKind) === "orchestrator_bundled") return true;
   if (expandReferencedSkills) return false;
   return skill.sourceType === "github" || skill.sourceType === "skills_sh" || skill.sourceType === "url";
 }
@@ -3335,10 +3335,10 @@ function buildManifestFromPackageFiles(
       const sourceHostname = asString(primarySource?.hostname) || "github.com";
       const [owner, repoName] = (repo ?? "").split("/");
       const canonicalKey = readSkillKey(frontmatter);
-      const normalizedSourceKind = owner === "cockpit-orchestrator"
+      const normalizedSourceKind = owner === "Cockpit-OS"
         && repoName === "orchestrator"
-        && canonicalKey?.startsWith("Cockpit-OS/orchestrator/")
-        ? "paperclip_bundled"
+        && canonicalKey?.startsWith("cockpit-os/orchestrator/")
+        ? "orchestrator_bundled"
         : "github";
       sourceType = "github";
       sourceLocator = asString(primarySource?.url)
@@ -3625,7 +3625,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
     adapterType: string,
     adapterConfig: Record<string, unknown>,
   ) {
-    if (adapterType === "paperclip_runner") {
+    if (adapterType === "orchestrator_runner") {
       let profile;
       try {
         if (adapterConfig.provider === "muse") {
@@ -4746,7 +4746,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
     );
     files[orchestratorExtensionPath] = buildYamlFile(
       {
-        schema: "paperclip/v1",
+        schema: "orchestrator/v1",
         schemaVersion: BUNDLE_SCHEMA_VERSION,
         company: stripEmptyValues({
           logoPath: companyLogoPath,
@@ -5321,7 +5321,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
       const runnerSelections = sourceManifest.agents.filter((agent) =>
         importedAgentSlugs.has(agent.slug)
         && (input.adapterOverrides?.[agent.slug]?.adapterType ?? agent.adapterType)
-          === "paperclip_runner",
+          === "orchestrator_runner",
       );
       if (runnerSelections.length > 0) {
         const experimental = await instanceSettingsService(db).getExperimental();
@@ -5334,7 +5334,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
               "OpenAI Dot is experimental and disabled on this instance.",
               { code: "orchestrator_runner_dot_disabled" },
             );
-          } else if (config.provider !== "codex" && config.provider !== "opencode" && config.provider !== undefined && !["claude_local", "pi_local", "grok_local"].includes(agentHarnessType("paperclip_runner", config)) && experimental.enableNativeRunner !== true) {
+          } else if (config.provider !== "codex" && config.provider !== "opencode" && config.provider !== undefined && !["claude_local", "pi_local", "grok_local"].includes(agentHarnessType("orchestrator_runner", config)) && experimental.enableNativeRunner !== true) {
             throw unprocessable(
               "Orchestrator Runner is experimental and disabled on this instance.",
               { code: "orchestrator_runner_rollout_disabled" },
@@ -5669,7 +5669,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
           let selectedAdapterType = adapterOverride?.adapterType ?? manifestAgent.adapterType;
           const selectedHarness = agentHarnessType(selectedAdapterType, baseAdapterConfig);
           let runner = adapterOverride?.runner;
-          if (runner === undefined && adapterOverride?.adapterType !== "paperclip_runner") {
+          if (runner === undefined && adapterOverride?.adapterType !== "orchestrator_runner") {
             if (selectedHarness === agentHarnessType(manifestAgent.adapterType, manifestAgent.adapterConfig)) {
               runner = manifestAgent.runner;
             }
@@ -5679,11 +5679,11 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
             }
           }
           const retainedNative = runner === "orchestrator" && Boolean(orchestratorRunnerProfileForHarness(selectedHarness))
-            ? [manifestAgent, existingImportAgent].find((agent) => agent?.adapterType === "paperclip_runner"
+            ? [manifestAgent, existingImportAgent].find((agent) => agent?.adapterType === "orchestrator_runner"
               && agentHarnessType(agent.adapterType, agent.adapterConfig) === selectedHarness)
             : undefined;
           if (retainedNative) {
-            selectedAdapterType = "paperclip_runner";
+            selectedAdapterType = "orchestrator_runner";
             for (const field of ["provider", "acpxAgent", "acpxMode"]) {
               if (retainedNative.adapterConfig[field] !== undefined) baseAdapterConfig[field] = retainedNative.adapterConfig[field];
             }

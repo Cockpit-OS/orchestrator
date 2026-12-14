@@ -80,7 +80,7 @@ describe.skipIf(!support.supported)("bounded workspace cohort migration", () => 
   }
   async function recoverable(f: Awaited<ReturnType<typeof fixture>>) {
     const workspace = f.leaves[0], runId = randomUUID(), leaseId = randomUUID(), providerLeaseId = randomUUID();
-    const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Held recovery", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Held recovery", adapterType: "orchestrator_runner" }).returning();
     const [environment] = await db.insert(environments).values({ name: runId, driver: "daytona" }).returning();
     await db.insert(heartbeatRuns).values({ id: runId, companyId: f.companyId, agentId: agent.id, nativeIssueId: workspace.sourceIssueId,
       runtimeMode: "native", status: "failed", runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3",

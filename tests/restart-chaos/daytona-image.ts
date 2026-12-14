@@ -401,7 +401,7 @@ export async function prepareDaytonaImageArtifacts(input: { image: string; cache
     const packBytes = await readFile(path.join(packDir, "provider-pack.json"));
     const pack = JSON.parse(packBytes.toString("utf8")) as { schema?: string; digest?: string; payload?: { runnerSourceRevision?: string } };
     if (pack.schema !== "orchestrator-runner/remote-provider-pack/v1" || !/^sha256:[0-9a-f]{64}$/.test(pack.digest ?? "")) {
-      throw new Error("Image provider-pack.json is not a orchestrator-runner/remote-provider-pack/v1 manifest");
+      throw new Error("Image provider-pack.json is not an orchestrator-runner/remote-provider-pack/v1 manifest");
     }
     if (pack.payload?.runnerSourceRevision !== sourceRevision) {
       throw new Error(`Provider pack was built from ${pack.payload?.runnerSourceRevision ?? "an unknown revision"}, but the image revision label is ${sourceRevision}`);

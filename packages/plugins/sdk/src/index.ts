@@ -342,7 +342,6 @@ export type {
 // dependency (@cockpit-orchestrator/plugin-sdk) for all plugin authoring needs.
 export type {
   OrchestratorPluginManifestV1,
-  OrchestratorPluginManifestV1 as PaperclipPluginManifestV1,
   PluginJobDeclaration,
   PluginWebhookDeclaration,
   PluginToolDeclaration,

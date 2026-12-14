@@ -193,7 +193,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "issue-1",
       companyId: "company-1",
-      identifier: "PAP-100",
+      identifier: "ORC-100",
       title: "Finish blocker",
       description: null,
       status: "blocked",
@@ -210,7 +210,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.update.mockResolvedValue({
       id: "issue-1",
       companyId: "company-1",
-      identifier: "PAP-100",
+      identifier: "ORC-100",
       title: "Finish blocker",
       description: null,
       status: "done",
@@ -254,7 +254,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: parentIssueId,
       companyId: "company-1",
-      identifier: "PAP-200",
+      identifier: "ORC-200",
       title: "Blocked after completion",
       description: null,
       status: "todo",
@@ -271,7 +271,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.update.mockResolvedValue({
       id: parentIssueId,
       companyId: "company-1",
-      identifier: "PAP-200",
+      identifier: "ORC-200",
       title: "Blocked after completion",
       description: null,
       status: "blocked",
@@ -326,7 +326,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "child-1",
       companyId: "company-1",
-      identifier: "PAP-101",
+      identifier: "ORC-101",
       title: "Last child",
       description: null,
       status: "in_progress",
@@ -343,7 +343,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockIssueService.update.mockResolvedValue({
       id: "child-1",
       companyId: "company-1",
-      identifier: "PAP-101",
+      identifier: "ORC-101",
       title: "Last child",
       description: null,
       status: "done",
@@ -364,7 +364,7 @@ describe("issue dependency wakeups in issue routes", () => {
       childIssueSummaries: [
         {
           id: "child-0",
-          identifier: "PAP-100",
+          identifier: "ORC-100",
           title: "First child",
           status: "done",
           priority: "medium",
@@ -375,7 +375,7 @@ describe("issue dependency wakeups in issue routes", () => {
         },
         {
           id: "child-1",
-          identifier: "PAP-101",
+          identifier: "ORC-101",
           title: "Last child",
           status: "done",
           priority: "medium",
@@ -399,12 +399,12 @@ describe("issue dependency wakeups in issue routes", () => {
             issueId: "parent-1",
             completedChildIssueId: "child-1",
             childIssueSummaries: expect.arrayContaining([
-              expect.objectContaining({ identifier: "PAP-101", summary: "Last child finished." }),
+              expect.objectContaining({ identifier: "ORC-101", summary: "Last child finished." }),
             ]),
           }),
           contextSnapshot: expect.objectContaining({
             childIssueSummaries: expect.arrayContaining([
-              expect.objectContaining({ identifier: "PAP-100", summary: "First child finished." }),
+              expect.objectContaining({ identifier: "ORC-100", summary: "First child finished." }),
             ]),
           }),
         }),
@@ -416,7 +416,7 @@ describe("issue dependency wakeups in issue routes", () => {
     return {
       id: "issue-1",
       companyId: "company-1",
-      identifier: "PAP-100",
+      identifier: "ORC-100",
       title: "Issue",
       description: null,
       status: "todo",
@@ -440,13 +440,13 @@ describe("issue dependency wakeups in issue routes", () => {
     const releaseBlockedAt = new Date("2026-08-01T15:00:00.000Z");
     mockIssueService.getById.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "in_progress",
     }));
     mockIssueService.update.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "done",
     }));
@@ -495,13 +495,13 @@ describe("issue dependency wakeups in issue routes", () => {
     const reviewIssueId = "11111111-1111-4111-8111-111111111111";
     mockIssueService.getById.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "done",
     }));
     mockIssueService.update.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "done",
     }));
@@ -531,13 +531,13 @@ describe("issue dependency wakeups in issue routes", () => {
 
     mockIssueService.getById.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "in_progress",
     }));
     mockIssueService.update.mockResolvedValue(issueRecord({
       id: reviewIssueId,
-      identifier: "PAP-REVIEW",
+      identifier: "ORC-REVIEW",
       title: "Review",
       status: "done",
     }));
@@ -570,7 +570,7 @@ describe("issue dependency wakeups in issue routes", () => {
     mockFindExistingIssueBlockersResolvedWakeForReadyState.mockClear();
     mockIssueService.getById.mockResolvedValue(issueRecord({
       id: releaseIssueId,
-      identifier: "PAP-RELEASE",
+      identifier: "ORC-RELEASE",
       title: "Release",
       status: "blocked",
       assigneeAgentId: "agent-release",
@@ -578,7 +578,7 @@ describe("issue dependency wakeups in issue routes", () => {
     }));
     mockIssueService.update.mockResolvedValue(issueRecord({
       id: releaseIssueId,
-      identifier: "PAP-RELEASE",
+      identifier: "ORC-RELEASE",
       title: "Release",
       status: "done",
       assigneeAgentId: "agent-release",
@@ -619,14 +619,14 @@ describe("issue dependency wakeups in issue routes", () => {
     const blockedTransitionAt = new Date("2026-08-03T18:00:00.000Z");
     mockIssueService.getById.mockResolvedValue(issueRecord({
       id: parentIssueId,
-      identifier: "PAP-200",
+      identifier: "ORC-200",
       title: "Blocked after completion",
       status: "done",
       assigneeAgentId: "agent-2",
     }));
     mockIssueService.update.mockResolvedValue(issueRecord({
       id: parentIssueId,
-      identifier: "PAP-200",
+      identifier: "ORC-200",
       title: "Blocked after completion",
       status: "blocked",
       assigneeAgentId: "agent-2",

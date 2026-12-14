@@ -68,7 +68,7 @@ describe("agent local JWT", () => {
   });
 
   it("preserves an internal Muse authorizer without changing the named agent or responsible user", () => {
-    const token = createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1", "responsible-1", undefined, "authorizer-2");
+    const token = createLocalAgentJwt("agent-1", "company-1", "orchestrator_runner", "run-1", "responsible-1", undefined, "authorizer-2");
     expect(verifyLocalAgentJwt(token!)).toMatchObject({ sub: "agent-1", run_id: "run-1", responsible_user_id: "responsible-1", authorizing_user_id: "authorizer-2" });
     expect(verifyLocalAgentJwt(createLocalAgentJwt("agent-1", "company-1", "codex_local", "run-1")!)?.authorizing_user_id).toBeUndefined();
   });
@@ -203,7 +203,7 @@ describe("agent local JWT", () => {
     vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
 
     // Mint on a worktree/fork instance (distinct instance id, SAME secret).
-    process.env[instanceIdEnv] = "pap-12899-worktree";
+    process.env[instanceIdEnv] = "orc-12899-worktree";
     const forkToken = createLocalAgentJwt("agent-1", "company-1", "claude_local", "run-1");
     expect(forkToken).not.toBeNull();
     // Sanity: it verifies on the instance that minted it.
@@ -237,7 +237,7 @@ describe("agent local JWT", () => {
     // live "default" instance. The signature was bound to the fork instance's
     // derived key, so re-encoding the claim cannot make it validate on the
     // live plane — the claim check is defense-in-depth, the key is the boundary.
-    process.env[instanceIdEnv] = "pap-12899-worktree";
+    process.env[instanceIdEnv] = "orc-12899-worktree";
     const forkToken = createLocalAgentJwt("agent-1", "company-1", "claude_local", "run-1");
     const [headerB64, claimsB64, signature] = forkToken!.split(".");
     const claims = JSON.parse(Buffer.from(claimsB64, "base64url").toString("utf8"));

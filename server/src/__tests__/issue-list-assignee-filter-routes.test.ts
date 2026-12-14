@@ -511,7 +511,7 @@ describeEmbeddedPostgres("issue list routes assigneeAgentId filter", () => {
     await expect(resolveRequiredSuccessfulRunHandoffOnValidPath(db, {
       companyId,
       issueId,
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       agentId,
       runId: resolverRunId,
       skipReason: "persisted issue monitor owns the next action",

@@ -70,12 +70,12 @@ describe("Core startup responsibility across real worker IPC", () => {
     let draining: Promise<void> | undefined;
     try {
       const acquire = manager.call(manifest.id, "environmentAcquireLease", { companyId: "company", environmentId: "environment",
-        driverKey: "tasks", config: { hostWrite: true }, runId: "run", agentId: "agent", adapterType: "paperclip_runner",
+        driverKey: "tasks", config: { hostWrite: true }, runId: "run", agentId: "agent", adapterType: "orchestrator_runner",
         creationOperationId: "recovered-operation" }, 10, undefined, settled, "reconstructed-acquire", observe);
       const rejected = expect(acquire).rejects.toThrow("timed out");
       await entered; await rejected;
       await expect(manager.call(manifest.id, "environmentAcquireLease", { companyId: "company", environmentId: "environment",
-        driverKey: "tasks", config: {}, runId: "run", agentId: "agent", adapterType: "paperclip_runner",
+        driverKey: "tasks", config: {}, runId: "run", agentId: "agent", adapterType: "orchestrator_runner",
         creationOperationId: "unrelated-operation" }, 10, undefined, unrelatedSettled, "unrelated-acquire", async () => {})).rejects.toThrow("timed out");
       recover("unrelated-operation");
       vi.useFakeTimers();
@@ -124,7 +124,7 @@ describe("Core startup responsibility across real worker IPC", () => {
     const settled = vi.fn(), observe = vi.fn(async () => {});
     try {
       const acquisition = manager.call(manifest.id, "environmentAcquireLease", { companyId: "company", environmentId: "environment",
-        driverKey: "tasks", config: { hostWrite: true }, runId: "run", agentId: "agent", adapterType: "paperclip_runner" },
+        driverKey: "tasks", config: { hostWrite: true }, runId: "run", agentId: "agent", adapterType: "orchestrator_runner" },
         10, undefined, settled, "dead-acquire", observe);
       const rejected = expect(acquisition).rejects.toThrow("timed out");
       await entered; await rejected;
@@ -154,7 +154,7 @@ describe("Core startup responsibility across real worker IPC", () => {
     });
     try {
       const acquire = manager.call(manifest.id, "environmentAcquireLease", { companyId: "company", environmentId: "environment",
-        driverKey: "tasks", config: {}, runId: "run", agentId: "agent", adapterType: "paperclip_runner" }, 10, undefined, settled, "late-acquire", observe);
+        driverKey: "tasks", config: {}, runId: "run", agentId: "agent", adapterType: "orchestrator_runner" }, 10, undefined, settled, "late-acquire", observe);
       await expect(acquire).rejects.toThrow("timed out");
       await manager.call(manifest.id, "configChanged", { config: { release: true, duplicate: true } });
       await vi.waitFor(() => expect(observe).toHaveBeenCalledOnce());

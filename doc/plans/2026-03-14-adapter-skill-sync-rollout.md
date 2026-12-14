@@ -247,7 +247,7 @@ Plan:
 - implemented `listSkills` and `syncSkills`
 - treat it as `persistent`
 - explicitly label the home as shared in UI copy
-- only remove stale managed Orchestrator skills that are clearly marked as Paperclip-managed
+- only remove stale managed Orchestrator skills that are clearly marked as Orchestrator-managed
 
 Phase 2:
 

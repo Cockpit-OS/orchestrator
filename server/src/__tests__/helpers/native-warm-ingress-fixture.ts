@@ -13,7 +13,7 @@ export async function createNativeWarmIngressFixture(base: NativeExecutionInputV
   const companyId = randomUUID(), agentId = randomUUID(), environmentId = randomUUID(), workspaceId = randomUUID();
   const providerLeaseId = `allocation-${randomUUID()}`;
   await db.insert(tables.companies).values({ id: companyId, name: "Shared ingress", issuePrefix: `I${companyId.slice(0, 7)}` });
-  await db.insert(tables.agents).values({ id: agentId, companyId, name: "Shared worker", adapterType: "paperclip_runner" });
+  await db.insert(tables.agents).values({ id: agentId, companyId, name: "Shared worker", adapterType: "orchestrator_runner" });
   await db.insert(tables.environments).values({ id: environmentId, name: "Shared allocation", driver: "sandbox" });
   await db.insert(tables.executionWorkspaces).values({ id: workspaceId, companyId, name: "Shared workspace", mode: "shared_workspace",
     strategyType: "project_primary", providerType: "cloud_sandbox", cwd });

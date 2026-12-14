@@ -116,7 +116,7 @@ describe("native provider startup retry", () => {
       companyId,
       name: `Startup agent ${agentId.slice(0, 8)}`,
       status: "active",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "acpx", agent: "claude" },
     });
     return agentId;
@@ -332,7 +332,7 @@ describe("native provider startup retry", () => {
       core.store.state.tickets = {};
     }
     if (options.checkpoint === "legacy") {
-      core.store.state.schema = "paperclip.runner.durable.control-plane-state.v1";
+      core.store.state.schema = "orchestrator.runner.durable.control-plane-state.v1";
       delete core.store.state.bootstrapHistory;
     }
     const launch = vi.fn();
@@ -603,9 +603,9 @@ describe("native provider startup retry", () => {
       mkdirSync(join(root, "control-plane"), { recursive: true });
       mkdirSync(join(root, "runner"), { recursive: true });
       writeFileSync(join(root, "control-plane", "control-plane-state.json"), JSON.stringify({
-        schema: "paperclip.runner.durable.control-plane-state.v2",
+        schema: "orchestrator.runner.durable.control-plane-state.v2",
         identity: { runId: seeded.runId, normalizedSessionId: seeded.execution.binding.runId },
-        bootstrapHistory: { schema: "paperclip.runner.bootstrap-history.v1", credentialsIssued: 1, adopted: false },
+        bootstrapHistory: { schema: "orchestrator.runner.bootstrap-history.v1", credentialsIssued: 1, adopted: false },
         commands: [
           { type: "run.prepare", status: "completed", result: { result: { status: "prepared" } } },
           { type: "session.open", status: "completed", result: { commandType: "session.open", status: "completed",
@@ -619,7 +619,7 @@ describe("native provider startup retry", () => {
         connectionCount: 1,
       }));
       writeFileSync(join(root, "runner", "runner-state.json"), JSON.stringify({
-        schema: "paperclip.runner.durable.state.v1", lifecycle: "suspended", nextSourceSeq: 3, ackedSourceSeq: 2, outbox: [],
+        schema: "orchestrator.runner.durable.state.v1", lifecycle: "suspended", nextSourceSeq: 3, ackedSourceSeq: 2, outbox: [],
         processedCommands: {
           command_prp_00000001: { commandType: "run.prepare", status: "completed" },
           command_prp_00000002: { commandType: "session.open", status: "completed", result: { processId: pid, status: "started" } },

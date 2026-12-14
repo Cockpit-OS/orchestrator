@@ -123,7 +123,7 @@ describe("Copilot sealed remote proof", () => {
     const read = { ...notice, toolCallId: "bootstrap", operation: "read", status: "completed", seq: 1 } as CopilotToolNotice;
     const actionFile = `.orchestrator-eval-action-${"a".repeat(36)}.txt`;
     const event = { runId: "run", seq: 2, protocolSchemaVersion: 1, eventType: "tool.execution.completed", payload: { prpEvent: {
-      schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: "run", turnId: "turn", eventType: "tool.execution.completed", emittedAt: new Date(2).toISOString(),
+      schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: "run", turnId: "turn", eventType: "tool.execution.completed", emittedAt: new Date(2).toISOString(),
       payload: { schema: "orchestrator.tool.execution.v1", executionId: "bootstrap", transport: "builtin", operation: "read", target: actionFile, status: "completed" },
     } } };
     read.readTargetSha256 = `sha256:${createHash("sha256").update(actionFile).digest("hex")}`;

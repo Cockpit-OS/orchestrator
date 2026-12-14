@@ -295,7 +295,7 @@ comparison axis.
 
 Runner Evals are owned by the Runner/evals maintainers. Definitions, rosters,
 case prompts, and the report program live in the sibling private repository
-`paperclipai/paperclip-evals`; Runner integration, viewer, aggregation, and
+`Cockpit-OS/orchestrator-evals`; Runner integration, viewer, aggregation, and
 publication code live under `packages/orchestrator-runner` and the
 `runner-protocol-live-evals.yml` workflow. The public-facing report uses the
 same Evalbook renderer and Runner Lab viewer as the trusted report after
@@ -487,7 +487,7 @@ Existing public histories are available at
 [Runner protocol history](https://d1p6rlowie26tp.cloudfront.net/runner-protocol-evals/index.html)
 and [Runner Product E2E history](https://d1p6rlowie26tp.cloudfront.net/runner-e2e/).
 The consolidated eval hub is at
-[pages.paperclip.ing/evals](https://pages.paperclip.ing/evals/).
+pages.orchestrator.ing/evals.
 
 For a repeatable workflow, use the matching skill: [orchestrator-evals](../.agents/skills/orchestrator-evals/SKILL.md),
 [add-runner-eval](../.agents/skills/add-runner-eval/SKILL.md), or
@@ -605,13 +605,13 @@ For a pre-merge preview, pass `--docs-ref <branch-or-sha>` to link the guide
 at that revision. The default guide link uses `master`.
 
 Publish with the [Orchestrator page helper](../.agents/skills/orchestrator-page/SKILL.md)
-and the configured page-uploader credentials. Use Bash 4 or newer; macOS's
+and the configured page-uploader credentials. Substitute your own bucket and public URL below. Use Bash 4 or newer. The macOS
 system Bash 3 cannot run this helper. On macOS with Homebrew Bash installed,
 put `$(brew --prefix bash)/bin` first in `PATH` before these commands:
 
 ```sh
-export ORCHESTRATOR_PAGE_BUCKET=pages.paperclip.ing
-export ORCHESTRATOR_PAGE_BASE_URL=https://pages.paperclip.ing
+export ORCHESTRATOR_PAGE_BUCKET=orchestrator-pages-prod
+export ORCHESTRATOR_PAGE_BASE_URL=https://pages.example.com
 export AWS_REGION=us-east-1
 bash .agents/skills/orchestrator-page/scripts/publish.sh .orchestrator/evals-hub --slug evals --dry-run
 bash .agents/skills/orchestrator-page/scripts/publish.sh .orchestrator/evals-hub --slug evals

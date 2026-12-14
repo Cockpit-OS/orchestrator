@@ -22,7 +22,7 @@ afterEach(() => {
 describe("Better Auth cookie scoping", () => {
   it("derives an instance-scoped cookie prefix", () => {
     expect(deriveAuthCookiePrefix("default")).toBe("orchestrator-default");
-    expect(deriveAuthCookiePrefix("PAP-1601-worktree")).toBe("orchestrator-PAP-1601-worktree");
+    expect(deriveAuthCookiePrefix("ORC-1601-worktree")).toBe("orchestrator-ORC-1601-worktree");
   });
 
   it("uses ORCHESTRATOR_INSTANCE_ID for the Better Auth cookie prefix", () => {
@@ -39,15 +39,15 @@ describe("Better Auth cookie scoping", () => {
   });
 
   it("keeps local http auth cookies non-secure while preserving the scoped prefix", () => {
-    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-worktree";
+    process.env.ORCHESTRATOR_INSTANCE_ID = "orc-worktree";
 
     expect(buildBetterAuthAdvancedOptions({ disableSecureCookies: true })).toEqual({
-      cookiePrefix: "orchestrator-pap-worktree",
+      cookiePrefix: "orchestrator-orc-worktree",
       useSecureCookies: false,
     });
     expect(getCookies({
       advanced: buildBetterAuthAdvancedOptions({ disableSecureCookies: true }),
-    } as BetterAuthOptions).sessionToken.name).toBe("orchestrator-pap-worktree.session_token");
+    } as BetterAuthOptions).sessionToken.name).toBe("orchestrator-orc-worktree.session_token");
   });
 
   it("enables Better Auth rate limiting for authenticated private instances by default", () => {

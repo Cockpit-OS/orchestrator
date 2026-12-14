@@ -12,7 +12,6 @@ import type { CredentialName, MatrixExecution, RunnerTaskFixture } from "./types
 
 type Row = Record<string, any>;
 export { nativeCompletionProfile as repositorySkillsProfile };
-export const POTETO_REPOSITORY = "https://github.com/paperclipai/poteto-stack";
 const SKILLS = ["architect", "bro"];
 export const repositorySkillsTask: RunnerTaskFixture = {
   id: "poteto-package", label: "Private Poteto repository package", flow: "repository_skills",
@@ -34,6 +33,10 @@ export async function runRepositorySkillsFlow(input: {
   evidence(name: string, data: unknown): Promise<void>;
 }) {
   const { api, page, fixtures, nonce, execution } = input;
+  const repository = process.env.ORCHESTRATOR_SKILL_TEST_REPOSITORY;
+  if (!repository || !/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repository)) {
+    throw new Error("Set ORCHESTRATOR_SKILL_TEST_REPOSITORY to owner/repository for the private skill fixture.");
+  }
   const company = `/api/companies/${fixtures.company.id}`;
   await api.patch("/api/instance/settings/experimental", { enableBetaSkills: true, enableClassicTaskInterface: false });
   await api.patch(`${company}/budgets`, { budgetMonthlyCents: 1_000 });
@@ -48,7 +51,7 @@ export async function runRepositorySkillsFlow(input: {
   const dialog = page.getByRole("dialog", { name: "Import from GitHub", exact: true });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "... or add public repo by URL", exact: true }).click();
-  await dialog.getByRole("textbox", { name: "Repository URL", exact: true }).fill(POTETO_REPOSITORY);
+  await dialog.getByRole("textbox", { name: "Repository URL", exact: true }).fill(`https://github.com/${repository}`);
   await dialog.getByRole("button", { name: "Find skills", exact: true }).click();
   await expect(dialog.getByRole("button", { name: /View \d+ files?/ })).toBeVisible({ timeout: 120_000 });
   await expect(dialog.getByRole("button", { name: "Import repository", exact: true })).toBeEnabled({ timeout: 120_000 });
@@ -67,7 +70,7 @@ export async function runRepositorySkillsFlow(input: {
   expect(imported.imported).toHaveLength(2);
   expect(imported.source.packageMode).toBe("repository");
   const commit = imported.source.lastScanCommit as string;
-  const treeResponse = await fetch(`https://api.github.com/repos/paperclipai/poteto-stack/git/trees/${commit}?recursive=1`, {
+  const treeResponse = await fetch(`https://api.github.com/repos/${repository}/git/trees/${commit}?recursive=1`, {
     headers: { Authorization: `Bearer ${input.credentials.GITHUB_TOKEN}`, Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(30_000),
   });
   if (!treeResponse.ok) throw new Error(`Independent GitHub tree read failed (${treeResponse.status})`);

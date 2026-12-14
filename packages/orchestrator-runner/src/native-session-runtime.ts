@@ -442,7 +442,7 @@ function terminalFromEvent(
               runTerminalState: "cancelled" as const,
             };
   return {
-    schema: "paperclip.prp.terminal.v1",
+    schema: "orchestrator.prp.terminal.v1",
     ...states,
     reportedWorkDisposition: disposition,
   };
@@ -1351,7 +1351,7 @@ async function consumeTurn(
       if (
         receipt.disposition === "committed" &&
         event.eventType === "runtime_request.created" &&
-        request?.schema === "paperclip.runtime_request.v2" &&
+        (request?.schema === "orchestrator.runtime_request.v2") &&
         request.type === "input" &&
         typeof request.requestId === "string" &&
         typeof request.turnId === "string"
@@ -2196,7 +2196,7 @@ function checkpointedResultlessDispositionFallback(input: {
     throw new Error("native_disposition_recovery_checkpoint_conflict");
   }
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `${input.controlPlaneInstanceId}:${input.persisted.identity.runId}:checkpointed-disposition-terminal`,
     sourceSeq: 1,
     sourceInstanceId: input.controlPlaneInstanceId,
@@ -2668,7 +2668,7 @@ export async function executeNativeSession(
       message: { role: "user" as const, text: JSON.stringify({
         schema: "orchestrator.native-continuation.v1",
         events: [
-          "This is a resumed session after a Orchestrator control-plane restart. Orchestrator restored this same conversation and workspace; the restart interrupted the previous turn.",
+          "This is a resumed session after an Orchestrator control-plane restart. Orchestrator restored this same conversation and workspace; the restart interrupted the previous turn.",
           "Continue the current user request from the recorded progress and preserved workspace.",
           ...(steeredMessages.length > 0 ? [
             "During the interrupted turn the user sent the messages in steeredMessages. The restart happened before you read them. Handle each one in this turn, oldest first, together with the current request.",
@@ -3123,7 +3123,7 @@ export async function executeNativeSession(
                         consumed.governedResult.reportedWorkDisposition,
                       )
                     : {
-                        schema: "paperclip.prp.terminal.v1",
+                        schema: "orchestrator.prp.terminal.v1",
                         turnTerminalState: "completed",
                         runTerminalState: "succeeded",
                         reportedWorkDisposition: consumed.governedResult.reportedWorkDisposition,
@@ -3223,7 +3223,7 @@ export async function executeNativeSession(
           eventType: PrpEvent["eventType"],
           payload: Record<string, unknown>,
         ): PrpEvent => ({
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           sourceEventId: `${options.controlPlaneInstanceId}:${input.binding.runId}:${sourceSeq}`,
           sourceSeq,
           sourceInstanceId: options.controlPlaneInstanceId,

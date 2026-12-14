@@ -526,7 +526,7 @@ describe("environment routes", () => {
           apiKey: "config-credential-must-never-echo",
         },
         envVars: { MY_AGENT_TOOL_SETTING: "tenant-env-value" },
-        metadata: { managedByPaperclip: true, managedSandboxProvider: "daytona" },
+        metadata: { managedByOrchestrator: true, managedSandboxProvider: "daytona" },
         createdAt: now,
         updatedAt: now,
       };
@@ -574,7 +574,7 @@ describe("environment routes", () => {
         image: "custom-image:latest",
         target: "us",
       });
-      expect(res.body.metadata).toMatchObject({ managedByPaperclip: true });
+      expect(res.body.metadata).toMatchObject({ managedByOrchestrator: true });
       expect(JSON.stringify(res.body)).not.toContain("config-credential-must-never-echo");
     });
 
@@ -601,7 +601,7 @@ describe("environment routes", () => {
       mockEnvironmentService.getById.mockResolvedValue({
         ...createPlatformSandboxEnvironment(),
         metadata: {
-          managedByPaperclip: true,
+          managedByOrchestrator: true,
           managedSandboxProvider: "kubernetes",
           managedKubernetesSandbox: true,
         },
@@ -636,7 +636,7 @@ describe("environment routes", () => {
       // Tenant env vars can carry pasted credentials, so restricted readers
       // get the same blank envVars posture as on every other environment.
       expect(res.body[0].envVars).toEqual({});
-      expect(res.body[0].metadata).toMatchObject({ managedByPaperclip: true });
+      expect(res.body[0].metadata).toMatchObject({ managedByOrchestrator: true });
     });
 
     it("rejects updates to platform-provisioned rows, including for instance admins", async () => {
@@ -766,7 +766,7 @@ describe("environment routes", () => {
       mockEnvironmentService.getById.mockResolvedValue({
         ...createPlatformSandboxEnvironment(),
         metadata: {
-          managedByPaperclip: true,
+          managedByOrchestrator: true,
           managedSandboxProvider: "kubernetes",
           managedKubernetesSandbox: true,
         },
@@ -793,7 +793,7 @@ describe("environment routes", () => {
         driver: "local",
         config: {},
         envVars: {},
-        metadata: { managedByPaperclip: true, defaultForInstance: true },
+        metadata: { managedByOrchestrator: true, defaultForInstance: true },
       };
       mockEnvironmentService.list.mockResolvedValue([localRow, createPlatformSandboxEnvironment()]);
       const app = createApp(ownerAdminActor);
@@ -815,7 +815,7 @@ describe("environment routes", () => {
         driver: "local",
         config: {},
         envVars: {},
-        metadata: { managedByPaperclip: true },
+        metadata: { managedByOrchestrator: true },
       };
       mockEnvironmentService.list.mockResolvedValue([localRow]);
       const app = createApp(ownerAdminActor);
@@ -828,7 +828,7 @@ describe("environment routes", () => {
     it("allows a marker-clear-only patch to unblock a row with a stale legacy kubernetes marker", async () => {
       // A sandbox row carrying only the legacy wrapper marker does not hold
       // the managed sandbox slot (`environments_managed_sandbox_idx` keys on
-      // `managedByPaperclip`), and with the persisted execution mode not
+      // `managedByOrchestrator`), and with the persisted execution mode not
       // forcing kubernetes nothing selects rows by that marker either — so
       // the marker is a stale leftover, not live platform state.
       const staleRow = {
@@ -853,7 +853,7 @@ describe("environment routes", () => {
         ...createPlatformSandboxEnvironment(),
         id: "env-stale-ssh-1",
         driver: "ssh",
-        metadata: { managedByPaperclip: true },
+        metadata: { managedByOrchestrator: true },
       };
       mockEnvironmentService.getById.mockResolvedValue(staleRow);
       mockEnvironmentService.update.mockResolvedValue({ ...staleRow, metadata: {} });
@@ -861,7 +861,7 @@ describe("environment routes", () => {
 
       const res = await request(app)
         .patch("/api/environments/env-stale-ssh-1")
-        .send({ metadata: { managedByPaperclip: false, managedKubernetesSandbox: false } });
+        .send({ metadata: { managedByOrchestrator: false, managedKubernetesSandbox: false } });
 
       expect(res.status).toBe(200);
       expect(mockEnvironmentService.update).toHaveBeenCalled();
@@ -869,7 +869,7 @@ describe("environment routes", () => {
 
     it("refuses the marker-clear patch on the sandbox slot row while managed provisioning is configured", async () => {
       // With a managed-config `environments` entry, driver=sandbox +
-      // managedByPaperclip is THE provisioner-owned slot row, adopted and
+      // managedByOrchestrator is THE provisioner-owned slot row, adopted and
       // refreshed on every boot — clearing its markers would reclassify it
       // tenant-managed and let the next PATCH/DELETE bypass the write floor.
       process.env.ORCHESTRATOR_MANAGED_CONFIG = MANAGED_CONFIG_WITH_SANDBOX_ENTRY;
@@ -879,7 +879,7 @@ describe("environment routes", () => {
 
         const res = await request(app)
           .patch("/api/environments/env-managed-1")
-          .send({ metadata: { managedByPaperclip: false, managedKubernetesSandbox: false } });
+          .send({ metadata: { managedByOrchestrator: false, managedKubernetesSandbox: false } });
 
         expect(res.status).toBe(403);
         expect(res.body.details).toMatchObject({ code: "environment_platform_managed" });
@@ -899,7 +899,7 @@ describe("environment routes", () => {
 
         const res = await request(app)
           .patch("/api/environments/env-managed-1")
-          .send({ metadata: { managedByPaperclip: false, managedKubernetesSandbox: false } });
+          .send({ metadata: { managedByOrchestrator: false, managedKubernetesSandbox: false } });
 
         expect(res.status).toBe(403);
         expect(res.body.details).toMatchObject({ code: "environment_platform_managed" });
@@ -940,7 +940,7 @@ describe("environment routes", () => {
       mockEnvironmentService.getById.mockResolvedValue({
         ...createPlatformSandboxEnvironment(),
         metadata: {
-          managedByPaperclip: true,
+          managedByOrchestrator: true,
           managedSandboxProvider: "kubernetes",
           managedKubernetesSandbox: true,
         },
@@ -949,7 +949,7 @@ describe("environment routes", () => {
 
       const res = await request(app)
         .patch("/api/environments/env-managed-1")
-        .send({ metadata: { managedByPaperclip: false, managedKubernetesSandbox: false } });
+        .send({ metadata: { managedByOrchestrator: false, managedKubernetesSandbox: false } });
 
       expect(res.status).toBe(403);
       expect(res.body.details).toMatchObject({ code: "environment_platform_managed" });
@@ -969,7 +969,7 @@ describe("environment routes", () => {
 
       const res = await request(app)
         .patch("/api/environments/env-managed-1")
-        .send({ metadata: { managedByPaperclip: false, managedKubernetesSandbox: false } });
+        .send({ metadata: { managedByOrchestrator: false, managedKubernetesSandbox: false } });
 
       expect(res.status).toBe(200);
       expect(mockEnvironmentService.update).toHaveBeenCalled();
@@ -983,13 +983,13 @@ describe("environment routes", () => {
         ...createPlatformSandboxEnvironment(),
         id: "env-local-1",
         driver: "local",
-        metadata: { managedByPaperclip: true, defaultForInstance: true },
+        metadata: { managedByOrchestrator: true, defaultForInstance: true },
       });
       const app = createApp(ownerAdminActor);
 
       const res = await request(app)
         .patch("/api/environments/env-local-1")
-        .send({ metadata: { managedByPaperclip: false } });
+        .send({ metadata: { managedByOrchestrator: false } });
 
       expect(res.status).toBe(403);
       expect(res.body.details).toMatchObject({ code: "environment_platform_managed" });
@@ -1002,7 +1002,7 @@ describe("environment routes", () => {
 
       const res = await request(app)
         .patch("/api/environments/env-managed-1")
-        .send({ name: "Renamed", metadata: { managedByPaperclip: false } });
+        .send({ name: "Renamed", metadata: { managedByOrchestrator: false } });
 
       expect(res.status).toBe(403);
       expect(res.body.details).toMatchObject({ code: "environment_platform_managed" });
@@ -1030,7 +1030,7 @@ describe("environment routes", () => {
           name: "Fake managed",
           driver: "sandbox",
           config: { provider: "daytona" },
-          metadata: { managedByPaperclip: true },
+          metadata: { managedByOrchestrator: true },
         });
 
       expect(res.status).toBe(422);
@@ -1061,7 +1061,7 @@ describe("environment routes", () => {
         driver: "plugin",
         config: { pluginKey: PLUGIN_KEY, driverKey: "tasks", driverConfig: {} },
         envVars: {},
-        metadata: { managedByPaperclip: true, managedPluginEnvironment: `${PLUGIN_KEY}:tasks` },
+        metadata: { managedByOrchestrator: true, managedPluginEnvironment: `${PLUGIN_KEY}:tasks` },
       });
 
       it("refuses edits, env-var edits, and deletes, including for instance admins", async () => {
@@ -1097,9 +1097,9 @@ describe("environment routes", () => {
           const app = createApp(ownerAdminActor);
 
           for (const metadata of [
-            { managedByPaperclip: false },
+            { managedByOrchestrator: false },
             { managedPluginEnvironment: null },
-            { managedByPaperclip: null, managedPluginEnvironment: null },
+            { managedByOrchestrator: null, managedPluginEnvironment: null },
           ]) {
             const res = await request(app).patch("/api/environments/env-plugin-1").send({ metadata });
             expect(res.status).toBe(403);
@@ -1123,7 +1123,7 @@ describe("environment routes", () => {
 
           const res = await request(createApp(ownerAdminActor))
             .patch("/api/environments/env-plugin-1")
-            .send({ metadata: { managedByPaperclip: null, managedPluginEnvironment: null } });
+            .send({ metadata: { managedByOrchestrator: null, managedPluginEnvironment: null } });
 
           expect(res.status).toBe(200);
           expect(mockEnvironmentService.update).toHaveBeenCalled();
@@ -1175,7 +1175,7 @@ describe("environment routes", () => {
       mockEnvironmentService.getById.mockResolvedValue(existing);
       mockEnvironmentService.update.mockResolvedValue({
         ...existing,
-        metadata: { source: "manual", managedByPaperclip: true },
+        metadata: { source: "manual", managedByOrchestrator: true },
       });
       const app = createApp({
         type: "board",
@@ -1186,7 +1186,7 @@ describe("environment routes", () => {
 
       const res = await request(app)
         .patch("/api/environments/env-tenant-1")
-        .send({ metadata: { source: "manual", managedByPaperclip: true } });
+        .send({ metadata: { source: "manual", managedByOrchestrator: true } });
 
       expect(res.status).toBe(200);
       expect(mockEnvironmentService.update).toHaveBeenCalled();

@@ -46,7 +46,7 @@ describe("concurrent git worktree creation", () => {
         base: { baseCwd: repoRoot, source: "project_primary", projectId: "project-1", workspaceId: "workspace-1",
           repoUrl: null, repoRef: "origin/main" },
         config: { workspaceStrategy: { type: "git_worktree", branchTemplate: "{{issue.identifier}}-{{slug}}" } },
-        issue: { id: "issue-lock", identifier: "PAP-900", title: "Locked config" },
+        issue: { id: "issue-lock", identifier: "ORC-900", title: "Locked config" },
         agent: { id: "agent-1", name: "Codex Coder", companyId: "company-1" },
       });
       expect(workspace).toMatchObject({ created: true, branchCreatedByRuntime: true });
@@ -68,9 +68,9 @@ describe("concurrent git worktree creation", () => {
     const repoRoot = await clonedRepository();
     const lock = path.join(repoRoot, ".git", "config.lock");
     await fs.writeFile(lock, "");
-    await expect(realize(repoRoot, "PAP-910")).rejects.toThrow(/could not lock config file/);
+    await expect(realize(repoRoot, "ORC-910")).rejects.toThrow(/could not lock config file/);
     await fs.rm(lock, { force: true });
-    const workspace = await realize(repoRoot, "PAP-910");
+    const workspace = await realize(repoRoot, "ORC-910");
     expect(workspace).toMatchObject({ created: true, branchCreatedByRuntime: true });
     expect(await git(repoRoot, ["config", "--get", `branch.${workspace.branchName}.remote`])).toBe("origin");
   }, 60_000);
@@ -84,11 +84,11 @@ describe("concurrent git worktree creation", () => {
     const original = worktreeCreateLimits.timeoutMs;
     worktreeCreateLimits.timeoutMs = 1_000;
     try {
-      const stuck = realize(repoRoot, "PAP-920");
+      const stuck = realize(repoRoot, "ORC-920");
       const startedAt = Date.now();
       await expect(stuck).rejects.toThrow(/timed out/);
       await git(repoRoot, ["config", "--unset", "core.hooksPath"]);
-      const next = await realize(repoRoot, "PAP-921");
+      const next = await realize(repoRoot, "ORC-921");
       expect(next).toMatchObject({ created: true });
       expect(Date.now() - startedAt).toBeLessThan(20_000);
     } finally {
@@ -106,7 +106,7 @@ describe("concurrent git worktree creation", () => {
     const original = worktreeCreateLimits.timeoutMs;
     worktreeCreateLimits.timeoutMs = 1_000;
     try {
-      await expect(realize(repoRoot, "PAP-930")).rejects.toThrow(/timed out/);
+      await expect(realize(repoRoot, "ORC-930")).rejects.toThrow(/timed out/);
       const pid = Number((await fs.readFile(pidFile, "utf8")).trim());
       // Gone or a zombie (exited, not yet reaped) both mean it no longer runs.
       const running = async () => {
@@ -127,14 +127,14 @@ describe("concurrent git worktree creation", () => {
       base: { baseCwd: repoRoot, source: "project_primary", projectId: "project-1", workspaceId: "workspace-1",
         repoUrl: null, repoRef: "origin/main" },
       config: { workspaceStrategy: { type: "git_worktree", branchTemplate: "{{issue.identifier}}-{{slug}}" } },
-      issue: { id: `issue-${index}`, identifier: `PAP-${index}`, title: `Concurrent task ${index}` },
+      issue: { id: `issue-${index}`, identifier: `ORC-${index}`, title: `Concurrent task ${index}` },
       agent: { id: "agent-1", name: "Codex Coder", companyId: "company-1" },
     })));
     for (const [position, workspace] of workspaces.entries()) {
       // Each task got a fresh branch it owns, not a fallback attach after a failed create.
       expect(workspace).toMatchObject({ created: true, branchCreatedByRuntime: true });
       expect(await git(workspace.cwd, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe(workspace.branchName);
-      expect(workspace.branchName).toContain(`PAP-${tasks[position]}`);
+      expect(workspace.branchName).toContain(`ORC-${tasks[position]}`);
       // The degraded state this guards against: a branch without its upstream.
       expect(await git(repoRoot, ["config", "--get", `branch.${workspace.branchName}.remote`])).toBe("origin");
     }

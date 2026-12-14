@@ -20,7 +20,7 @@ function envelope(
   event: ReturnType<typeof canonicalProviderEventsFromCodex>[number],
 ) {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `source:${event.itemId}`,
     sourceSeq: 1,
     sourceInstanceId: "runner-1",

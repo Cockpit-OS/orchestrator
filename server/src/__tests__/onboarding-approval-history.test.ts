@@ -66,7 +66,7 @@ describe.skipIf(!support.supported)("onboarding approval producer/consumer contr
     // Agent creation is fixture setup here; the live journey exercises hiring.
     const workerId = randomUUID();
     await server.db.insert(agents).values({ id: workerId, companyId: f.companyId, name: "Platform Engineer",
-      status: "active", adapterType: "paperclip_runner", runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } });
+      status: "active", adapterType: "orchestrator_runner", runtimeConfig: { heartbeat: { enabled: false, wakeOnDemand: false } } });
     const executionId = await request(f, "confirmation", "Start Step 1: Discovery");
     return { f, plan, planId, hiringId, executionId, workerId };
   };
@@ -105,7 +105,7 @@ describe.skipIf(!support.supported)("onboarding approval producer/consumer contr
         if (kind === "checkbox") expect(context.acceptedPlan.approvedOptions).toEqual([selected]);
         else expect(context.acceptedPlan).not.toHaveProperty("approvedOptions");
 
-        const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
+        const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.responsibleUserId)!;
         const post = async () => {
           const route = path === "decomposition" ? `/api/issues/${f.issueId}/accepted-plan-decompositions`
             : path === "REST child" ? `/api/issues/${f.issueId}/children` : `/api/companies/${f.companyId}/issues`;

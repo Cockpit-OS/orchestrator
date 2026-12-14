@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { WORKSPACE_RESTORE_FAILURE_CODES } from "@cockpit-orchestrator/shared";
 import { createHeartbeatRunState } from "./heartbeat/run-state.js";
 import { activityService } from "./activity.js";
@@ -36,7 +37,7 @@ describe("workspace source verification diagnostics", () => {
   async function seed() {
     const companyId = randomUUID(), issueId = randomUUID(), runId = randomUUID(), actionId = randomUUID(), agentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Source verification", issuePrefix: `S${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Preserve the source", status: "blocked", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId, nativeIssueId: issueId,
       runtimeMode: "native", status: "failed", finishedAt: new Date() });
@@ -85,7 +86,7 @@ describe("workspace source verification diagnostics", () => {
   it.each(WORKSPACE_RESTORE_FAILURE_CODES)("preserves %s through both run API projections", async code => {
     const f = await seed();
     await db.update(heartbeatRuns).set({ resultJson: { workspaceRestoreFailure: code, opaque: randomBytes(100_000).toString("hex"),
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] } } })
+      workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id] } } })
       .where(eq(heartbeatRuns.id, f.runId));
     const [runs, activity] = await Promise.all([
       createHeartbeatRunState(db).getRun(f.runId),
@@ -104,7 +105,7 @@ describe("workspace source verification diagnostics", () => {
       from pg_index where indexrelid = 'heartbeat_runs_cancelled_workspace_preservation_idx'::regclass`);
     await db.update(heartbeatRuns).set({ status: "cancelled", resultJson: {
       nativeCancellation: { dispatchState: "acknowledged" }, workspaceRestoreFailure: "restore_invalid_metadata",
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] },
+      workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id] },
     } }).where(eq(heartbeatRuns.id, f.runId));
     const candidates = () => db.execute(sql`select id from heartbeat_runs where id = ${f.runId}
       and ${sql.raw(String(index.predicate))}`);
@@ -236,7 +237,7 @@ describe("workspace source verification diagnostics", () => {
       leaseIds.push(lease.id);
     }
     await db.update(heartbeatRuns).set({ resultJson: { workspaceRestoreRecovery: {
-      schema: "paperclip.workspace-restore-recovery.v1", leaseIds } } }).where(eq(heartbeatRuns.id, f.runId));
+      schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds } } }).where(eq(heartbeatRuns.id, f.runId));
     const before = await snapshot(f);
     const select = vi.spyOn(db, "select");
     try {

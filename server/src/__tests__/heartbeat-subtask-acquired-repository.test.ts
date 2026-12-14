@@ -129,8 +129,8 @@ describe.skipIf(!recoveryPostgresSupport.supported)("subtask in a project that a
     }
 
     let childCwd: string | null = null;
-    execute.mockImplementation(async (input: { context: { paperclipWorkspace?: { cwd?: string } } }) => {
-      childCwd = input.context.paperclipWorkspace?.cwd ?? null;
+    execute.mockImplementation(async (input: { context: { orchestratorWorkspace?: { cwd?: string } } }) => {
+      childCwd = input.context.orchestratorWorkspace?.cwd ?? null;
       return { exitCode: 0, signal: null, timedOut: false };
     });
     const run = await heartbeat.wakeup(agentId, { source: "on_demand", triggerDetail: "manual", contextSnapshot: { issueId: child.id } });

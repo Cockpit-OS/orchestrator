@@ -24,10 +24,10 @@ const input: NativeExecutionInputV1 = {
     executionWorkspaceId: "workspace-1",
   },
   task: {
-    identifier: "PAP-1",
+    identifier: "ORC-1",
     title: "Safe task",
     description: null,
-    prompt: "# PAP-1: Safe task\n\nPlease address the latest comment.",
+    prompt: "# ORC-1: Safe task\n\nPlease address the latest comment.",
     workMode: "standard",
   },
   workspace: { cwd: "/safe/workspace", repoUrl: null, repoRef: null, branchName: null },
@@ -648,7 +648,7 @@ describe("native task context ownership", () => {
     return parseNativeExecutionInput({
       ...input,
       schema: NATIVE_EXECUTION_INPUT_SCHEMA,
-      task: { ...input.task, description: "Use $assigned-skill. Repeat this. Repeat this.", prompt: "# PAP-1\n\nIssue description:\nUse $assigned-skill. Repeat this. Repeat this." },
+      task: { ...input.task, description: "Use $assigned-skill. Repeat this. Repeat this.", prompt: "# ORC-1\n\nIssue description:\nUse $assigned-skill. Repeat this. Repeat this." },
       provider: { kind: "codex", model: null, approvalPolicy: "never" },
       executionMode: "default",
       planningContext: null,

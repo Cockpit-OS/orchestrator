@@ -69,7 +69,7 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
       })
       .from(agents)
       .where(eq(agents.companyId, companyId));
-    for (const row of rows.filter(row => row.adapterType === "paperclip_runner")) {
+    for (const row of rows.filter(row => row.adapterType === "orchestrator_runner")) {
       expect(row.adapterConfig).toMatchObject(row.name === expectedOpenCodeName
         ? { provider: "opencode", model: "anthropic/claude-opus-4" }
         : { provider: "acpx", acpxAgent: "claude" });
@@ -95,7 +95,7 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
 
 
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner", "paperclip_runner", "paperclip_runner"]);
+    expect(adapterTypes).toEqual(["orchestrator_runner", "orchestrator_runner", "orchestrator_runner"]);
     expect(adapterTypes).not.toContain("process");
     expect(adapterTypes).not.toContain("http");
   });
@@ -112,7 +112,7 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId);
     expect(byName.size).toBe(1);
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner"]);
+    expect(adapterTypes).toEqual(["orchestrator_runner"]);
     expect(adapterTypes).not.toContain("process");
   });
 
@@ -128,7 +128,7 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId);
     expect(byName.size).toBe(3);
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner", "paperclip_runner", "paperclip_runner"]);
+    expect(adapterTypes).toEqual(["orchestrator_runner", "orchestrator_runner", "orchestrator_runner"]);
     expect(adapterTypes).not.toContain("process");
     expect(byName.get("CTO")?.permissions).toMatchObject({ canCreateAgents: true });
   });
@@ -148,10 +148,10 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId, "CTO");
     expect(byName.size).toBe(3);
     const ctoRow = Array.from(byName.values()).find((row) => row.role === "engineering-manager" || row.name === "CTO");
-    expect(ctoRow?.adapterType).toBe("paperclip_runner");
+    expect(ctoRow?.adapterType).toBe("orchestrator_runner");
     const otherAdapters = Array.from(byName.values())
       .filter((row) => row !== ctoRow)
       .map((row) => row.adapterType);
-    expect(otherAdapters).toEqual(["paperclip_runner", "paperclip_runner"]);
+    expect(otherAdapters).toEqual(["orchestrator_runner", "orchestrator_runner"]);
   });
 });

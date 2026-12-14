@@ -1944,7 +1944,7 @@ const DELETE_METHOD = "DELETE" as never;
       { companyId: f.companyId, principalType: "agent", principalId: f.agentId, membershipRole: "member", status: "active" },
     ]);
     const adapterConfig = { provider: "muse", allowUnmeteredProvider: true, lifecycle: "per_turn" };
-    await db.update(tables.agents).set({ status: "active", adapterType: "paperclip_runner", adapterConfig }).where(eq(tables.agents.id, f.agentId));
+    await db.update(tables.agents).set({ status: "active", adapterType: "orchestrator_runner", adapterConfig }).where(eq(tables.agents.id, f.agentId));
     const ticket = randomBytes(32).toString("base64url");
     const [binding] = await db.insert(tables.museAgentBindings).values({ companyId: f.companyId, agentId: f.agentId, operatorId: p.userId,
       ticketHash: museCredentialHash(ticket), ticketExpiresAt: new Date(Date.now() + 600_000) }).returning();
@@ -2020,7 +2020,7 @@ const DELETE_METHOD = "DELETE" as never;
     const [grant] = await db.select().from(tables.mcpOauthGrants).where(eq(tables.mcpOauthGrants.id, p.grantId));
     const [binding] = await db.insert(tables.dotAgentBindings).values({ companyId: f.companyId, agentId: f.agentId, operatorId: p.userId,
       grantId: p.grantId, providerKind: "openai_dot", status: "connected" }).returning();
-    await db.update(tables.agents).set({ status: "active", adapterType: "paperclip_runner",
+    await db.update(tables.agents).set({ status: "active", adapterType: "orchestrator_runner",
       adapterConfig: { provider: "openai_dot", dotBindingId: binding.id, allowUnmeteredProvider: true } }).where(eq(tables.agents.id, f.agentId));
     await db.update(tables.issues).set({ status: "in_progress", responsibleUserId: p.userId, checkoutRunId: f.runId, executionRunId: f.runId }).where(eq(tables.issues.id, f.issueId));
     await db.update(tables.heartbeatRuns).set({ status: "running", runtimeMode: "native", driverKind: "openai_dot_mcp", finishedAt: null,

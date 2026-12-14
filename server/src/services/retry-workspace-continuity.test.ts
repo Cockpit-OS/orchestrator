@@ -52,7 +52,7 @@ describe.skipIf(!support.supported)("Retry workspace continuity after exhausted 
     await db.insert(companies).values({ id: companyId, name: "Retry continuity", defaultResponsibleUserId: "board",
       issuePrefix: `R${companyId.replaceAll("-", "").slice(0, 8)}` });
     await db.insert(agents).values({ id: agentId, companyId, name: "Native", role: "engineer",
-      adapterType: "paperclip_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
+      adapterType: "orchestrator_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     const [project] = await db.insert(projects).values({ companyId, name: "Repository" }).returning();
     // A real primary checkout and the task's own git worktree with uncommitted edits.
     const primary = join(root, `${issueId}-primary`);

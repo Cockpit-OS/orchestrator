@@ -41,6 +41,30 @@ const pnpm = (...args) => run("pnpm", args);
 const scratch = mkdtempSync(join(realpathSync(tmpdir()), "cockpit-orchestrator-pack-"));
 const archives = mkdtempSync(join(dirname(output), ".orchestrator-packages-"));
 try {
+  const publishPaths = readJson(join(root, "scripts/release-package-manifest.json"));
+  const packages = new Map(publishPaths.map(({ dir }) => {
+    const manifest = readJson(join(root, dir, "package.json"));
+    return [manifest.name, { dir, manifest }];
+  }));
+  const closure = new Map();
+  function include(name) {
+    if (closure.has(name)) return;
+    const entry = packages.get(name);
+    if (!entry) throw new Error(`Missing fork workspace package ${name}`);
+    closure.set(name, entry);
+    for (const section of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+      for (const dependency of Object.keys(entry.manifest[section] ?? {})) {
+        if (dependency.startsWith("@cockpit-orchestrator/")) include(dependency);
+      }
+    }
+  }
+  for (const name of [cli, backend, catalog]) include(name);
+
+  // tsc leaves deleted and renamed modules in dist. Only clear packages built by this assembly.
+  for (const { dir } of closure.values()) {
+    rmSync(join(root, dir, "dist"), { recursive: true, force: true });
+  }
+
   // Use a fresh runner dist so a native build can't inherit a multi-platform manifest.
   rmSync(runnerDist, { recursive: true, force: true });
   pnpm("--filter", runner, "run", "build:typescript");
@@ -62,28 +86,8 @@ try {
     });
   }
   pnpm("--filter", backend + "^...", "--filter", catalog + "...", "--filter", "!" + runner, "run", "build");
-  rmSync(join(root, "server", "dist"), { recursive: true, force: true });
   pnpm("--filter", backend, "run", "build:backend");
   pnpm("--filter", cli, "run", "build");
-
-  const publishPaths = readJson(join(root, "scripts/release-package-manifest.json"));
-  const packages = new Map(publishPaths.map(({ dir }) => {
-    const manifest = readJson(join(root, dir, "package.json"));
-    return [manifest.name, { dir, manifest }];
-  }));
-  const closure = new Map();
-  function include(name) {
-    if (closure.has(name)) return;
-    const entry = packages.get(name);
-    if (!entry) throw new Error(`Missing fork workspace package ${name}`);
-    closure.set(name, entry);
-    for (const section of ["dependencies", "optionalDependencies", "peerDependencies"]) {
-      for (const dependency of Object.keys(entry.manifest[section] ?? {})) {
-        if (dependency.startsWith("@cockpit-orchestrator/")) include(dependency);
-      }
-    }
-  }
-  for (const name of [cli, backend, catalog]) include(name);
 
   const artifacts = [];
   for (const [name, { dir, manifest }] of closure) {
